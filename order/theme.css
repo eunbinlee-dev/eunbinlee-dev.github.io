@@ -89,6 +89,11 @@
   height: var(--face-h, 86.76%);
 }
 
+.order-detail .reel-play {
+  image-rendering: auto;
+  object-fit: contain;
+}
+
 /* 홈 카드와 같은 비교 표 표지: 연한 녹색 무대 위 표 화면 한 장 */
 .cv-sheet {
   container-type: size;
