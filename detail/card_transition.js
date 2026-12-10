@@ -10,7 +10,7 @@
   let transition;
   let finishOpening;
   let previews;
-  const previewsReady = import("../previews.js?v=7").then(module => { previews = module; });
+  const previewsReady = import("../previews.js?v=2be98d34fc4d67c4").then(module => { previews = module; });
   let pendingLink;
   let keyboardInput = false;
 
@@ -79,7 +79,7 @@
   function prepare(url) {
     if (!pages.has(url.pathname)) {
       const ready = (async () => {
-        const response = await fetch(url);
+        const response = await fetch(url, { cache: "no-cache" });
         if (!response.ok) throw new Error("작품을 불러올 수 없습니다.");
         const doc = new DOMParser().parseFromString(await response.text(), "text/html");
         const page = describe(doc, url);

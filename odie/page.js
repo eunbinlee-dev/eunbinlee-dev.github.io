@@ -1,8 +1,8 @@
-import { mountSoftCatch } from "../detail/soft_catch.js?v=2";
-import { mountIsoMap } from "./iso_map.js?v=8";
-import { applyFigureProgress, createStoryFigures } from "./figures.js?v=6";
-import { nodes } from "./map_content.js?v=8";
-import { mountMapGlassStyle } from "./map_styles.js?v=9";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=2be98d34fc4d67c4";
+import { mountIsoMap } from "./iso_map.js?v=2be98d34fc4d67c4";
+import { applyFigureProgress, createStoryFigures } from "./figures.js?v=2be98d34fc4d67c4";
+import { nodes } from "./map_content.js?v=2be98d34fc4d67c4";
+import { mountMapGlassStyle } from "./map_styles.js?v=2be98d34fc4d67c4";
 
 const PLAY_MEDIA = {
   video: "",

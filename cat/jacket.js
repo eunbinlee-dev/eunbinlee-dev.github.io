@@ -1,9 +1,9 @@
-import { mountSoftCatch } from "../detail/soft_catch.js?v=2";
-import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=53";
-import { applyFigureProgress } from "./figures.js?v=23";
-import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=7";
-import { nodes } from "./map_content.js?v=10";
-import { mountMapGlassStyle } from "./map_styles.js?v=11";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=2be98d34fc4d67c4";
+import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=2be98d34fc4d67c4";
+import { applyFigureProgress } from "./figures.js?v=2be98d34fc4d67c4";
+import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=2be98d34fc4d67c4";
+import { nodes } from "./map_content.js?v=2be98d34fc4d67c4";
+import { mountMapGlassStyle } from "./map_styles.js?v=2be98d34fc4d67c4";
 
 export function mount(view) {
   const host = document.querySelector("#cat-arch");

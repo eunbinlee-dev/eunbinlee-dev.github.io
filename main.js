@@ -1,6 +1,6 @@
-import { projects } from "./projects.js?v=7";
+import { projects } from "./projects.js?v=2be98d34fc4d67c4";
 
-import { makePreview, enablePreviews } from "./previews.js?v=7";
+import { makePreview, enablePreviews } from "./previews.js?v=2be98d34fc4d67c4";
 
 const $ = s => document.querySelector(s);
 const asset = path => "/assets/" + path;
