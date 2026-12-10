@@ -3,7 +3,7 @@ const assets = "/assets/";
 
 const scenes = {
   "happy-cat": { clip: "cats", poster: "cat/cat-title.webp", alt: "살짝 위아래로 움직이는 타이틀 아래 나란히 앉은 여덟 고양이가 눈을 깜빡이고 꼬리를 흔들며 말풍선으로 반응하는 장면" },
-  odie: { poster: "previews/odie_wide.webp", alt: "왼쪽 기관차 위의 오디와 동료들, 오른쪽 하늘에 놓인 Odie Odyssey 타이틀" },
+  odie: { clip: "odie_idle", poster: "previews/odie_wide.webp", alt: "기관차가 가볍게 들썩이며 연기를 내뿜고, 위에서는 용과 매달린 새장이 천천히 흔들리는 오디 오디세이 포스터" },
   centient: { clip: "rooftop", alt: "카메라가 옥상을 돌며 보여 주는 서울 골목" },
   "burn-my-nest": { clip: "burn_focus", alt: "달 뜬 골목에서 마주 보는 두 인물이 휴대폰 화면 안으로 모인다. 뒤쪽 골목이 흐려지고 화면 안에서 퍼즐, 상자, 손잡이, 술잔 플레이가 이어진다." },
   companion: { clip: "companion_focus", alt: "나란히 놓인 두 휴대폰에서 왼쪽 앱 홈은 Note Rush로, 오른쪽 캐릭터 통화는 On the Run으로 차례로 전환되는 장면" },
