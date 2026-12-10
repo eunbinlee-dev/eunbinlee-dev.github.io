@@ -1,6 +1,6 @@
 // 전체 구성 지도 플로팅 글래스 스타일 적용
 // 마운트된 SVG 위에 둥근 부유 유리판·왼쪽 아래 PC 게임 화면 진입점·딥 틸 배선·무테 이동 점을 덧입힘
-import { nodes, relations, roles } from "./map_content.js?v=e48cb41dab616d59";
+import { nodes, relations, roles } from "./map_content.js?v=75c72064e864155d";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const U = 24;

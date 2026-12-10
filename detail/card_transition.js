@@ -4,13 +4,16 @@
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const styles = new Map();
   const pages = new Map();
+  const navigationToken = {};
+  const detailPositions = new Map();
+  let galleryPosition, galleryY = entryState()?.galleryY;
   let currentPath = location.pathname;
   let view = createView();
   let routeVersion = 0;
   let pendingRoute, activeFlight, incomingFade;
   const travelTiming = { duration: 480, easing: "cubic-bezier(.28,.45,.22,1)" };
   let previews;
-  const previewsReady = import("../previews.js?v=e48cb41dab616d59").then(module => { previews = module; });
+  const previewsReady = import("../previews.js?v=75c72064e864155d").then(module => { previews = module; });
   let pendingLink;
   let keyboardInput = false;
 
@@ -156,9 +159,81 @@
     return box;
   }
 
+  function entryState() {
+    return window.navigation?.currentEntry?.getState() ?? history.state;
+  }
+
+  async function changeAddress(url, state, replace) {
+    if (window.navigation?.currentEntry) {
+      await window.navigation.navigate(url.href, {
+        history: replace ? "replace" : "push", state, info: navigationToken
+      }).finished;
+    } else {
+      try {
+        if (replace) history.replaceState(state, "", url);
+        else history.pushState(state, "", url);
+      } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+        if (replace) location.replace(url);
+        else location.assign(url);
+        return false;
+      }
+    }
+    return true;
+  }
+
+  function remember(rect) {
+    return { rect, viewportWidth: innerWidth, viewportHeight: innerHeight };
+  }
+
+  function atCurrentSize(position) {
+    return position?.viewportWidth === innerWidth && position.viewportHeight === innerHeight;
+  }
+
+  function firstDestination(route, card) {
+    const saved = card ? detailPositions.get(route.id) : galleryPosition;
+    if (atCurrentSize(saved) && (card || saved.id === route.id)) return saved.rect;
+    const { left, width, height } = route.from;
+    if (!card) return { left, width, top: (innerHeight - height) / 2 };
+    const grid = card.closest(".work-grid").getBoundingClientRect();
+    const bar = innerWidth <= 650 ? 44 : 52;
+    const wide = innerWidth >= 1080 && innerHeight >= 580;
+    return {
+      left: grid.right - width, width,
+      top: wide ? (innerHeight + bar - height) / 2 : bar + Math.max(24, Math.min(innerWidth * .04, 40))
+    };
+  }
+
+  function startFlight(media, start, end, width, duration, lift) {
+    const frames = [{ transform: transform(start, width) }];
+    if (lift) {
+      const height = Math.max(0, 1 - Math.hypot(end.left - start.left, end.top - start.top) / 64) * 22;
+      if (height) frames.push({ transform: transform({
+        left: (start.left + end.left) / 2, top: (start.top + end.top) / 2 - height,
+        width: (start.width + end.width) / 2
+      }, width) });
+    }
+    frames.push({ transform: transform(end, width) });
+    return media.animate(frames, { ...travelTiming, duration, fill: "both" });
+  }
+
+  function afterDeparture() {
+    // 빠른 캐시 응답도 첫 이동 프레임을 그린 다음에 상세 문서를 구성
+    return new Promise(resolve => {
+      const timeout = setTimeout(done, 100);
+      let frame = requestAnimationFrame(() => { frame = requestAnimationFrame(done); });
+      function done() {
+        clearTimeout(timeout);
+        cancelAnimationFrame(frame);
+        resolve();
+      }
+    });
+  }
+
   function restorePending() {
     if (!pendingRoute) return;
     const { media, source } = pendingRoute;
+    pendingRoute.motion?.cancel();
     if (source?.isConnected) {
       moveMedia(media, source.parentElement, source);
       clearPosition(media);
@@ -171,6 +246,7 @@
   function stageRoute(url) {
     if (pendingRoute?.path === url.pathname) return pendingRoute;
     restorePending();
+    document.querySelector(".route-error")?.remove();
     // 왕복 중 방향이 바뀌면 직전 도착점 대신 현재 보이는 위치에서 출발
     incomingFade?.cancel();
     const interrupted = activeFlight?.media;
@@ -179,15 +255,23 @@
     const id = document.body.dataset.project;
     const card = id ? null : [...document.querySelectorAll("a.work-item")].find(a => a.pathname === url.pathname);
     const media = id ? document.querySelector(".hc-sheet .work-media") : card?.querySelector(".work-media");
-    const from = media === interrupted && currentRect ? currentRect : media?.getBoundingClientRect();
+    const layout = media?.getBoundingClientRect();
+    const from = media === interrupted && currentRect ? currentRect : layout;
     const route = { path: url.pathname, id: id || card?.dataset.id, media, from, oldY: scrollY };
+    if (card && layout) {
+      galleryY = route.oldY;
+      galleryPosition = { ...remember(layout), id: route.id };
+    }
     if (media && visibleRect(from) && !reducedMotion.matches) {
+      route.to = firstDestination(route, card);
       route.source = placeholder(media);
       media.before(route.source);
       moveMedia(media, document.body);
       media.classList.add("moving-preview");
       media.style.width = from.width + "px";
       media.style.transform = transform(from, from.width);
+      route.motion = startFlight(media, from, route.to, from.width, travelTiming.duration, true);
+      route.departed = afterDeparture();
     }
     document.documentElement.classList.add("route-pending");
     pendingRoute = route;
@@ -214,34 +298,29 @@
     return animation;
   }
 
-  function animateMedia(media, from, landing, onArrival) {
-    let flight, destination, pendingFrame;
-    function fly(start, end, duration) {
-      const frames = [{ transform: transform(start, from.width) }];
-      // 두 자리가 겹칠 때도 작은 곡선으로 안착을 표시
-      const lift = Math.max(0, 1 - Math.hypot(end.left - start.left, end.top - start.top) / 64) * 22;
-      if (!flight && lift > 0) {
-        frames.push({ transform: transform({
-          left: (start.left + end.left) / 2,
-          top: (start.top + end.top) / 2 - lift,
-          width: (start.width + end.width) / 2
-        }, from.width) });
-      }
-      frames.push({ transform: transform(end, from.width) });
-      if (flight) {
-        flight.onfinish = null;
-        flight.cancel();
-      }
-      destination = end;
-      flight = playTransition(media, frames, duration);
-      flight.onfinish = finish;
+  function animateMedia(route, landing, onArrival) {
+    const { from, media } = route;
+    const fade = incomingFade;
+    let flight = route.motion, destination = route.to, pendingFrame;
+    function settle() {
+      if (activeFlight?.finish !== finish || flight.playState !== "finished") return;
+      if (fade && fade.playState !== "finished" && fade.playState !== "idle") return;
+      retarget();
+      if (flight.playState === "finished") finish();
     }
     function retarget() {
       pendingFrame = 0;
       const end = landing.getBoundingClientRect();
-      if (Math.abs(end.left - destination.left) < .5 && Math.abs(end.top - destination.top) < .5 &&
-          Math.abs(end.width - destination.width) < .5) return;
-      fly(media.getBoundingClientRect(), end, Math.max(80, travelTiming.duration - Number(incomingFade?.currentTime)));
+      if (end.width <= 0) return;
+      if (Math.abs(end.left - destination.left) < 1 && Math.abs(end.top - destination.top) < 1 &&
+          Math.abs(end.width - destination.width) < 1) return;
+      const current = media.getBoundingClientRect();
+      const remaining = flight.effect.getComputedTiming().endTime - Number(flight.currentTime);
+      flight.onfinish = null;
+      flight.cancel();
+      destination = end;
+      flight = startFlight(media, current, end, from.width, Math.max(140, remaining), false);
+      flight.onfinish = settle;
     }
     function schedule() {
       if (!pendingFrame) pendingFrame = requestAnimationFrame(retarget);
@@ -258,10 +337,16 @@
       moveMedia(media, landing.parentElement, landing);
       clearPosition(media);
       landing.remove();
+      if (document.body.dataset.project && scrollY === 0) {
+        detailPositions.set(route.id, remember(media.getBoundingClientRect()));
+      }
       onArrival();
     }
     activeFlight = { media, finish };
-    fly(from, landing.getBoundingClientRect(), travelTiming.duration);
+    // 느린 응답에서 이동이 먼저 끝나도 페이드 위에 실제 썸네일을 유지
+    flight.onfinish = settle;
+    fade?.finished.then(settle, () => {});
+    schedule();
     observer.observe(landing);
     observer.observe(landing.closest(".hc-ov-head, .work-grid, .hc-overview") || landing.parentElement);
     window.addEventListener("resize", schedule);
@@ -272,24 +357,21 @@
     const version = ++routeVersion;
     if (url.pathname === currentPath) { restorePending(); markPending(null); return; }
     const route = stageRoute(url);
-    prepare(url).then(page => {
+    Promise.all([prepare(url), route.departed]).then(async ([page]) => {
       if (version !== routeVersion) return;
       const returning = !page.project;
+      if (!traverse) {
+        const state = returning ? { galleryY } : {
+          galleryFrom: location.href, galleryY, galleryDocument: performance.timeOrigin
+        };
+        if (!await changeAddress(url, state, returning && !!entryState()?.galleryFrom)) return;
+        if (version !== routeVersion) return;
+      }
       const media = returning || route.id === page.project ? route.media : null;
-      const landing = route.source && media && !reducedMotion.matches ? placeholder(media) : null;
+      const landing = route.motion && media && !reducedMotion.matches ? placeholder(media) : null;
+      if (!landing) route.motion?.cancel();
       view.close();
       markPending(null);
-      if (!traverse) {
-        if (!returning) {
-          const from = location.href;
-          history.replaceState({ ...history.state, galleryY: route.oldY }, "", from);
-          history.pushState({ galleryFrom: from, galleryY: route.oldY, galleryDocument: performance.timeOrigin }, "", url);
-        } else if (history.state?.galleryFrom) {
-          history.replaceState({ galleryY: history.state.galleryY }, "", url);
-        } else {
-          history.pushState(null, "", url);
-        }
-      }
       currentPath = url.pathname;
       for (const video of document.querySelectorAll("video")) {
         if (!media?.contains(video)) video.pause();
@@ -317,12 +399,15 @@
       let arriveDetail;
       if (returning) {
         const link = cardFor(route.id);
-        if (Number.isFinite(history.state?.galleryY)) {
-          window.scrollTo({ top: history.state.galleryY, behavior: "instant" });
+        if (Number.isFinite(galleryY)) {
+          window.scrollTo({ top: galleryY, behavior: "instant" });
         } else if (url.hash) {
           document.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
         }
-        if (link && !visibleRect(link.querySelector(".work-media")?.getBoundingClientRect())) link.scrollIntoView({ block: "center", behavior: "instant" });
+        const sameLayout = atCurrentSize(galleryPosition) && galleryPosition.id === route.id;
+        if (!sameLayout && link && !visibleRect(link.querySelector(".work-media")?.getBoundingClientRect())) {
+          link.scrollIntoView({ block: "center", behavior: "instant" });
+        }
         if (keyboardInput) link?.focus({ preventScroll: true });
         prepareVisibleCards();
       } else {
@@ -342,13 +427,14 @@
         arriveDetail?.();
         view.settlePreview?.();
       };
-      if (landing) animateMedia(media, route.from, landing, arrived);
+      if (landing) animateMedia(route, landing, arrived);
       else arrived();
     }).catch(error => {
       if (version !== routeVersion) return;
       restorePending();
       markPending(null);
-      if (traverse) history.replaceState(null, "", currentPath);
+      if (error.name === "AbortError") return;
+      if (traverse) changeAddress(new URL(currentPath, location.href), null, true).catch(console.error);
       const note = document.querySelector(".route-error") || document.createElement("p");
       note.className = "route-error";
       note.setAttribute("role", "alert");
@@ -410,11 +496,12 @@
   document.addEventListener("keydown", () => { keyboardInput = true; }, true);
 
   function hasGalleryHistory() {
-    if (!history.state?.galleryFrom) return false;
+    const state = entryState();
+    if (!state?.galleryFrom) return false;
     const nav = window.navigation;
-    if (!nav?.currentEntry) return history.state.galleryDocument === performance.timeOrigin;
+    if (!nav?.currentEntry) return state.galleryDocument === performance.timeOrigin;
     const previous = nav.entries()[nav.currentEntry.index - 1];
-    return previous?.sameDocument && previous.url === history.state.galleryFrom;
+    return previous?.sameDocument && previous.url === state.galleryFrom;
   }
 
   document.addEventListener("click", event => {
@@ -428,14 +515,20 @@
     keyboardInput = event.detail === 0;
     markPending(link);
     if (link.matches(".sheet-close") && hasGalleryHistory()) {
-      stageRoute(new URL(history.state.galleryFrom));
+      stageRoute(new URL(entryState().galleryFrom));
       history.back();
     } else navigate(url);
   });
   reducedMotion.addEventListener("change", () => {
     if (reducedMotion.matches) {
       incomingFade?.cancel();
+      pendingRoute?.motion?.pause();
       activeFlight?.finish();
+    }
+  });
+  window.navigation?.addEventListener("navigate", event => {
+    if (event.info === navigationToken && event.canIntercept) {
+      event.intercept({ handler: () => {}, scroll: "manual", focusReset: "manual" });
     }
   });
   window.addEventListener("popstate", () => navigate(new URL(location.href), true));

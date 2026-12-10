@@ -1,9 +1,9 @@
 // AI 컴패니언 앱 상세: 고양이 상세(cat/jacket.js)와 같은 소개→플레이 픽셀 전환·전체 구성 조립·도식 재생·상단 목차 동작
 // 표지는 홈 카드와 같은 두 장 구성이라 벤토 슬롯 비율을 측정해 16:9 무대 안 앞면 위치를 계산
-import { mountSoftCatch } from "../detail/soft_catch.js?v=e48cb41dab616d59";
-import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=e48cb41dab616d59";
-import { mountIsoMap } from "./iso_map.js?v=e48cb41dab616d59";
-import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=e48cb41dab616d59";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=75c72064e864155d";
+import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=75c72064e864155d";
+import { mountIsoMap } from "./iso_map.js?v=75c72064e864155d";
+import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=75c72064e864155d";
 
 export function mount(view) {
   const host = document.querySelector("#companion-arch");
