@@ -15,6 +15,8 @@ body[data-project] .film-mode .hc-ov-head {
 }
 body[data-project] .hc-sheet .hc-c-bento {
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 1fr auto;
+  row-gap: 14px;
   column-gap: var(--gallery-gap);
 }
 body[data-project] .hc-sheet .hc-c-media-card {
@@ -38,7 +40,9 @@ body[data-project] .hc-sheet .hc-c-media-slot { position: absolute; inset: 0; wi
 }
 .reel-face-front:has(.work-media) > :not(.work-media) { visibility: hidden; }
 .reel-face-front > .work-media { position: absolute; inset: 0; height: 100%; }
-.leaving-gallery { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; background-attachment: local; will-change: opacity; }
+/* 다음 화면을 기다리는 동안 선택한 썸네일만 원래 위치에 유지 */
+.route-pending body > :not(.moving-preview):not(.route-error) { opacity: 0 !important; pointer-events: none; }
+.route-veil { position: fixed; inset: 0; z-index: 1000; background: #f3f6f8; pointer-events: none; }
 .work-media.moving-preview { position: fixed; top: 0; left: 0; z-index: 1001; transform-origin: top left; pointer-events: none; will-change: transform; }
 .route-error { position: fixed; inset: auto 1rem 1rem; z-index: 100; width: fit-content; margin: auto; padding: .75rem 1rem; border-radius: .6rem; background: #243240; color: white; }
 .work-item, .sheet-close { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
@@ -46,31 +50,13 @@ body[data-project] .hc-sheet .hc-c-media-slot { position: absolute; inset: 0; wi
 .sheet-close:is(:active, [aria-busy="true"]) { opacity: .7; }
 
 @media (min-width: 768px) and (max-width: 1079px) {
+  body[data-project] .hc-sheet .hc-c-bento { grid-template-rows: auto; }
   body[data-project] .hc-sheet .hc-c-media-card { grid-row: 1; }
   body[data-project] .hc-sheet .hc-c-subrow { grid-column: 1 / -1; }
 }
 @media (max-width: 767px) {
-  body[data-project] .hc-sheet .hc-c-bento { grid-template-columns: minmax(0,1fr); }
+  body[data-project] .hc-sheet .hc-c-bento { grid-template-columns: minmax(0,1fr); grid-template-rows: auto; }
   body[data-project] .hc-sheet .hc-c-media-card { grid-column: 1; grid-row: 1; }
   body[data-project] .hc-sheet .hc-c-title-card { grid-row: 2; }
   body[data-project] .hc-sheet .hc-c-subrow { grid-row: 3; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); }
 }
-
-@media (prefers-reduced-motion: no-preference) {
-  ::view-transition { pointer-events: none; }
-  ::view-transition-group(project-card) {
-    z-index: 1;
-    animation-duration: 560ms;
-    animation-timing-function: cubic-bezier(.32, 0, .18, 1);
-  }
-  ::view-transition-group(root) { animation-duration: 560ms; }
-  /* 다음 화면이 기존 화면을 덮는 동안 두 배경 사이에 빈 프레임이 생기지 않도록 유지 */
-  ::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
-  ::view-transition-new(root) { animation: gallery-enter 560ms cubic-bezier(.38,0,.25,1) both; mix-blend-mode: normal; }
-  html.return-fade::view-transition-group(root),
-  html.return-fade::view-transition-new(root) { animation-duration: 180ms; }
-  ::view-transition-old(project-card) { animation: none; opacity: 1; mix-blend-mode: normal; }
-  ::view-transition-new(project-card) { animation: gallery-enter 120ms 440ms linear both; mix-blend-mode: normal; }
-  ::view-transition-image-pair(project-card) { isolation: isolate; border-radius: 12px; overflow: hidden; }
-}
-@keyframes gallery-enter { from { opacity: 0; } to { opacity: 1; } }

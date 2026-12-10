@@ -1,8 +1,8 @@
-import { mountSoftCatch } from "../detail/soft_catch.js?v=2be98d34fc4d67c4";
-import { mountIsoMap } from "./iso_map.js?v=2be98d34fc4d67c4";
-import { applyFigureProgress, createStoryFigures } from "./figures.js?v=2be98d34fc4d67c4";
-import { nodes } from "./map_content.js?v=2be98d34fc4d67c4";
-import { mountMapGlassStyle } from "./map_styles.js?v=2be98d34fc4d67c4";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=0bc83ff55c042872";
+import { mountIsoMap } from "./iso_map.js?v=0bc83ff55c042872";
+import { applyFigureProgress, createStoryFigures } from "./figures.js?v=0bc83ff55c042872";
+import { nodes } from "./map_content.js?v=0bc83ff55c042872";
+import { mountMapGlassStyle } from "./map_styles.js?v=0bc83ff55c042872";
 
 const PLAY_MEDIA = {
   video: "",
@@ -37,7 +37,7 @@ export function mount(view) {
       "전투·몬스터 AI부터 장면 전환과 진행 저장까지 Unity로 설계하고 구현했습니다."
     ],
     facts: [["기간", "2025.06 ～ 2026.01"], ["구성", "기획 · 디자인 협업"], ["역할", "Unity 클라이언트 개발 전담"]],
-    stack: ["Unity 2D", "C#", "ScriptableObject", "Addressables", "FMOD", "Tiled"]
+    stack: ["Unity 2D", "Addressables", "C#", "ScriptableObject", "FMOD", "Tiled"]
   };
 
   // 핵심 구현: ① 단순 구현이 깨지는 이유 ② 설계 원리 ③ 예외 대응 ④ 변경 격리. 세부 단계는 도식에 맡기고 본문은 고양이 상세와 같은 읽기 호흡으로 유지

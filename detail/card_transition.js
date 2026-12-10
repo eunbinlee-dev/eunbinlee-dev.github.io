@@ -7,10 +7,10 @@
   let currentPath = location.pathname;
   let view = createView();
   let routeVersion = 0;
-  let transition;
-  let finishOpening;
+  let pendingRoute, activeFlight, incomingFade;
+  const travelTiming = { duration: 480, easing: "cubic-bezier(.28,.45,.22,1)" };
   let previews;
-  const previewsReady = import("../previews.js?v=2be98d34fc4d67c4").then(module => { previews = module; });
+  const previewsReady = import("../previews.js?v=0bc83ff55c042872").then(module => { previews = module; });
   let pendingLink;
   let keyboardInput = false;
 
@@ -92,13 +92,13 @@
     return pages.get(url.pathname);
   }
 
-  function moveMedia(media, parent) {
+  function moveMedia(media, parent, before = null) {
     if (media.parentElement === parent) return;
-    if (media.isConnected && parent.moveBefore) parent.moveBefore(media, null);
-    else parent.append(media);
+    if (media.isConnected && parent.moveBefore) parent.moveBefore(media, before);
+    else parent.insertBefore(media, before);
   }
 
-  function mountMedia(media, opening) {
+  function mountMedia(media, landing) {
     const sheet = document.querySelector(".hc-sheet");
     const slot = sheet.querySelector(".hc-c-media-slot");
     const front = sheet.querySelector(".reel-face-front");
@@ -110,203 +110,243 @@
       else if (!document.hidden) previews.playPreview(media);
       else media.querySelector("video")?.pause();
     }
-    let landing;
+    let display = landing || media;
     function place() {
+      if (display === media && media.classList.contains("moving-preview")) return;
       const film = sheet.classList.contains("film-mode") && !sheet.classList.contains("no-play");
       const target = film && front ? front : slot;
-      if (landing) {
-        if (landing.parentElement !== target) target.append(landing);
-      } else if (media.parentElement !== target) {
-        moveMedia(media, target);
-        play();
+      if (display.parentElement !== target) {
+        moveMedia(display, target);
+        if (display === media) play();
       }
     }
     document.body.classList.add("has-project-preview");
-    if (opening) {
-      landing = media.cloneNode(false);
-      landing.removeAttribute("style");
-      landing.style.visibility = "hidden";
-      landing.setAttribute("aria-hidden", "true");
-      place();
-      play();
-      const { from, gallery, homeStyle } = opening;
-      media.classList.add("moving-preview");
-      media.style.width = from.width + "px";
-      let x = from.left, y = from.top, width = from.width;
-      const position = (lift = 0) => {
-        media.style.transform = `translate3d(${x}px, ${y - lift}px, 0) scale(${width / from.width})`;
-      };
-      position();
-      let frame, lastTime, elapsed = 0, previousEase = 0;
-      const finish = () => {
-        if (!landing) return;
-        finishOpening = null;
-        cancelAnimationFrame(frame);
-        view.signal.removeEventListener("abort", finish);
-        landing.remove();
-        landing = null;
-        gallery.remove();
-        homeStyle.media = "not all";
-        media.classList.remove("moving-preview");
-        for (const prop of ["position", "width", "transform"]) media.style.removeProperty(prop);
-        place();
-      };
-      finishOpening = finish;
-      view.onLeave(finish);
-      function drawOpening(time) {
-        // 긴 렌더링 한 번에 이동 장면 전체가 지나가지 않도록 프레임당 진행량 제한
-        elapsed += Math.min(time - (lastTime ?? time), 40);
-        lastTime = time;
-        const t = Math.min(elapsed / 600, 1);
-        const ease = t * t * (3 - 2 * t);
-        const fraction = (ease - previousEase) / (1 - previousEase);
-        previousEase = ease;
-        const to = landing.getBoundingClientRect();
-        x += (to.left - x) * fraction;
-        y += (to.top - y) * fraction;
-        width += (to.width - width) * fraction;
-        // 두 자리가 겹칠 때에도 카드가 살짝 떠서 안착하는 동작 유지
-        const distance = Math.hypot(to.left - from.left, to.top - from.top);
-        const lift = Math.max(0, 1 - distance / 64) * 22 * Math.sin(Math.PI * t);
-        position(lift);
-        gallery.style.opacity = String(1 - ease);
-        if (t < 1) frame = requestAnimationFrame(drawOpening);
-        else finish();
-      }
-      frame = requestAnimationFrame(drawOpening);
-    } else {
-      place();
-    }
-    view.listen(reducedMotion, "change", () => {
-      if (reducedMotion.matches) finishOpening?.();
-      play();
-    });
+    place();
+    play();
+    view.listen(reducedMotion, "change", play);
     view.listen(document, "visibilitychange", play);
     view.observe(place).observe(sheet, { attributes: true, attributeFilter: ["class"] });
+    return () => { display = media; place(); play(); };
   }
 
   function cardFor(id) {
     return id && document.querySelector('a.work-item[data-id="' + CSS.escape(id) + '"]');
   }
 
-  function inViewport(el) {
-    const rect = el?.getBoundingClientRect();
-    return rect?.width > 0 && rect.top < innerHeight && rect.bottom > 0;
+  function visibleRect(rect) {
+    return rect && rect.width > 0 && rect.top < innerHeight && rect.bottom > 0;
+  }
+
+  function clearPosition(media) {
+    media.classList.remove("moving-preview");
+    media.style.removeProperty("width");
+    media.style.removeProperty("transform");
+  }
+
+  function transform(rect, originalWidth) {
+    return `translate3d(${rect.left}px, ${rect.top}px, 0) scale(${rect.width / originalWidth})`;
+  }
+
+  function placeholder(media) {
+    const box = media.cloneNode(false);
+    box.removeAttribute("style");
+    box.classList.remove("moving-preview", "is-previewing");
+    box.style.visibility = "hidden";
+    box.setAttribute("aria-hidden", "true");
+    return box;
+  }
+
+  function restorePending() {
+    if (!pendingRoute) return;
+    const { media, source } = pendingRoute;
+    if (source?.isConnected) {
+      moveMedia(media, source.parentElement, source);
+      clearPosition(media);
+      source.remove();
+    }
+    document.documentElement.classList.remove("route-pending");
+    pendingRoute = null;
+  }
+
+  function stageRoute(url) {
+    if (pendingRoute?.path === url.pathname) return pendingRoute;
+    restorePending();
+    // 왕복 중 방향이 바뀌면 직전 도착점 대신 현재 보이는 위치에서 출발
+    incomingFade?.cancel();
+    const interrupted = activeFlight?.media;
+    const currentRect = interrupted?.getBoundingClientRect();
+    activeFlight?.finish();
+    const id = document.body.dataset.project;
+    const card = id ? null : [...document.querySelectorAll("a.work-item")].find(a => a.pathname === url.pathname);
+    const media = id ? document.querySelector(".hc-sheet .work-media") : card?.querySelector(".work-media");
+    const from = media === interrupted && currentRect ? currentRect : media?.getBoundingClientRect();
+    const route = { path: url.pathname, id: id || card?.dataset.id, media, from, oldY: scrollY };
+    if (media && visibleRect(from) && !reducedMotion.matches) {
+      route.source = placeholder(media);
+      media.before(route.source);
+      moveMedia(media, document.body);
+      media.classList.add("moving-preview");
+      media.style.width = from.width + "px";
+      media.style.transform = transform(from, from.width);
+    }
+    document.documentElement.classList.add("route-pending");
+    pendingRoute = route;
+    return route;
+  }
+
+  function playTransition(element, frames, duration) {
+    const animation = element.animate(frames, { ...travelTiming, duration, fill: "both" });
+    // 상세의 첫 렌더가 늦어져도 출발 프레임을 건너뛰지 않고, 갱신이 안정되면 합성기에서 계속 재생
+    animation.pause();
+    animation.currentTime = 0;
+    let previous = document.timeline.currentTime, progress = 0, steady = 0;
+    function start(time) {
+      if (animation.playState !== "paused") return;
+      const delta = time - (previous ?? time);
+      previous = time;
+      steady = delta > 0 && delta < 55 ? steady + 1 : 0;
+      progress += Math.min(delta, 32);
+      animation.currentTime = Math.min(progress, duration - 1);
+      if (steady >= 2 || progress >= Math.min(duration, 140)) animation.play();
+      else requestAnimationFrame(start);
+    }
+    requestAnimationFrame(start);
+    return animation;
+  }
+
+  function animateMedia(media, from, landing, onArrival) {
+    let flight, destination, pendingFrame;
+    function fly(start, end, duration) {
+      const frames = [{ transform: transform(start, from.width) }];
+      // 두 자리가 겹칠 때도 작은 곡선으로 안착을 표시
+      const lift = Math.max(0, 1 - Math.hypot(end.left - start.left, end.top - start.top) / 64) * 22;
+      if (!flight && lift > 0) {
+        frames.push({ transform: transform({
+          left: (start.left + end.left) / 2,
+          top: (start.top + end.top) / 2 - lift,
+          width: (start.width + end.width) / 2
+        }, from.width) });
+      }
+      frames.push({ transform: transform(end, from.width) });
+      if (flight) {
+        flight.onfinish = null;
+        flight.cancel();
+      }
+      destination = end;
+      flight = playTransition(media, frames, duration);
+      flight.onfinish = finish;
+    }
+    function retarget() {
+      pendingFrame = 0;
+      const end = landing.getBoundingClientRect();
+      if (Math.abs(end.left - destination.left) < .5 && Math.abs(end.top - destination.top) < .5 &&
+          Math.abs(end.width - destination.width) < .5) return;
+      fly(media.getBoundingClientRect(), end, Math.max(80, travelTiming.duration - Number(incomingFade?.currentTime)));
+    }
+    function schedule() {
+      if (!pendingFrame) pendingFrame = requestAnimationFrame(retarget);
+    }
+    const observer = new ResizeObserver(schedule);
+    function finish() {
+      if (activeFlight?.finish !== finish) return;
+      activeFlight = null;
+      flight.cancel();
+      observer.disconnect();
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("scroll", schedule);
+      cancelAnimationFrame(pendingFrame);
+      moveMedia(media, landing.parentElement, landing);
+      clearPosition(media);
+      landing.remove();
+      onArrival();
+    }
+    activeFlight = { media, finish };
+    fly(from, landing.getBoundingClientRect(), travelTiming.duration);
+    observer.observe(landing);
+    observer.observe(landing.closest(".hc-ov-head, .work-grid, .hc-overview") || landing.parentElement);
+    window.addEventListener("resize", schedule);
+    window.addEventListener("scroll", schedule, { passive: true });
   }
 
   function navigate(url, traverse = false) {
     const version = ++routeVersion;
-    if (url.pathname === currentPath) { markPending(null); return; }
-    finishOpening?.();
-    transition?.skipTransition();
-
+    if (url.pathname === currentPath) { restorePending(); markPending(null); return; }
+    const route = stageRoute(url);
     prepare(url).then(page => {
       if (version !== routeVersion) return;
       const returning = !page.project;
-      const project = page.project || document.body.dataset.project;
-      const card = cardFor(project);
-      const media = returning ? document.querySelector(".hc-sheet .work-media") : card?.querySelector(".work-media");
-      const shared = inViewport(media);
-      const oldY = scrollY;
-      const from = location.href;
-      const home = document.querySelector("main.home-main");
-      let opening;
-      if (!returning && home && shared && !reducedMotion.matches) {
-        const gallery = document.createElement("div");
-        gallery.inert = true;
-        gallery.className = "home-page leaving-gallery";
-        const homeStyle = document.querySelector('link[href*="home.css"]');
-        opening = { from: media.getBoundingClientRect(), gallery, homeStyle };
-      }
-
-      function swap() {
-        if (version !== routeVersion) return;
-        view.close();
-        markPending(null);
-        if (!traverse) {
-          if (!returning) {
-            history.replaceState({ ...history.state, galleryY: oldY }, "", from);
-            history.pushState({ galleryFrom: from, galleryY: oldY, galleryDocument: performance.timeOrigin }, "", url);
-          } else if (history.state?.galleryFrom) {
-            history.replaceState({ galleryY: history.state.galleryY }, "", url);
-          } else {
-            history.pushState(null, "", url);
-          }
-        }
-        currentPath = url.pathname;
-        const oldNodes = Array.from(document.body.childNodes);
-        if (media && !returning) {
-          // 화면 교체 중에도 같은 영상 디코더와 애니메이션 타임라인 유지
-          if (opening) {
-            const spacer = media.cloneNode(false);
-            spacer.style.visibility = "hidden";
-            media.before(spacer);
-          }
-          media.style.position = "fixed";
-          moveMedia(media, document.body);
-        } else if (media) {
-          previews.resetPreview(media);
-        }
-        for (const video of document.querySelectorAll("video")) {
-          if (!media?.contains(video)) video.pause();
-        }
-        view = createView();
-        for (const [href, { link }] of styles) link.media = page.styles.includes(href) ? "all" : "not all";
-        document.title = page.title;
-        document.querySelector('meta[name="theme-color"]').content = page.theme;
-        document.body.className = page.className;
-        if (page.project) document.body.dataset.project = page.project;
-        else delete document.body.dataset.project;
-        for (const node of oldNodes) {
-          if (opening && node === home) opening.gallery.append(home);
-          else node.remove();
-        }
-        document.body.append(...page.content.map(node => node.cloneNode(true)));
-        window.scrollTo({ top: 0, behavior: "instant" });
-        page.mount(view, media);
-
-        if (returning) {
-          const link = cardFor(project);
-          if (Number.isFinite(history.state?.galleryY)) {
-            window.scrollTo({ top: history.state.galleryY, behavior: "instant" });
-          } else if (url.hash) {
-            document.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
-          }
-          if (link && !inViewport(link.querySelector(".work-media"))) link.scrollIntoView({ block: "center", behavior: "instant" });
-          if (keyboardInput) link?.focus({ preventScroll: true });
-          prepareVisibleCards();
+      const media = returning || route.id === page.project ? route.media : null;
+      const landing = route.source && media && !reducedMotion.matches ? placeholder(media) : null;
+      view.close();
+      markPending(null);
+      if (!traverse) {
+        if (!returning) {
+          const from = location.href;
+          history.replaceState({ ...history.state, galleryY: route.oldY }, "", from);
+          history.pushState({ galleryFrom: from, galleryY: route.oldY, galleryDocument: performance.timeOrigin }, "", url);
+        } else if (history.state?.galleryFrom) {
+          history.replaceState({ galleryY: history.state.galleryY }, "", url);
         } else {
-          if (opening) {
-            opening.homeStyle.media = "all";
-            document.body.append(opening.gallery);
-            opening.gallery.scrollTop = oldY;
-          } else {
-            media?.style.removeProperty("position");
-          }
-          mountMedia(media, opening);
-          document.querySelector("main")?.focus({ preventScroll: true });
+          history.pushState(null, "", url);
         }
       }
-
-      if (opening || reducedMotion.matches || !document.startViewTransition) {
-        swap();
-        view.settlePreview?.();
-        return;
+      currentPath = url.pathname;
+      for (const video of document.querySelectorAll("video")) {
+        if (!media?.contains(video)) video.pause();
       }
-      pendingLink?.removeAttribute("aria-busy");
-      if (shared) media.style.viewTransitionName = "project-card";
-      document.documentElement.classList.toggle("return-fade", !shared);
-      const running = document.startViewTransition(swap);
-      transition = running;
-      running.finished.finally(() => {
-        if (transition !== running) return;
-        media?.style.removeProperty("view-transition-name");
-        document.documentElement.classList.remove("return-fade");
-        transition = null;
+      if (returning && media) previews.resetPreview(media);
+      view = createView();
+      for (const [href, { link }] of styles) {
+        const query = page.styles.includes(href) ? "all" : "not all";
+        if ((link.media || "all") !== query) link.media = query;
+      }
+      document.title = page.title;
+      document.querySelector('meta[name="theme-color"]').content = page.theme;
+      document.body.className = page.className;
+      if (page.project) document.body.dataset.project = page.project;
+      else delete document.body.dataset.project;
+      for (const node of Array.from(document.body.childNodes)) {
+        if (node !== media) node.remove();
+      }
+      document.body.append(...page.content.map(node => node.cloneNode(true)));
+      pendingRoute = null;
+      document.documentElement.classList.remove("route-pending");
+      if (media && !landing) clearPosition(media);
+      window.scrollTo({ top: 0, behavior: "instant" });
+      page.mount(view, returning ? landing || media : media);
+      let arriveDetail;
+      if (returning) {
+        const link = cardFor(route.id);
+        if (Number.isFinite(history.state?.galleryY)) {
+          window.scrollTo({ top: history.state.galleryY, behavior: "instant" });
+        } else if (url.hash) {
+          document.getElementById(url.hash.slice(1))?.scrollIntoView({ behavior: "instant" });
+        }
+        if (link && !visibleRect(link.querySelector(".work-media")?.getBoundingClientRect())) link.scrollIntoView({ block: "center", behavior: "instant" });
+        if (keyboardInput) link?.focus({ preventScroll: true });
+        prepareVisibleCards();
+      } else {
+        arriveDetail = mountMedia(media, landing);
+        document.querySelector(".hc-sheet main")?.focus({ preventScroll: true });
+      }
+      if (!reducedMotion.matches) {
+        // 긴 상세 문서 전체를 한 장으로 그리지 않고 화면 크기의 단색 면만 페이드
+        const veil = document.createElement("div");
+        veil.className = "route-veil";
+        veil.setAttribute("aria-hidden", "true");
+        document.body.append(veil);
+        incomingFade = playTransition(veil, [{ opacity: 1 }, { opacity: 0 }], travelTiming.duration);
+        incomingFade.onfinish = incomingFade.oncancel = () => veil.remove();
+      }
+      const arrived = () => {
+        arriveDetail?.();
         view.settlePreview?.();
-      }).catch(reportError);
+      };
+      if (landing) animateMedia(media, route.from, landing, arrived);
+      else arrived();
     }).catch(error => {
       if (version !== routeVersion) return;
+      restorePending();
       markPending(null);
       if (traverse) history.replaceState(null, "", currentPath);
       const note = document.querySelector(".route-error") || document.createElement("p");
@@ -387,8 +427,16 @@
     if (pendingLink === link) return;
     keyboardInput = event.detail === 0;
     markPending(link);
-    if (link.matches(".sheet-close") && hasGalleryHistory()) history.back();
-    else navigate(url);
+    if (link.matches(".sheet-close") && hasGalleryHistory()) {
+      stageRoute(new URL(history.state.galleryFrom));
+      history.back();
+    } else navigate(url);
+  });
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) {
+      incomingFade?.cancel();
+      activeFlight?.finish();
+    }
   });
   window.addEventListener("popstate", () => navigate(new URL(location.href), true));
 })();

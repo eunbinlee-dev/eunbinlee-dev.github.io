@@ -1383,8 +1383,8 @@
 .dt-page .hc-c-bento {
   display: grid;
   grid-template-columns: minmax(430px, 5.1fr) minmax(0, 6.9fr);
-  grid-template-rows: auto auto;
-  gap: 16px;
+  grid-template-rows: 1fr auto;
+  gap: 14px 16px;
   align-items: stretch;
 }
 .dt-page .hc-c-card {
@@ -1396,7 +1396,7 @@
 .dt-page .hc-c-title-card {
   grid-column: 1;
   grid-row: 1;
-  padding: clamp(20px, 2.8svh, 28px) clamp(20px, 2.4vw, 28px);
+  padding: 16px clamp(20px, 2.2vw, 26px);
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1406,9 +1406,9 @@
   letter-spacing: -.048em;
 }
 .dt-page .hc-summary {
-  margin-top: 14px;
-  font-size: 14.4px;
-  line-height: 1.68;
+  margin-top: 10px;
+  font-size: 14px;
+  line-height: 1.58;
   color: #344454;
 }
 .dt-page .hc-c-media-card {
@@ -1430,20 +1430,20 @@
   grid-column: 1;
   grid-row: 2;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr);
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.24fr);
+  gap: 14px;
 }
 .dt-page .hc-c-info-card,
 .dt-page .hc-c-stack-card {
-  padding: 16px 18px;
+  padding: 13px 15px;
 }
 .dt-page .hc-c-info-card .hc-facts {
-  gap: 8px;
+  gap: 7px;
 }
 .dt-page .hc-c-info-card .hc-facts > div {
   grid-template-columns: 34px 1fr;
   gap: 8px;
-  font-size: 12.8px;
+  font-size: 12.6px;
 }
 .dt-page .hc-c-info-card .hc-facts dd { letter-spacing: -.012em; }
 .dt-page .hc-c-info-card .hc-facts dt {
@@ -1454,21 +1454,21 @@
   font-size: 11.5px;
   font-weight: 650;
   color: #7c8a98;
-  margin-bottom: 9px;
+  margin-bottom: 7px;
 }
 .dt-page .hc-c-stack-grid {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 5px;
 }
 .dt-page .hc-c-stack-item {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 4px 8.5px;
+  padding: 3.5px 7.5px;
   border-radius: 6px;
   background: rgba(235, 240, 245, .64);
-  font-size: 11.6px;
+  font-size: 11.4px;
   font-weight: 600;
   color: #2c3d4e;
   white-space: nowrap;

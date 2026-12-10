@@ -6,11 +6,11 @@ export const overview = {
   icon: "polpoland/app_icon.svg",
   coverAlt: "팀 작업 보드와 iPhone 대시보드 화면",
   summary: [
-    "이슈·일정 보드, AI 리서치, 멀티 PC 실행기, YouTube 자동화를 하나로 묶은 팀 운영 허브입니다.",
-    "Cloudflare 서버를 중심으로 PC 웹과 iPhone 앱이 실시간으로 동기화되도록 설계했습니다."
+    "일정 보드·AI 리서치·멀티 PC 실행기를 하나로 묶은 팀 운영 허브입니다.",
+    "Cloudflare로 PC 웹과 iPhone 앱이 실시간 동기화되도록 설계했습니다."
   ],
   facts: [["기간", "2026.10 ～ 진행"], ["구분", "팀 운영 허브"], ["역할", "설계·서버·웹·iOS 개발"]],
-  stack: ["Cloudflare Workers", "Durable Objects · R2", "React", "SwiftUI", "Node.js", "AI 에이전트 연동"],
+  stack: ["Cloudflare", "Durable Objects", "React", "SwiftUI", "Node.js", "AI 에이전트"],
   cover: { board: "/assets/automation/team-board.webp", phone: "/assets/automation/iphone-dashboard.webp" }
 };
 

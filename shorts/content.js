@@ -10,7 +10,7 @@ export const overview = {
     "사람 승인 기반 상태 서버와 주기 스케줄러, 예약 업로드 복구 구조를 설계했습니다."
   ],
   facts: [["기간", "2026년"], ["구분", "콘텐츠 제작 도구"], ["역할", "제작 자동화 설계·개발"]],
-  stack: ["Cloudflare Workers", "Durable Objects", "ComfyUI · Higgsfield", "ElevenLabs", "YouTube Data API", "GPT · Claude"],
+  stack: ["Cloudflare", "Durable Objects", "ComfyUI", "ElevenLabs", "YouTube", "GPT · Claude"],
   cover: ["/assets/automation/shorts-art.webp", "/assets/automation/shorts-cover.webp"]
 };
 

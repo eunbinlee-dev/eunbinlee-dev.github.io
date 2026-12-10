@@ -236,7 +236,7 @@ export function enablePreviews(cards, view, returnedMedia) {
   });
 
   for (const card of cards) {
-    observer.observe(card.querySelector(".work-media"));
+    observer.observe(card);
     card.addEventListener("pointerenter", event => {
       if (event.pointerType !== "touch") pointed = card;
       update();

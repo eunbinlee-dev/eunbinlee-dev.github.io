@@ -1,5 +1,5 @@
 // 구성 지도 플로팅 글래스 스타일: 둥근 부유 유리판·작품별 중앙 허브·구역 배지·연한 강조색 배선과 무테 이동 점
-import { P } from "./iso_map.js?v=2be98d34fc4d67c4";
+import { P } from "./iso_map.js?v=0bc83ff55c042872";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const fmt = p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`;

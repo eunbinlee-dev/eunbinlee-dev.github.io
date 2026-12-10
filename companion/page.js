@@ -1,9 +1,9 @@
 // AI 컴패니언 앱 상세: 고양이 상세(cat/jacket.js)와 같은 소개→플레이 픽셀 전환·전체 구성 조립·도식 재생·상단 목차 동작
 // 표지는 홈 카드와 같은 두 장 구성이라 벤토 슬롯 비율을 측정해 16:9 무대 안 앞면 위치를 계산
-import { mountSoftCatch } from "../detail/soft_catch.js?v=2be98d34fc4d67c4";
-import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=2be98d34fc4d67c4";
-import { mountIsoMap } from "./iso_map.js?v=2be98d34fc4d67c4";
-import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=2be98d34fc4d67c4";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=0bc83ff55c042872";
+import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=0bc83ff55c042872";
+import { mountIsoMap } from "./iso_map.js?v=0bc83ff55c042872";
+import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=0bc83ff55c042872";
 
 export function mount(view) {
   const host = document.querySelector("#companion-arch");
@@ -359,6 +359,7 @@ export function mount(view) {
 
   // 밝은 격자 무대 위 은은한 배경 빛을 1회만 구워 프레임 드롭 방지
   function bakeAmbientBackdrop() {
+    if (!hasPlay) return;
     const ctx = ambientCanvas.getContext("2d");
     if (!ctx) return;
     const W = ambientCanvas.width;

@@ -5,8 +5,8 @@ export const overview = {
   icon: "/assets/supernova/app_icon.png",
   coverAlt: "Supernova의 3D 통화 캐릭터와 미니게임 타이틀",
   summary: [
-    "AI 캐릭터와 대화하고 통화하며 미니게임을 함께 즐기는 모바일 앱 Supernova입니다.",
-    "WebGL 미니게임, UaaL 3D 통화 런타임, React Native 연동 브리지를 설계·개발했습니다."
+    "AI 캐릭터와 통화하고 미니게임을 함께 즐기는 모바일 앱 Supernova입니다.",
+    "WebGL 미니게임, UaaL 3D 통화, React Native 연동 브리지를 개발했습니다."
   ],
   facts: [["기간", "2026.02\u202f～\u202f2026.07"], ["구성", "기획 · 디자인 협업"], ["역할", "Unity 클라이언트 개발 전담"]],
   stack: ["Unity", "C#", "WebGL", "UaaL", "React Native Bridge", "iOS · Android"],

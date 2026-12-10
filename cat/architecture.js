@@ -1,5 +1,5 @@
-import { mountIsoMap } from "./iso_map.js?v=2be98d34fc4d67c4";
-import { applyFigureProgress, figureHtml, mountFigures } from "./figures.js?v=2be98d34fc4d67c4";
+import { mountIsoMap } from "./iso_map.js?v=0bc83ff55c042872";
+import { applyFigureProgress, figureHtml, mountFigures } from "./figures.js?v=0bc83ff55c042872";
 
 // 상세: 1160px 반응형 웹 · 개요→영상 확장 전환 · 테두리 없는 전체 구성 · 스티키 2단 스크롤 연동 도판 시연
 
@@ -10,7 +10,7 @@ const clamp01 = v => Math.min(1, Math.max(0, v));
 const overview = {
   genre: ["모바일 육성 게임", "1인 개발"],
   title: "우리집 행복한 고양이",
-  summary: "아픈 고양이를 돌보고 치료한 뒤 새 가족을 찾아 주는 모바일 육성 게임입니다. 기획·클라이언트 구조·픽셀 아트·사운드·스토어 출시까지 전 과정을 단독 설계했습니다.",
+  summary: "아픈 고양이를 돌보고 치료해 새 가족을 찾아 주는 모바일 육성 게임입니다. 기획·개발·아트·사운드부터 스토어 출시까지 단독으로 진행했습니다.",
   period: "2022.12 ～ 2025.01",
   release: "Google Play · App Store",
   role: "기획 · 개발 · 픽셀 아트 · 사운드 단독 진행",
