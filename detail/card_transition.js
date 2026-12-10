@@ -10,7 +10,7 @@
   let pendingRoute, activeFlight, incomingFade;
   const travelTiming = { duration: 480, easing: "cubic-bezier(.28,.45,.22,1)" };
   let previews;
-  const previewsReady = import("../previews.js?v=0bc83ff55c042872").then(module => { previews = module; });
+  const previewsReady = import("../previews.js?v=e48cb41dab616d59").then(module => { previews = module; });
   let pendingLink;
   let keyboardInput = false;
 

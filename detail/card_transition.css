@@ -41,6 +41,7 @@ body[data-project] .hc-sheet .hc-c-media-slot { position: absolute; inset: 0; wi
 .reel-face-front:has(.work-media) > :not(.work-media) { visibility: hidden; }
 .reel-face-front > .work-media { position: absolute; inset: 0; height: 100%; }
 /* 다음 화면을 기다리는 동안 선택한 썸네일만 원래 위치에 유지 */
+html.route-pending, html.route-pending > body { background: #f3f6f8; }
 .route-pending body > :not(.moving-preview):not(.route-error) { opacity: 0 !important; pointer-events: none; }
 .route-veil { position: fixed; inset: 0; z-index: 1000; background: #f3f6f8; pointer-events: none; }
 .work-media.moving-preview { position: fixed; top: 0; left: 0; z-index: 1001; transform-origin: top left; pointer-events: none; will-change: transform; }
