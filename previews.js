@@ -3,7 +3,7 @@ const assets = "/assets/";
 
 const scenes = {
   "happy-cat": { clip: "cats", poster: "cat/cat-title.webp", alt: "살짝 위아래로 움직이는 타이틀 아래 나란히 앉은 여덟 고양이가 눈을 깜빡이고 꼬리를 흔들며 말풍선으로 반응하는 장면" },
-  odie: { alt: "기관차 위의 오디와 동료들, 하단의 Odie Odyssey 로고가 담긴 원본 포스터" },
+  odie: { poster: "previews/odie_wide.webp", alt: "왼쪽 기관차 위의 오디와 동료들, 오른쪽 하늘에 놓인 Odie Odyssey 타이틀" },
   centient: { clip: "rooftop", alt: "카메라가 옥상을 돌며 보여 주는 서울 골목" },
   "burn-my-nest": { clip: "burn_focus", alt: "휴대폰 테두리가 사라지고 세로 화면 전체가 커지며 퍼즐 조립, 상자 배치, 손잡이 회전, 술잔 채우기가 이어지는 장면" },
   companion: { clip: "companion_focus", alt: "나란히 놓인 두 휴대폰에서 왼쪽 앱 홈은 Note Rush로, 오른쪽 캐릭터 통화는 On the Run으로 차례로 전환되는 장면" },
@@ -61,10 +61,10 @@ function orders() {
     </div></div>`;
 }
 
-function artwork(project, scene) {
+function artwork(id, scene) {
   if (scene.clip) return clip(scene.clip, scene.poster);
-  switch (project.id) {
-    case "odie": return picture(project.cover.image, "work-poster");
+  if (scene.poster) return picture(scene.poster, "work-poster");
+  switch (id) {
     case "polpoland": return monitor(board(), "board-monitor");
     case "shorts-pipeline": return monitor(shorts(), "shorts-monitor");
     case "order-options": return monitor(orders(), "order-monitor");
@@ -81,7 +81,7 @@ export function makePreview(project) {
   const stage = document.createElement("div");
   stage.className = "preview-stage";
   stage.setAttribute("aria-hidden", "true");
-  stage.innerHTML = scene ? artwork(project, scene) : picture(project.thumb);
+  stage.innerHTML = scene ? artwork(project.id, scene) : picture(project.thumb);
   media.append(stage);
   return media;
 }

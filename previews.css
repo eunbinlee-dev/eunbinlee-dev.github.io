@@ -26,18 +26,10 @@
 }
 .clip-poster { opacity: 1; transition: opacity .16s linear; }
 .preview-clip.is-playing + .clip-poster { opacity: 0; }
-[data-id="odie"] .preview-stage {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: #e2edf0;
-}
 .work-poster {
-  height: 97%;
-  width: auto;
-  max-width: 100%;
-  object-fit: contain;
-  box-shadow: 0 .2cqw .8cqw #15343f24;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .work-poster { transition: transform .35s ease-out; }
