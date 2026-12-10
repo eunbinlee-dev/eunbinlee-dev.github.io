@@ -15,49 +15,49 @@ const cardConfig = {
   "happy-cat": {
     kind: "모바일 1인 개발",
     desc: "아픈 고양이를 돌보고 치료해 새 가족을 찾아 주는 모바일 육성 게임입니다.",
-    facts: [["구분", "1인 개발 출시작"], ["핵심", "팔레트 배칭, 로컬 복구"], ["기술", "Unity 2D, URP Shader"]],
+    facts: [["담당", "1인 개발 전담 (출시·운영)"], ["기술", "Unity 2D, C#, URP 2D Shader, Easy Save 3, Aseprite"]],
     standalone: "myhappycat.html"
   },
   odie: {
     kind: "2D 액션 어드벤처",
     desc: "숲속 철로와 광산을 탐험하며 몬스터와 맞서는 2D 픽셀 액션 어드벤처입니다.",
-    facts: [["담당", "전투와 맵 구조"], ["핵심", "상태 우선순위, Tiled 연동"], ["기술", "Unity 2D, C#, Tiled"]],
+    facts: [["담당", "Unity 클라이언트 전담"], ["기술", "Unity 2D, C#, ScriptableObject, Addressables, FMOD, Tiled"]],
     standalone: "odieodyssey.html"
   },
   centient: {
     kind: "3D 어드벤처",
     desc: "웹 데모로 체험하고 Unity 본편으로 이어지는 1980년대 골목 3D 게임입니다.",
-    facts: [["담당", "Unity 본편, 웹 데모"], ["핵심", "자산 이식, Blender MCP"], ["기술", "Unity 6, Three.js, Cloudflare"]],
+    facts: [["담당", "Unity 본편, 웹 데모, 멀티플레이"], ["기술", "Unity 6, Three.js, Cloudflare, Blender MCP, GitHub"]],
     standalone: "centientmetaverse.html"
   },
   "burn-my-nest": {
     kind: "인터랙티브 내러티브",
     desc: "기억을 맞추고 잔을 채우는 터치 연출로 감정을 따라가는 인터랙티브 게임입니다.",
-    facts: [["담당", "Unity 클라이언트 전담"], ["핵심", "터치 판정, 에디터 자동화"], ["기술", "Unity 2D, C#, WebGL"]],
+    facts: [["담당", "Unity 클라이언트 전담"], ["기술", "Unity 2D, C#, WebGL, Editor Tool, Higgsfield, GPT"]],
     standalone: "burnmynest.html"
   },
   polpoland: {
     kind: "팀 협업 운영 허브",
     desc: "팀 일정 보드에 리서치와 AI 팀원 작업 배정을 묶은 운영 도구입니다.",
-    facts: [["담당", "전체 설계, 웹과 iOS"], ["핵심", "동시 수정 보호, 멀티 PC 배정"], ["기술", "Cloudflare, SwiftUI, Node.js"]],
+    facts: [["담당", "전체 설계, 웹·iOS 개발"], ["기술", "Cloudflare Workers, Durable Objects, R2, React, SwiftUI, Node.js"]],
     standalone: "polpoland.html"
   },
   "shorts-pipeline": {
     standalone: "shortspipeline.html",
     kind: "AI 영상 자동화",
     desc: "주제 기획과 AI 영상 생성부터 검토, YouTube 예약 게시까지 잇는 자동화 도구입니다.",
-    facts: [["담당", "파이프라인, 예약 업로드"], ["핵심", "단계 승인, 중단 후 이어 올리기"], ["기술", "Cloudflare, ComfyUI, YouTube API"]]
+    facts: [["담당", "자동화 파이프라인 설계·개발 전담"], ["기술", "Cloudflare Workers, Durable Objects, R2, ComfyUI, YouTube API"]]
   },
   companion: {
     kind: "모바일 캐릭터 앱",
     desc: "3D AI 캐릭터와 통화하고 미니게임과 랭킹을 함께 즐기는 모바일 앱입니다.",
-    facts: [["담당", "Unity 클라이언트 전담"], ["핵심", "UaaL 수명 주기, 브리지 연동"], ["기술", "Unity, WebGL, UaaL"]],
+    facts: [["담당", "Unity 클라이언트 전담"], ["기술", "Unity, C#, WebGL, UaaL, React Native Bridge"]],
     standalone: "supernova.html"
   },
   "order-options": {
     kind: "데스크톱 업무 자동화",
     desc: "다중 쇼핑몰 주문 수집과 매입 옵션 비교, 매출 정산까지 처리하는 데스크톱 앱입니다.",
-    facts: [["담당", "주문 자동화, 정산 대시보드"], ["핵심", "중복 차단, AI 옵션 재확인"], ["기술", "Electron, Python, SQLite"]],
+    facts: [["담당", "주문·정산 앱 설계·개발 전담"], ["기술", "Electron, Node.js, Python, SQLite, Vision OCR, Claude, GPT"]],
     standalone: "orderoptions.html"
   }
 };

@@ -382,7 +382,6 @@ body.home-page {
     grid-template-columns: 1fr;
     row-gap: 42px;
   }
-  .work-drawer { display: none; }
   .home-page .timeline > li {
     grid-template-columns: 1fr;
     gap: 4px;
