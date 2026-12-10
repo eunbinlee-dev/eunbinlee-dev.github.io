@@ -123,10 +123,10 @@ export const projects = [
     ]
   },
   {
-    id: "order-options", color: "#5bc48e", group: "tools", title: "발주 옵션 비교 앱", type: "데스크톱 업무 자동화",
+    id: "order-options", color: "#c53733", group: "tools", title: "발주 옵션 비교 앱", type: "데스크톱 업무 자동화",
     role: "주문 자동화, 옵션 비교, 정산 대시보드 개발", stack: ["Electron", "Python", "SQLite"],
     cover: { lettering: "발주 옵션 비교" },
-    thumb: "automation/order-options.webp", alt: "사이즈별 상품 옵션과 비교 결과를 표시하는 데스크톱 표",
+    thumb: "automation/order_cover.webp", alt: "확보가와 판매처별 비교표가 나란히 놓인 업무용 모니터",
     summary: "다중 쇼핑몰 주문 수집과 매입 옵션 비교, 매출 정산까지 처리하는 데스크톱 앱입니다.",
     lead: "판매처마다 사이즈 표기와 할인 조건이 달라, 목록 가격만으로는 발주 가능한 상품을 고르기 어렵습니다. 엑셀의 요청 옵션과 판매 상세 페이지를 대조하는 데스크톱 앱을 만들었습니다.",
     ai: {

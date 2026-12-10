@@ -13,10 +13,10 @@ const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(
 
 const ZONE_ORDER = ["intake", "collect", "fulfill", "analytics"];
 const ZONE_META = {
-  intake: { color: "#5b82b4", soft: "#f2f6fb" },
-  collect: { color: "#2c8fae", soft: "#f0f9fb" },
-  fulfill: { color: "#2f8f62", soft: "#f1faf5" },
-  analytics: { color: "#bf8a33", soft: "#fcf8ef" }
+  intake: { color: "#626f82", soft: "#f2f6fb" },
+  collect: { color: "#8b6975", soft: "#f9f4f6" },
+  fulfill: { color: "#c53733", soft: "#fff4f1" },
+  analytics: { color: "#967351", soft: "#faf6f1" }
 };
 
 const TRUNK_DELAY = {
@@ -166,9 +166,9 @@ function defsSvg() {
       <feDropShadow dx="0" dy="1.8" stdDeviation="2.1" flood-color="#182635" flood-opacity="0.11"/>
     </filter>
     <radialGradient id="or-hub-aura" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#2f8f62" stop-opacity=".16"/>
-      <stop offset="68%" stop-color="#2f8f62" stop-opacity=".04"/>
-      <stop offset="100%" stop-color="#2f8f62" stop-opacity="0"/>
+      <stop offset="0%" stop-color="#c53733" stop-opacity=".16"/>
+      <stop offset="68%" stop-color="#c53733" stop-opacity=".04"/>
+      <stop offset="100%" stop-color="#c53733" stop-opacity="0"/>
     </radialGradient>
     <linearGradient id="or-phone-body" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#3e5163"/>
@@ -188,8 +188,8 @@ function defsSvg() {
       <stop offset="100%" stop-color="#c6d1dc"/>
     </linearGradient>
     <linearGradient id="or-browser-screen" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#fafdfb"/>
-      <stop offset="100%" stop-color="#eef6f2"/>
+      <stop offset="0%" stop-color="#fffaf9"/>
+      <stop offset="100%" stop-color="#f4eceb"/>
     </linearGradient>
     <clipPath id="or-browser-clip"><rect x="-48.8" y="-42" width="97.6" height="49.5" rx="2.6"/></clipPath>
     <clipPath id="or-app-clip"><rect x="-16" y="-16" width="32" height="32" rx="7.2"/></clipPath>
@@ -199,7 +199,7 @@ function defsSvg() {
     </linearGradient>
     <linearGradient id="glass-hub-fill" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity=".98"/>
-      <stop offset="100%" stop-color="#f1faf5" stop-opacity=".92"/>
+      <stop offset="100%" stop-color="#fff4f1" stop-opacity=".92"/>
     </linearGradient>
     ${ZONE_ORDER.map(id => `<linearGradient id="glass-tint-${id}" x1="0%" y1="0%" x2="100%" y2="100%">
       <stop offset="0%" stop-color="#ffffff" stop-opacity=".94"/>

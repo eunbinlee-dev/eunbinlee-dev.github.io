@@ -151,7 +151,7 @@
   background: radial-gradient(ellipse at 67% 4%, #aa6b55, transparent 69%), linear-gradient(125deg,#49333b,#75534e 67%,#4e3c42);
 }
 [data-id="order-options"] .preview-stage {
-  background: radial-gradient(ellipse at 65% 4%, #f1f7ec, transparent 69%), linear-gradient(140deg,#c7d8ca,#b9cfc5 56%,#95aea4);
+  background: radial-gradient(ellipse at 25% 0%, #fff6ed, transparent 62%), linear-gradient(148deg, #f5e7e0 12%, #e1c5bf 65%, #c99892);
 }
 .monitor {
   position: absolute; width: 78%; left: 11%; top: 7%;
@@ -169,7 +169,7 @@
   --active: perspective(160cqw) rotateY(-2deg) rotateZ(.5deg);
 }
 .order-monitor {
-  --rest: perspective(160cqw) rotateY(7deg) rotateZ(-1.5deg);
+  --rest: perspective(160cqw) rotateY(-5deg) rotateZ(1deg);
   --active: none;
 }
 .monitor-shell {
@@ -300,39 +300,36 @@
 @keyframes scrub { 0%, 8%, 100% { left: 12%; } 67%, 84% { left: 89%; } }
 @keyframes reveal-cut { 0%, 33%, 100% { opacity: 0; } 54%, 84% { opacity: 1; } }
 
-.order-ui { padding: 2.3cqw 3.4cqw; color: #233c32; background: #fbfcf8; }
-.order-header, .order-query { display: flex; align-items: baseline; justify-content: space-between; }
-.order-header { padding-bottom: 1.3cqw; border-bottom: 1px solid #d6ded7; }
-.order-header b { font-size: 2.35cqw; letter-spacing: -.05em; }
-.order-header span, .order-query span { color: #64766b; font-size: 1.45cqw; }
-.order-query { justify-content: flex-start; gap: 1.2cqw; margin: 1.8cqw 0 1.3cqw; }
-.order-query strong { font-size: 3.4cqw; letter-spacing: -.05em; }
-.order-query i { font-style: normal; color: #9eb5a1; }
-.offer-table { --row: 4.85cqw; font-size: 1.83cqw; font-variant-numeric: tabular-nums; }
-.offer-head, .offer-row { display: grid; grid-template-columns: 32% 36% 32%; align-items: center; padding: 0 1.4cqw; }
-.offer-head { height: 3.6cqw; color: #56705e; background: #edf2e9; font-size: 1.42cqw; }
-.offer-row { height: var(--row); border-bottom: 1px solid #dce4db; }
-.offer-row > :last-child, .offer-head > :last-child { text-align: right; }
-.offer-window { height: calc(3 * var(--row)); overflow: hidden; }
-.offer-table strong { font-weight: 650; }
-.sold-out strong { text-decoration: line-through; color: #79877f; }
-.order-result { position: relative; display: grid; margin-left: auto; align-self: center; font-size: 1.55cqw; font-style: normal; font-weight: 650; }
-.order-result i { grid-area: 1 / 1; color: #426a57; text-align: right; }
-.order-result i:last-child { opacity: 0; color: #245639; }
-.is-previewing .offer-rows { animation: scan-offers 4.4s cubic-bezier(.15,.78,.22,1) infinite; }
-.is-previewing .chosen-offer { animation: mark-offer 4.4s ease infinite; }
-.is-previewing .order-result i:first-child { animation: comparing-prices 4.4s steps(1) infinite; }
-.is-previewing .order-result i:last-child { animation: found-price 4.4s steps(1) infinite; }
-@keyframes scan-offers {
-  0%, 10%, 100% { transform: none; }
-  14%, 22% { transform: translateY(calc(-2 * var(--row))); }
-  26%, 34% { transform: translateY(calc(-4 * var(--row))); }
-  38%, 46% { transform: translateY(calc(-6 * var(--row))); }
-  50%, 92% { transform: translateY(calc(-7 * var(--row))); }
+.order-ui { --order-cycle: 5.4s; display: flex; flex-direction: column; color: #262429; background: #f8f6f4; }
+.order-menu { position: relative; display: flex; flex: none; align-items: center; height: 5.6cqw; padding: 0 2cqw; background: #262529; color: #fff; }
+.order-menu span { width: 12.5cqw; text-align: center; font-size: 1.8cqw; font-weight: 640; }
+.order-menu i { position: absolute; left: 3.3cqw; bottom: 0; width: 9.9cqw; height: .42cqw; background: #ff655b; }
+.order-sheets { position: relative; flex: 1; }
+.order-sheet { position: absolute; inset: 0; display: grid; grid-template-columns: 34% 1fr; background: #faf9f7; opacity: 0; }
+.order-sheet-0 { opacity: 1; }
+.order-ticket { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; padding: 1.8cqw 2.3cqw; border-right: .13cqw solid #d8d5d1; background: #eeece9; color: #302f31; }
+.order-ticket > span { color: #625f5e; font-size: 2.05cqw; font-weight: 590; }
+.order-ticket strong { display: inline-flex; align-items: baseline; margin-top: .7cqw; font-size: 4.9cqw; font-weight: 750; letter-spacing: -.065em; font-variant-numeric: tabular-nums; white-space: nowrap; line-height: 1.1; }
+.order-ticket strong small { margin-left: .36cqw; font-weight: 560; font-size: 1.55cqw; }
+.order-ref { margin-top: 2.25cqw; color: #646162; font-size: 1.6cqw; font-weight: 540; letter-spacing: .015em; }
+.order-ledger { display: flex; flex-direction: column; justify-content: center; padding: 1.6cqw 2.1cqw; min-width: 0; }
+.order-ledger > strong { font-size: 2.85cqw; line-height: 1.16; font-weight: 720; margin-bottom: 1.1cqw; }
+.order-fields, .order-line { display: grid; grid-template-columns: 1.2fr 1fr 1fr; align-items: center; gap: .3cqw; font-variant-numeric: tabular-nums; }
+.order-fields { border-bottom: .2cqw solid #605d61; color: #666269; height: 3.4cqw; font-size: 1.55cqw; }
+.order-line { height: 4.35cqw; font-size: 1.83cqw; border-bottom: .15cqw solid #ddd8d6; }
+.order-fields > :last-child, .order-line > :last-child { text-align: right; }
+.order-line b { font-weight: 640; }
+.order-line .marked { color: #a52a28; font-weight: 720; }
+.is-previewing .order-sheet-1 { animation: order-show-queue var(--order-cycle) ease infinite; }
+.is-previewing .order-sheet-2 { animation: order-show-shipping var(--order-cycle) ease infinite; }
+.is-previewing .order-menu i { animation: order-active-tab var(--order-cycle) ease-in-out infinite; }
+@keyframes order-show-queue { 0%, 27%, 69%, 100% { opacity: 0; } 32%, 66% { opacity: 1; } }
+@keyframes order-show-shipping { 0%, 61%, 100% { opacity: 0; } 66%, 94% { opacity: 1; } }
+@keyframes order-active-tab {
+  0%, 27%, 100% { transform: translateX(0); }
+  32%, 61% { transform: translateX(12.5cqw); }
+  66%, 94% { transform: translateX(25cqw); }
 }
-@keyframes mark-offer { 0%, 50%, 97%, 100% { background: transparent; } 55%, 92% { background: #c1e6c6; } }
-@keyframes comparing-prices { 0%, 95% { opacity: 1; } 55% { opacity: 0; } }
-@keyframes found-price { 0%, 95% { opacity: 0; } 55% { opacity: 1; } }
 
 @media (prefers-reduced-motion: reduce) {
   .work-media *, .work-notes * { animation: none !important; transition: none !important; }

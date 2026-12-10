@@ -1,13 +1,13 @@
 // 핵심 구현 5개 도식: 전문용어 없이 실제 사례로 한눈에 읽히는 플로팅 글래스 카드 도식
 
-const EM = {
-  line: "rgba(47, 143, 98, .52)",
-  head: "rgba(47, 143, 98, .58)",
-  edge: "rgba(47, 143, 98, .26)",
-  soft: "#f1faf5",
-  chip: "#e2f3e9",
-  dot: "#2f8f62",
-  ink: "#226e4a"
+const ACCENT = {
+  line: "rgba(197, 55, 51, .52)",
+  head: "rgba(197, 55, 51, .58)",
+  edge: "rgba(197, 55, 51, .26)",
+  soft: "#fff4f1",
+  chip: "#f8deda",
+  dot: "#c53733",
+  ink: "#962d2c"
 };
 const SLATE = {
   line: "rgba(124, 142, 158, .54)",
@@ -16,7 +16,7 @@ const SLATE = {
   edge: "rgba(34, 52, 68, .08)",
   band: "rgba(224, 233, 241, .36)"
 };
-const WARN = { edge: "rgba(166, 82, 73, .55)", ink: "#a65249", soft: "rgba(166, 82, 73, .06)" };
+const WARN = { edge: "rgba(135, 99, 37, .55)", ink: "#805c20", soft: "rgba(135, 99, 37, .06)" };
 const DASHED = `fill="rgba(255, 255, 255, .64)" stroke="rgba(136, 154, 170, .40)" stroke-width=".95" stroke-dasharray="4 3"`;
 const MUTED_ROW = { fill: "rgba(237, 242, 246, .72)", leftCls: "sw-mini is-muted", rightCls: "sw-slot-s is-dim" };
 
@@ -35,12 +35,12 @@ function glassDefs(id) {
 function glassBox(filterId, x, y, w, h, { r = 11, fill = "#ffffff", stroke = SLATE.edge, sw = .9 } = {}) {
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" filter="url(#${filterId})"/>`;
 }
-const accentBox = (f, x, y, w, h) => glassBox(f, x, y, w, h, { fill: EM.soft, stroke: EM.edge, sw: .95 });
+const accentBox = (f, x, y, w, h) => glassBox(f, x, y, w, h, { fill: ACCENT.soft, stroke: ACCENT.edge, sw: .95 });
 const dashedBox = (x, y, w, h, r = 11) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" ${DASHED}/>`;
 
 // 선과 화살촉. 진행률 구간 [a, b]에 그려지고 화살촉은 끝 무렵 나타남
 function line(d, [a, b], { accent = false, dashed = false } = {}) {
-  const stroke = accent ? EM.line : dashed ? SLATE.dash : SLATE.line;
+  const stroke = accent ? ACCENT.line : dashed ? SLATE.dash : SLATE.line;
   const width = accent ? 1.4 : 1.25;
   if (dashed) return `<path class="sw-reveal" data-reveal="${a},${b}" d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-dasharray="4 3.5" stroke-linecap="round" stroke-linejoin="round"/>`;
   return `<path class="sw-draw" data-draw="${a},${b}" pathLength="1" d="${d}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round"/>`;
@@ -52,7 +52,7 @@ function head(x, y, dir, [a, b], { accent = false, dashed = false } = {}) {
     down: `M${x - 3.2},${y - 4.5} L${x},${y + .5} L${x + 3.2},${y - 4.5}`,
     up: `M${x - 3.2},${y + 4.5} L${x},${y - .5} L${x + 3.2},${y + 4.5}`
   };
-  const stroke = accent ? EM.head : dashed ? SLATE.dash : SLATE.head;
+  const stroke = accent ? ACCENT.head : dashed ? SLATE.dash : SLATE.head;
   return `<path class="sw-reveal" data-reveal="${a},${b}" d="${shapes[dir]}" fill="none" stroke="${stroke}" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/>`;
 }
 const reveal = ([a, b], body, dy = 0) => `<g class="sw-reveal" data-reveal="${a},${b}"${dy ? ` data-dy="${dy}"` : ""}>${body}</g>`;
@@ -69,7 +69,7 @@ function pill(cx, y, w, h, text, { fill = "#f1f5f8", stroke = "", cls = "sw-chip
   return `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="${h}" rx="${h / 2}" fill="${fill}"${border}/>
     <text class="${cls}" x="${cx}" y="${y + h / 2 + 3.8}" text-anchor="middle" style="font-size:${size}px">${text}</text>`;
 }
-const accentPill = (cx, y, w, h, text, size = 10.5) => pill(cx, y, w, h, text, { fill: EM.chip, stroke: EM.edge, cls: "sw-chip-t is-accent", size });
+const accentPill = (cx, y, w, h, text, size = 10.5) => pill(cx, y, w, h, text, { fill: ACCENT.chip, stroke: ACCENT.edge, cls: "sw-chip-t is-accent", size });
 const mutedPill = (cx, y, w, h, text, size = 10.5) => pill(cx, y, w, h, text, { fill: "rgba(255, 255, 255, .72)", dashed: true, cls: "sw-chip-t is-muted", size });
 function rejectBadge(cx, cy, [a, b], filterId) {
   return `<g class="sw-reveal" data-reveal="${a},${b}">
@@ -77,8 +77,8 @@ function rejectBadge(cx, cy, [a, b], filterId) {
     <path d="M${cx - 2.8},${cy - 2.8} L${cx + 2.8},${cy + 2.8} M${cx + 2.8},${cy - 2.8} L${cx - 2.8},${cy + 2.8}" stroke="${WARN.ink}" stroke-width="1.35" stroke-linecap="round"/>
   </g>`;
 }
-const checkMark = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="6.6" fill="${EM.chip}" stroke="${EM.edge}" stroke-width=".8"/>
-  <path d="M${cx - 2.9},${cy + .1} L${cx - .8},${cy + 2.2} L${cx + 3},${cy - 2}" fill="none" stroke="${EM.ink}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>`;
+const checkMark = (cx, cy) => `<circle cx="${cx}" cy="${cy}" r="6.6" fill="${ACCENT.chip}" stroke="${ACCENT.edge}" stroke-width=".8"/>
+  <path d="M${cx - 2.9},${cy + .1} L${cx - .8},${cy + 2.2} L${cx + 3},${cy - 2}" fill="none" stroke="${ACCENT.ink}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>`;
 const fileIcon = (x, cy, muted = false) => `<path d="M${x},${cy - 7} h7 l3.4,3.4 v10.6 h-10.4 z M${x + 7},${cy - 7} v3.4 h3.4" fill="#ffffff" stroke="${muted ? SLATE.dash : SLATE.line}" stroke-width="1" stroke-linejoin="round"/>`;
 
 function figure(kind, height, label, body) {
@@ -130,7 +130,7 @@ function intakeFigure() {
     ${head(395, 198, "right", [.64, .70], { accent: true })}
     ${reveal([.64, .80], `
       ${accentBox(f, 400, 146, 256, 110)}
-      <text class="sw-slot-h" x="414" y="168" style="fill:${EM.ink}">한 번에 안전 저장</text>
+      <text class="sw-slot-h" x="414" y="168" style="fill:${ACCENT.ink}">한 번에 안전 저장</text>
     `, 5)}
     ${reveal([.72, .84], row(414, 178, 228, 22, "원본 파일 보관", "SHA-256"), 3)}
     ${reveal([.78, .90], row(414, 204, 228, 22, "매입 대상 행 등록", "SQLite"), 3)}
@@ -151,7 +151,7 @@ function collectFigure() {
       <rect x="38" y="44" width="604" height="32" rx="8" fill="${SLATE.band}"/>
       <text class="sw-mini" x="50" y="64">쇼핑몰 A</text>
       ${accentPill(154, 50, 56, 20, "검색", 10)}
-      ${pill(240, 50, 74, 20, "접속 차단", { fill: "#fbf0ef", stroke: WARN.edge, cls: "sw-slot-s", size: 10 })}
+      ${pill(240, 50, 74, 20, "접속 차단", { fill: "#faf4e7", stroke: WARN.edge, cls: "sw-slot-s", size: 10 })}
       <rect x="288" y="50" width="340" height="20" rx="6" fill="${WARN.soft}" stroke="${WARN.edge}" stroke-width=".9" stroke-dasharray="3.5 3"/>
       <text class="sw-slot-s" x="458" y="63.6" text-anchor="middle" style="font-size:10px;fill:${WARN.ink}">차단된 몰은 잠시 휴식 (전체 작업 멈추지 않음)</text>
     `, 3)}
@@ -161,7 +161,7 @@ function collectFigure() {
       ${accentPill(154, 90, 56, 20, "검색", 10)}
       ${accentPill(240, 90, 56, 20, "검색", 10)}
       ${accentPill(326, 90, 56, 20, "검색", 10)}
-      ${pill(458, 90, 156, 20, "기다리지 않고 다음 행 먼저 검색", { fill: "#ffffff", stroke: EM.edge, cls: "sw-slot-s is-accent", size: 10 })}
+      ${pill(458, 90, 156, 20, "기다리지 않고 다음 행 먼저 검색", { fill: "#ffffff", stroke: ACCENT.edge, cls: "sw-slot-s is-accent", size: 10 })}
     `, 3)}
 
     ${reveal([.42, .56], `
@@ -170,7 +170,7 @@ function collectFigure() {
       <text class="sw-slot-s is-accent" x="642" y="164" text-anchor="end" style="font-size:10.5px">매입 상한 95,000원 예시</text>
     `, 4)}
     ${reveal([.54, .68], `
-      <rect x="38" y="174" width="604" height="24" rx="7" fill="${EM.soft}" stroke="${EM.edge}" stroke-width=".8"/>
+      <rect x="38" y="174" width="604" height="24" rx="7" fill="${ACCENT.soft}" stroke="${ACCENT.edge}" stroke-width=".8"/>
       <text class="sw-mini is-accent" x="50" y="190">후보 1 · 86,000원</text>
       <text class="sw-slot-s is-dim" x="190" y="190" style="font-size:10px">상한보다 저렴</text>
       ${accentPill(540, 177, 184, 18, "상세 확인 → 최저가 84,000원 확보", 10)}
@@ -226,7 +226,7 @@ function verifyFigure() {
     ${head(479, 76, "right", [.70, .76], { accent: true })}
     ${reveal([.70, .84], `
       ${accentBox(f, 484, 22, 172, 104)}
-      <text class="sw-slot-h" x="498" y="44" style="fill:${EM.ink}">모두 일치 (통과)</text>
+      <text class="sw-slot-h" x="498" y="44" style="fill:${ACCENT.ink}">모두 일치 (통과)</text>
       ${row(496, 56, 148, 26, "해당 옵션 1회 재확인", "", { rightCls: "sw-slot-s is-dim" })}
       ${row(496, 88, 148, 26, "실제 가격 · 재고 적용", "", { rightCls: "sw-slot-s is-dim" })}
     `, 5)}
@@ -255,7 +255,7 @@ function cartFigure() {
     ${glassDefs("swk")}
     ${steps.map(([title, sub], i) => reveal([.02 + i * .09, .14 + i * .09], `
       ${i === 1 ? accentBox(f, bx(i), 42, 142, 52) : glassBox(f, bx(i), 42, 142, 52)}
-      <text class="sw-slot-h" x="${bx(i) + 14}" y="63"${i === 1 ? ` style="fill:${EM.ink}"` : ""}>${title}</text>
+      <text class="sw-slot-h" x="${bx(i) + 14}" y="63"${i === 1 ? ` style="fill:${ACCENT.ink}"` : ""}>${title}</text>
       <text class="sw-slot-s ${i === 1 ? "is-accent" : "is-muted"}" x="${bx(i) + 14}" y="81" style="font-size:10px">${sub}</text>
     `, 4)).join("")}
     ${[0, 1, 2].map(i => `${line(`M${bx(i) + 142},68 H${bx(i + 1) - 6}`, [.10 + i * .09, .18 + i * .09], { accent: i === 0 || i === 1 })}
@@ -280,7 +280,7 @@ function cartFigure() {
 
     ${reveal([.74, .88], `
       ${glassBox(f, 24, 174, 632, 86)}
-      <text class="sw-slot-h" x="40" y="197" style="fill:${EM.ink}">실제 장바구니 금액 비교</text>
+      <text class="sw-slot-h" x="40" y="197" style="fill:${ACCENT.ink}">실제 장바구니 금액 비교</text>
       ${pill(116, 211, 152, 26, "장바구니 92,000원")}
       <text class="sw-count is-muted" x="206" y="228" text-anchor="middle">=</text>
       ${pill(326, 211, 216, 26, "예상 87,000원 + 즉시할인 5,000원")}
@@ -311,11 +311,11 @@ function settlementFigure() {
 
     ${reveal([.28, .50], `
       ${accentBox(f, 240, 22, 212, 184)}
-      <text class="sw-slot-h" x="254" y="46" style="fill:${EM.ink}">매출 · 순이익 자동 계산</text>
+      <text class="sw-slot-h" x="254" y="46" style="fill:${ACCENT.ink}">매출 · 순이익 자동 계산</text>
       ${row(252, 62, 188, 26, "주문 판매가", "120,000원", { rightCls: "sw-slot-s is-dim" })}
       ${row(252, 94, 188, 26, "매입가 · 배송비", "−87,000원", { rightCls: "sw-slot-s is-dim" })}
       ${row(252, 126, 188, 26, "쇼핑몰 수수료", "−11,000원", { rightCls: "sw-slot-s is-dim" })}
-      ${pill(346, 162, 188, 26, "자동 정산 순이익  +22,000원", { fill: EM.chip, stroke: EM.edge, cls: "sw-chip-t is-accent" })}
+      ${pill(346, 162, 188, 26, "자동 정산 순이익  +22,000원", { fill: ACCENT.chip, stroke: ACCENT.edge, cls: "sw-chip-t is-accent" })}
     `, 5)}
 
     ${line("M452,76 H476", [.56, .68], { accent: true })}

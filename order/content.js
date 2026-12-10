@@ -2,14 +2,14 @@
 
 export const overview = {
   title: "발주 옵션 비교 앱",
-  coverAlt: "발주서 옵션 대조와 매입 후보 비교 결과 표",
+  coverAlt: "확보가 비교와 주문·출고 관리를 보여 주는 모니터",
   summary: [
     "쇼핑몰별 확보가를 매입 상한과 비교하고, AI 옵션 확인과 장바구니 담기, 구매 내역 수집을 자동화하는 데스크톱 앱입니다.",
     "시연 후반에는 주문·출고 관리 확장 시안을, 전체 구성에는 매출·정산까지 이어지는 설계를 담았습니다."
   ],
   facts: [["기간", "2026.10\u202f～\u202f진행 중"], ["구분", "외주 · 데스크톱 앱"], ["역할", "설계 · 개발 전담"]],
   stack: ["Electron", "Node.js", "Python", "SQLite", "Vision OCR", "Claude · GPT"],
-  cover: "/assets/automation/order-options.webp"
+  cover: "/assets/automation/order_cover.webp"
 };
 
 export const play = {

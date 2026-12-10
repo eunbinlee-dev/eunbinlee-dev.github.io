@@ -16,7 +16,7 @@ const scenes = {
   companion: { clip: "companion_focus", touchAutoplay: false, alt: "Note Rush의 가로 원화가 미호의 세로 원화로 이어지고 두 휴대폰에서 캐릭터 홈, 커뮤니티, 영상 통화가 Note Rush와 On the Run 플레이 사이에 번갈아 나타난다." },
   polpoland: { alt: "팀장AI가 쇼츠AI, 인스타AI, 리서치AI, 그림AI에게 업무를 배정한다. 팀원들의 회신에 이어 작업 보드와 채널 리서치 노트가 나타난다." },
   "shorts-pipeline": { alt: "유튜브 로고 아래 편집 타임라인이 움직이고 쇼츠 장면에 자막이 합성되는 예시" },
-  "order-options": { alt: "블랙 260 옵션의 판매처 열 곳을 빠르게 훑고 재고가 있는 최저가 판매처를 고르는 예시" }
+  "order-options": { alt: "모니터 안에서 확보가 비교표가 주문 목록으로 바뀌고, 선택한 두 주문에 송장이 등록되는 시안" }
 };
 
 function picture(path, className = "") {
@@ -88,22 +88,22 @@ function shorts() {
 }
 
 function orders() {
-  const offers = [
-    ["A", 89000, true], ["B", 87600, true], ["C", 81000, false], ["D", 86400, true],
-    ["E", 85800, true], ["F", 82900, false], ["G", 87200, true], ["H", 84900, true],
-    ["I", 83500, true], ["J", 85100, true]
+  const sheets = [
+    { tab: "발주 비교", label: "현재 확보가", value: "71,800", unit: "원", ref: "TR-2401", heading: "판매처 비교",
+      cols: ["쇼핑몰", "확보가", "판정"], rows: [["스토어 A", "71,800", "확보"], ["스토어 B", "74,500", "후보"], ["스토어 C", "76,200", "후보"]] },
+    { tab: "주문 관리", label: "선택 주문", value: "02", unit: "건", ref: "SO-01081 외 1건", heading: "출고 지시",
+      cols: ["주문번호", "판매처", "상태"], rows: [["SO-01081", "판매몰 A", "선택"], ["SO-01082", "판매몰 B", "선택"], ["SO-01083", "판매몰 C", "대기"]] },
+    { tab: "출고 관리", label: "출고 완료", value: "02", unit: "건", ref: "TRK-4011 외 1건", heading: "출고 현황",
+      cols: ["주문번호", "송장", "상태"], rows: [["SO-01081", "등록", "출고 완료"], ["SO-01082", "등록", "출고 완료"], ["SO-01083", "—", "대기"]] }
   ];
-  const best = Math.min(...offers.filter(([, , inStock]) => inStock).map(([, price]) => price));
-  const rows = offers.map(([seller, price, inStock]) => {
-    const chosen = inStock && price === best;
-    return `<div class="offer-row${chosen ? " chosen-offer" : ""}${inStock ? "" : " sold-out"}">
-      <span>판매처 ${seller}</span><strong>${price.toLocaleString("ko-KR")}원</strong><span>${inStock ? "구매 가능" : "품절"}</span></div>`;
-  }).join("");
-  return `<div class="order-ui"><div class="order-header"><b>발주 옵션 비교</b><span>판매처 ${offers.length}곳</span></div>
-    <div class="order-query"><strong>블랙 <i>/</i> 260</strong><span>요청 옵션</span><em class="order-result"><i>가격·재고 대조</i><i>최저가 확인</i></em></div>
-    <div class="offer-table"><div class="offer-head"><b>판매처</b><b>매입가</b><b>옵션 재고</b></div>
-      <div class="offer-window"><div class="offer-rows">${rows}</div></div>
-    </div></div>`;
+  const panel = (s, i) => `<div class="order-sheet order-sheet-${i}">
+    <div class="order-ticket"><span>${s.label}</span><strong>${s.value}<small>${s.unit}</small></strong>
+      <small class="order-ref">${s.ref}</small></div>
+    <div class="order-ledger"><strong>${s.heading}</strong><div class="order-fields">${s.cols.map(c => `<span>${c}</span>`).join("")}</div>
+      ${s.rows.map((r, n) => `<div class="order-line"><b>${r[0]}</b><span>${r[1]}</span><span class="${n < (i ? 2 : 1) ? "marked" : ""}">${r[2]}</span></div>`).join("")}</div>
+  </div>`;
+  return `<div class="order-ui"><div class="order-menu">${sheets.map(s => `<span>${s.tab}</span>`).join("")}<i></i></div>
+    <div class="order-sheets">${sheets.map(panel).join("")}</div></div>`;
 }
 
 function artwork(id, scene) {

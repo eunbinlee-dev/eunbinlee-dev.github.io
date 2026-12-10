@@ -1,58 +1,69 @@
-/* 발주 옵션 비교 앱 상세: 고양이 상세의 레이아웃·전환·지도 스타일 위에 에메랄드 테마와 이 작품 전용 요소만 덧씌움 */
+/* 발주 옵션 비교 앱의 강조색과 지도·도식 */
 .order-detail {
-  --accent: #2f8f62;
-  --accent-ink: #226e4a;
-  --accent-soft: #f1faf5;
-  --accent-line: rgba(47, 143, 98, .36);
+  --order-accent-rgb: 197, 55, 51;
+  --accent: #c53733;
+  --accent-ink: #962d2c;
+  --accent-soft: #fff4f1;
+  --accent-line: rgba(var(--order-accent-rgb), .36);
 }
 
-/* 테라코타 고정값을 에메랄드로 교체 */
+/* 상세 내비게이션과 재생 무대 */
 .order-detail .sheet-close:focus-visible,
 .order-detail .iso-card-close:focus-visible,
 .order-detail .map-index summary:focus-visible {
-  background: rgba(47, 143, 98, .08);
+  background: rgba(var(--order-accent-rgb), .08);
 }
-.order-detail .hc-progress i { background: rgba(47, 143, 98, .74); }
+.order-detail .hc-progress i { background: rgba(var(--order-accent-rgb), .74); }
 .order-detail .hc-overview,
 .order-detail.film-mode .reel-stage {
   background-image:
-    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(156, 214, 184, .16), transparent 72%),
+    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(225, 171, 161, .16), transparent 72%),
     linear-gradient(rgba(86, 102, 116, .036) 1px, transparent 1px),
     linear-gradient(90deg, rgba(86, 102, 116, .036) 1px, transparent 1px);
 }
 .order-detail.film-mode .reel-backdrop {
-  background: radial-gradient(ellipse 72% 70% at 50% 50%, rgba(250, 255, 252, .58) 0%, rgba(240, 244, 248, .22) 64%, transparent 100%);
+  background: radial-gradient(ellipse 72% 70% at 50% 50%, rgba(255, 251, 249, .58) 0%, rgba(243, 241, 241, .22) 64%, transparent 100%);
 }
 .order-detail:not(.film-mode) .reel-backdrop {
-  background: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(250, 255, 252, .52) 0%, transparent 72%);
+  background: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(255, 251, 249, .52) 0%, transparent 72%);
 }
-.order-detail .hc-c-stack-item i { background: rgba(47, 143, 98, .58); }
+.order-detail .hc-c-stack-item i { background: rgba(var(--order-accent-rgb), .58); }
 .order-detail .iso-map { --iso-accent: var(--accent-ink); }
 .order-detail .sw-fig :is(.sw-slot-s.is-accent, .sw-bundle-tag, .sw-count.is-accent, .sw-mini.is-accent, .sw-chip-t.is-accent) {
   fill: var(--accent-ink);
 }
 .order-detail .sw-fig .sw-mini.is-accent { font-weight: 700; }
 
-/* 지도 에메랄드 강조: 연결 구역·블록 테두리·간선 이동 점 */
-.order-detail[data-map-style="glass"] .map-section.is-linked .gl-plate { stroke: rgba(47, 143, 98, .22); }
+/* 지도에서 선택한 흐름과 연결선 */
+.order-detail[data-map-style="glass"] .map-section.is-linked .gl-plate { stroke: rgba(var(--order-accent-rgb), .22); }
 .order-detail[data-map-style="glass"] .hc-map .has-lit .node.lit .f-t {
-  stroke: rgba(47, 143, 98, .30);
+  stroke: rgba(var(--order-accent-rgb), .30);
 }
 .order-detail[data-map-style="glass"] .hc-map .node:hover .f-t,
 .order-detail[data-map-style="glass"] .hc-map .node.self .f-t,
 .order-detail[data-map-style="glass"] .hc-map .node:focus-visible .f-t {
-  stroke: rgba(47, 143, 98, .60);
+  stroke: rgba(var(--order-accent-rgb), .60);
 }
-.order-detail[data-map-style="glass"] .hc-map .ambient { fill: rgba(47, 143, 98, .26); }
-.order-detail[data-map-style="glass"] .hc-map .lit-route { stroke: rgba(47, 143, 98, .38); }
-.order-detail[data-map-style="glass"] .hc-map .lit-pin { fill: rgba(47, 143, 98, .40); }
-.order-detail[data-map-style="glass"] .hc-map .packet { fill: rgba(47, 143, 98, .54); }
-.order-detail[data-map-style="glass"] .hc-map .lit-layer .chevron { stroke: rgba(47, 143, 98, .46); }
+.order-detail[data-map-style="glass"] .hc-map .ambient { fill: rgba(var(--order-accent-rgb), .26); }
+.order-detail[data-map-style="glass"] .hc-map .lit-route { stroke: rgba(var(--order-accent-rgb), .38); }
+.order-detail[data-map-style="glass"] .hc-map .lit-pin { fill: rgba(var(--order-accent-rgb), .40); }
+.order-detail[data-map-style="glass"] .hc-map .packet { fill: rgba(var(--order-accent-rgb), .54); }
+.order-detail[data-map-style="glass"] .hc-map .lit-layer .chevron { stroke: rgba(var(--order-accent-rgb), .46); }
 
-/* AI 판독 블록은 에메랄드 톤온톤으로 프로그램 판정 블록과 구분 */
-.order-detail[data-map-style="glass"] .hc-map .t-scene .f-t { fill: #eef9f3; }
-.order-detail[data-map-style="glass"] .hc-map .t-scene .f-l { fill: #bfe1cf; }
-.order-detail[data-map-style="glass"] .hc-map .t-scene .f-r { fill: #9ccbb3; }
+/* 판독 블록의 붉은 면과 나머지 블록의 중성색 */
+.order-detail[data-map-style="glass"] .hc-map .t-scene .f-t { fill: #fff0ec; }
+.order-detail[data-map-style="glass"] .hc-map .t-scene .f-l { fill: #ecc1b9; }
+.order-detail[data-map-style="glass"] .hc-map .t-scene .f-r { fill: #cf9188; }
+
+.order-detail[data-map-style="glass"] .hc-map .t-ext .f-t { fill: #f3efef; }
+.order-detail[data-map-style="glass"] .hc-map .t-ext .f-l { fill: #d7ccce; }
+.order-detail[data-map-style="glass"] .hc-map .t-ext .f-r { fill: #b9acaf; }
+.order-detail[data-map-style="glass"] .hc-map .t-state .f-t { fill: #edf0f3; }
+.order-detail[data-map-style="glass"] .hc-map .t-state .f-l { fill: #c7cdd6; }
+.order-detail[data-map-style="glass"] .hc-map .t-state .f-r { fill: #abb3c0; }
+.order-detail[data-map-style="glass"] .hc-map .t-doc .f-t { fill: #f7f1eb; }
+.order-detail[data-map-style="glass"] .hc-map .t-doc .f-l { fill: #dfd0c4; }
+.order-detail[data-map-style="glass"] .hc-map .t-doc .f-r { fill: #bcaa9e; }
 
 /* 소개: 앱 심볼 아이콘 */
 .order-detail .hc-title-icon {
@@ -94,27 +105,15 @@
   object-fit: contain;
 }
 
-/* 홈 카드와 같은 비교 표 표지: 연한 녹색 무대 위 표 화면 한 장 */
-.cv-sheet {
-  container-type: size;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* 홈 카드 정지 장면과 같은 비율의 전환 표지 */
+.cv-sheet, .cv-sheet img {
+  display: block;
   width: 100%;
   height: 100%;
   border-radius: clamp(8px, 1.2vw, 11px);
-  background: linear-gradient(135deg, #edf6f1 0%, #eef2f7 100%);
-  overflow: hidden;
 }
-.cv-sheet img {
-  display: block;
-  height: 84cqh;
-  width: 90cqw;
-  border-radius: 3cqh;
-  object-fit: cover;
-  object-position: left top;
-  box-shadow: 0 12px 26px rgba(24, 38, 53, .10);
-}
+.cv-sheet { overflow: hidden; background: #e1c5bf; }
+.cv-sheet img { object-fit: cover; }
 
 /* 시연 영상 자리: 영상이 없을 때만 보이는 빈 16:9 글래스 프레임 */
 .reel-placeholder {
@@ -126,7 +125,7 @@
   width: 100%;
   height: 100%;
   border-radius: clamp(8px, 1.2vw, 11px);
-  background: linear-gradient(135deg, #f1f8f4 0%, #eef2f8 100%);
+  background: linear-gradient(135deg, #faf5f4 0%, #eceaed 100%);
 }
 .reel-placeholder-mark {
   display: grid;
@@ -137,7 +136,7 @@
   background: rgba(255, 255, 255, .94);
   box-shadow: 0 10px 26px rgba(24, 38, 53, .08), 0 1px 3px rgba(24, 38, 53, .05);
 }
-.reel-placeholder-mark svg { width: 38%; height: 38%; margin-left: 6%; fill: rgba(47, 143, 98, .78); }
+.reel-placeholder-mark svg { width: 38%; height: 38%; margin-left: 6%; fill: rgba(var(--order-accent-rgb), .78); }
 .reel-placeholder-note {
   font-size: clamp(12px, 1vw, 13.5px);
   font-weight: 600;
@@ -160,13 +159,13 @@
 .order-detail .hc-map [data-assembly="analytics"] { --dx: -24px; --dy: 24px; --delay: 400ms; }
 
 /* PC 단말 스타일 & 지도 글자 크기 통일(다른 상세 페이지와 동일한 1440 기준 렌더 크기) */
-.order-detail[data-map-style="glass"] .hub-gl-plate { stroke: rgba(47, 143, 98, .18); }
+.order-detail[data-map-style="glass"] .hub-gl-plate { stroke: rgba(var(--order-accent-rgb), .18); }
 .order-detail[data-map-style="glass"] .node.self .hub-gl-plate,
-.order-detail[data-map-style="glass"] .t-control:hover .hub-gl-plate { stroke: rgba(47, 143, 98, .38); }
+.order-detail[data-map-style="glass"] .t-control:hover .hub-gl-plate { stroke: rgba(var(--order-accent-rgb), .38); }
 .order-detail[data-map-style="glass"] .t-control:hover .phone-frame,
 .order-detail[data-map-style="glass"] .t-control.self .phone-frame,
 .order-detail[data-map-style="glass"] .t-control:focus-visible .phone-frame {
-  stroke: rgba(47, 143, 98, .66);
+  stroke: rgba(var(--order-accent-rgb), .66);
   stroke-width: 1.4;
 }
 .order-detail[data-map-style="glass"] .browser-url { fill: #5e7285; font-size: 4.5px; font-weight: 600; }

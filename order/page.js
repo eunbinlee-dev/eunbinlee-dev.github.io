@@ -24,8 +24,8 @@ export function mount(view) {
   const element = (tag, className) => Object.assign(document.createElement(tag), { className });
   const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-  // 앱 심볼: 에메랄드 둥근 사각형 + 발주서 표 + 대조 완료 체크
-  const symbolSvg = gid => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#55bb8c"/><stop offset="1" stop-color="#23744d"/></linearGradient></defs><rect width="52" height="52" rx="12" fill="url(#${gid})"/><rect x="12.5" y="11.5" width="23" height="28.5" rx="3.6" fill="#fff"/><path d="M17.2 18.6h13.6M17.2 24.2h13.6M17.2 29.8h7.6" stroke="#a9d6be" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.6" cy="35.6" r="10.2" fill="#2a8157"/><circle cx="35.6" cy="35.6" r="8.1" fill="#fff"/><path d="M31.9 35.7l2.6 2.6 4.9-5.2" fill="none" stroke="#2f8f62" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  // 앱 심볼: 붉은 둥근 사각형 + 발주서 표 + 대조 완료 체크
+  const symbolSvg = gid => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e4574f"/><stop offset="1" stop-color="#a32f30"/></linearGradient></defs><rect width="52" height="52" rx="12" fill="url(#${gid})"/><rect x="12.5" y="11.5" width="23" height="28.5" rx="3.6" fill="#fff"/><path d="M17.2 18.6h13.6M17.2 24.2h13.6M17.2 29.8h7.6" stroke="#efb9b0" stroke-width="2.2" stroke-linecap="round"/><circle cx="35.6" cy="35.6" r="10.2" fill="#bc3632"/><circle cx="35.6" cy="35.6" r="8.1" fill="#fff"/><path d="M31.9 35.7l2.6 2.6 4.9-5.2" fill="none" stroke="#b73331" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
   const iconHref = "data:image/svg+xml," + encodeURIComponent(symbolSvg("s"));
 
   /* ───────────── 문서 구성 ───────────── */
@@ -301,34 +301,10 @@ export function mount(view) {
     coverCanvas.width = w;
     coverCanvas.height = h;
     const ctx = coverCanvas.getContext("2d");
-    const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, "#edf6f1");
-    grad.addColorStop(1, "#eef2f7");
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, w, h);
-    const imgH = h * .84;
-    const imgW = w * .9;
-    const x = (w - imgW) / 2;
-    const y = (h - imgH) / 2;
-    const r = h * .03;
-    ctx.save();
-    ctx.shadowColor = "rgba(24, 38, 53, .10)";
-    ctx.shadowBlur = h * .07;
-    ctx.shadowOffsetY = h * .032;
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(x, y, imgW, imgH, r) : ctx.rect(x, y, imgW, imgH);
-    ctx.fillStyle = "#ffffff";
-    ctx.fill();
-    ctx.restore();
-    // object-fit: cover + 왼쪽 위 기준과 같은 잘림
-    const nw = coverImg.naturalWidth, nh = coverImg.naturalHeight;
-    const scale = Math.max(imgW / nw, imgH / nh);
-    ctx.save();
-    ctx.beginPath();
-    ctx.roundRect ? ctx.roundRect(x, y, imgW, imgH, r) : ctx.rect(x, y, imgW, imgH);
-    ctx.clip();
-    ctx.drawImage(coverImg, 0, 0, imgW / scale, imgH / scale, x, y, imgW, imgH);
-    ctx.restore();
+    const scale = Math.max(w / coverImg.naturalWidth, h / coverImg.naturalHeight);
+    const imgW = coverImg.naturalWidth * scale;
+    const imgH = coverImg.naturalHeight * scale;
+    ctx.drawImage(coverImg, (w - imgW) / 2, (h - imgH) / 2, imgW, imgH);
     coverAspect = aspect;
     coverPainted = true;
     return coverCanvas;
@@ -342,8 +318,8 @@ export function mount(view) {
     placeholderCanvas.height = h;
     const ctx = placeholderCanvas.getContext("2d");
     const grad = ctx.createLinearGradient(0, 0, w, h);
-    grad.addColorStop(0, "#f1f8f4");
-    grad.addColorStop(1, "#eef2f8");
+    grad.addColorStop(0, "#faf5f4");
+    grad.addColorStop(1, "#eceaed");
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, w, h);
     ctx.beginPath();
@@ -355,7 +331,7 @@ export function mount(view) {
     ctx.lineTo(w / 2 + 7, h / 2 - 8);
     ctx.lineTo(w / 2 - 4.5, h / 2 - 1);
     ctx.closePath();
-    ctx.fillStyle = "rgba(47, 143, 98, .78)";
+    ctx.fillStyle = "rgba(197, 55, 51, .78)";
     ctx.fill();
   })();
   const playSource = () => (posterImg && isReady(posterImg) ? posterImg : placeholderCanvas);
