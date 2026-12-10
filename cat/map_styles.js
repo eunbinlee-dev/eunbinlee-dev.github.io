@@ -1,6 +1,6 @@
 // 전체 구성 지도 플로팅 글래스 스타일 적용
 // 원본 iso_map.js를 수정하지 않고 마운트된 SVG 위에 둥근 부유 유리판·단일 허브 받침·은은한 테라코타 배선·무테 이동 점을 덧입힘
-import { nodes, relations, roles, sections } from "./map_content.js?v=75c72064e864155d";
+import { nodes, relations, roles, sections } from "./map_content.js?v=6f7708c03d4e4e70";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
 const U = 24;

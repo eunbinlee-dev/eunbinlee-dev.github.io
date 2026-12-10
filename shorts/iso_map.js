@@ -1,7 +1,7 @@
 // 전체 구성 지도: PC 검토 사이트 진입점 + 4개 시스템 구역(주제·기획 · 중앙 제어·저장 · AI 제작 엔진 · 예약 게시)
 // 블록 윗면에 실제 도구/엔진 보조 표기(Edge TTS · ComfyUI · FFmpeg · Durable Objects · R2 · Data API)를 함께 노출
 
-import { overview } from "./content.js?v=75c72064e864155d";
+import { overview } from "./content.js?v=6f7708c03d4e4e70";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);

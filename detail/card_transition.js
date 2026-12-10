@@ -13,7 +13,7 @@
   let pendingRoute, activeFlight, incomingFade;
   const travelTiming = { duration: 480, easing: "cubic-bezier(.28,.45,.22,1)" };
   let previews;
-  const previewsReady = import("../previews.js?v=75c72064e864155d").then(module => { previews = module; });
+  const previewsReady = import("../previews.js?v=6f7708c03d4e4e70").then(module => { previews = module; });
   let pendingLink;
   let keyboardInput = false;
 
@@ -142,8 +142,7 @@
 
   function clearPosition(media) {
     media.classList.remove("moving-preview");
-    media.style.removeProperty("width");
-    media.style.removeProperty("transform");
+    for (const prop of ["width", "transform", "position", "inset"]) media.style.removeProperty(prop);
   }
 
   function transform(rect, originalWidth) {
@@ -301,6 +300,18 @@
   function animateMedia(route, landing, onArrival) {
     const { from, media } = route;
     const fade = incomingFade;
+    const home = landing.closest(".work-item");
+    const originX = scrollX, originY = scrollY;
+    if (home) {
+      // 복귀 프레임의 원점을 문서에 고정해 관성 스크롤도 카드와 같은 거리만큼 이동
+      media.style.position = "absolute";
+      media.style.inset = `${originY}px auto auto ${originX}px`;
+    }
+    function flightRect(element) {
+      const rect = element.getBoundingClientRect();
+      if (!home) return rect;
+      return { left: rect.left + scrollX - originX, top: rect.top + scrollY - originY, width: rect.width };
+    }
     let flight = route.motion, destination = route.to, pendingFrame;
     function settle() {
       if (activeFlight?.finish !== finish || flight.playState !== "finished") return;
@@ -310,11 +321,11 @@
     }
     function retarget() {
       pendingFrame = 0;
-      const end = landing.getBoundingClientRect();
+      const end = flightRect(landing);
       if (end.width <= 0) return;
       if (Math.abs(end.left - destination.left) < 1 && Math.abs(end.top - destination.top) < 1 &&
           Math.abs(end.width - destination.width) < 1) return;
-      const current = media.getBoundingClientRect();
+      const current = flightRect(media);
       const remaining = flight.effect.getComputedTiming().endTime - Number(flight.currentTime);
       flight.onfinish = null;
       flight.cancel();
@@ -350,7 +361,7 @@
     observer.observe(landing);
     observer.observe(landing.closest(".hc-ov-head, .work-grid, .hc-overview") || landing.parentElement);
     window.addEventListener("resize", schedule);
-    window.addEventListener("scroll", schedule, { passive: true });
+    if (!home) window.addEventListener("scroll", schedule, { passive: true });
   }
 
   function navigate(url, traverse = false) {
