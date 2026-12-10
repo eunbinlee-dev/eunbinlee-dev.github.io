@@ -5,14 +5,19 @@ import { nodes } from "./map_content.js?v=8";
 import { mountMapGlassStyle } from "./map_styles.js?v=8";
 
 const PLAY_MEDIA = {
-  video: "/assets/odie/odie_play.mp4?v=2",
-  poster: "/assets/odie/odie_play_poster.webp?v=2"
+  video: "",
+  poster: ""
 };
 const COVER = { src: "/assets/odie/cover-train-012.jpg", width: 1920, height: 1080, focusX: .5, focusY: .8 };
 
 const host = document.querySelector("#odie-arch");
 const sheet = host.closest(".odie-page");
 const bar = sheet.querySelector(".sheet-bar");
+const hasPlay = Boolean(PLAY_MEDIA.video);
+if (!hasPlay) {
+  sheet.classList.add("no-play");
+  bar.querySelector('nav a[href="#play"]')?.remove();
+}
 const nav = [...bar.querySelectorAll("nav a")];
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const wide = matchMedia("(min-width: 1080px) and (min-height: 580px)");
@@ -695,6 +700,13 @@ function tickReel(now) {
 
 function syncReelTarget(immediate = false) {
   if (!filmMode || !dimensions) return 0;
+  if (!hasPlay) {
+    targetP = 0;
+    visualP = 0;
+    visualVel = 0;
+    paintReel(0, immediate);
+    return 0;
+  }
   targetP = clamp((window.scrollY - dimensions.runStartY) / dimensions.travel);
   const offscreen = run.getBoundingClientRect().bottom <= dimensions.barH;
   if (immediate || offscreen) {
@@ -765,7 +777,7 @@ function measure() {
     backdrop.style.opacity = "";
     introEl.style.opacity = "";
     introEl.style.pointerEvents = "";
-    if (motion.matches) snapPixelToPlay();
+    if (hasPlay && motion.matches) snapPixelToPlay();
     else resetPixelToCover();
     dimensions = { width, height, barH, runStartY: 0, travel: 1, startX: 0, startY: 0, startScale: 1, startW: 0, startH: 0, endW, endH, endX: 0, endY: 0 };
   }
@@ -840,7 +852,7 @@ function updateNotes() {
 }
 
 /* ── 진행선·탭·지도 조립 ─────────────────────────────────────────────────── */
-const points = [overview, run, mapBand, essay];
+const points = hasPlay ? [overview, run, mapBand, essay] : [overview, mapBand, essay];
 // 진행선을 상단 바 내부 하단에 붙여 macOS 끝단 바운스 스크롤 시 상단 바에서 분리되지 않게 고정
 const progressBar = element("div", "hc-progress");
 progressBar.setAttribute("aria-hidden", "true");
@@ -885,8 +897,8 @@ function draw() {
   const runRect = run.getBoundingClientRect();
   const playVisible = runRect.bottom > dimensions.barH + 40 && runRect.top < viewport - 40;
   if (filmMode) {
-    syncPlayVideo(pixelState === "play" && playVisible);
-  } else if (playVisible && !document.hidden) {
+    syncPlayVideo(hasPlay && pixelState === "play" && playVisible);
+  } else if (hasPlay && playVisible && !document.hidden) {
     if (pixelState === "cover" && !mobilePlayTimer) {
       mobilePlayTimer = setTimeout(() => {
         mobilePlayTimer = 0;
@@ -917,7 +929,7 @@ function draw() {
   updateNotes();
   let selected = 0;
   points.forEach((s, i) => { if (s.getBoundingClientRect().top < dimensions.barH + viewport * .28) selected = i; });
-  if (filmMode && selected <= 1) selected = phase > .1 ? 1 : 0;
+  if (hasPlay && filmMode && selected <= 1) selected = phase > .1 ? 1 : 0;
   nav.forEach((a, k) => k === selected ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - viewport);
   progressLine.style.transform = `scaleX(${clamp(window.scrollY / maxScroll)})`;
@@ -931,7 +943,7 @@ function positionFor(el) {
 }
 
 const softCatch = mountSoftCatch(
-  () => filmMode
+  () => hasPlay && filmMode
     ? [{ id: "play", top: positionFor(run) }, { id: "map", top: positionFor(mapBand) }]
     : [{ id: "map", top: positionFor(mapBand) }],
   () => !motion.matches && wide.matches,

@@ -50,6 +50,11 @@ export function mountDetailPage(cfg) {
   const host = document.querySelector("#detail-main");
   const sheet = host.closest(".dt-page");
   const bar = sheet.querySelector(".sheet-bar");
+  const hasPlay = Boolean(cfg.play?.video);
+  if (!hasPlay) {
+    sheet.classList.add("no-play");
+    bar.querySelector('nav a[href="#play"]')?.remove();
+  }
   const nav = [...bar.querySelectorAll("nav a")];
   const accent = () => getComputedStyle(sheet).getPropertyValue("--accent").trim() || "#4b7796";
   const accentRgb = () => getComputedStyle(sheet).getPropertyValue("--accent-rgb").trim() || "75, 119, 150";
@@ -627,6 +632,13 @@ export function mountDetailPage(cfg) {
 
   function syncReelTarget(immediate = false) {
     if (!filmMode || !dimensions) return 0;
+    if (!hasPlay) {
+      targetP = 0;
+      visualP = 0;
+      visualVel = 0;
+      paintReel(0, immediate);
+      return 0;
+    }
     targetP = clamp((window.scrollY - dimensions.runStartY) / dimensions.travel);
     const offscreen = run.getBoundingClientRect().bottom <= dimensions.barH;
     if (immediate || offscreen) {
@@ -700,7 +712,7 @@ export function mountDetailPage(cfg) {
       backdrop.style.opacity = "";
       intro.style.opacity = "";
       intro.style.pointerEvents = "";
-      if (motion.matches) snapPixelToPlay();
+      if (hasPlay && motion.matches) snapPixelToPlay();
       else resetPixelToCover();
       dimensions = { width, height, barH, runStartY: 0, travel: 1, startScale: 1, startX: 0, startY: 0, endX: 0, endY: 0 };
     }
@@ -772,7 +784,7 @@ export function mountDetailPage(cfg) {
   }
 
   /* ── 8) 진행선·탭·지도 조립 ──────────────────────────────────── */
-  const points = [overview, run, mapBand, essay];
+  const points = hasPlay ? [overview, run, mapBand, essay] : [overview, mapBand, essay];
   const progressBar = host.querySelector(".hc-progress");
   // 진행선을 상단 바 내부 하단에 붙여 끝단 바운스 스크롤 시 분리되지 않게 고정
   bar.append(progressBar);
@@ -814,8 +826,8 @@ export function mountDetailPage(cfg) {
     const runRect = run.getBoundingClientRect();
     const playVisible = runRect.bottom > dimensions.barH + 40 && runRect.top < viewport - 40;
     if (filmMode) {
-      syncPlayVideo(pixelState === "play" && playVisible);
-    } else if (playVisible && !document.hidden) {
+      syncPlayVideo(hasPlay && pixelState === "play" && playVisible);
+    } else if (hasPlay && playVisible && !document.hidden) {
       if (pixelState === "cover" && !mobilePlayTimer) {
         mobilePlayTimer = setTimeout(() => {
           mobilePlayTimer = 0;
@@ -843,7 +855,7 @@ export function mountDetailPage(cfg) {
     updateNotes();
     let selected = 0;
     points.forEach((s, i) => { if (s.getBoundingClientRect().top < dimensions.barH + viewport * .28) selected = i; });
-    if (filmMode && selected <= 1) selected = phase > .1 ? 1 : 0;
+    if (hasPlay && filmMode && selected <= 1) selected = phase > .1 ? 1 : 0;
     nav.forEach((a, k) => k === selected ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
     const maxScroll = Math.max(1, document.documentElement.scrollHeight - viewport);
     progressLine.style.transform = `scaleX(${Math.min(1, window.scrollY / maxScroll)})`;
@@ -857,7 +869,7 @@ export function mountDetailPage(cfg) {
   }
 
   const softCatch = mountSoftCatch(
-    () => filmMode
+    () => hasPlay && filmMode
       ? [{ id: "play", top: positionFor(run) }, { id: "map", top: positionFor(mapBand) }]
       : [{ id: "map", top: positionFor(mapBand) }],
     () => !motion.matches && wide.matches,

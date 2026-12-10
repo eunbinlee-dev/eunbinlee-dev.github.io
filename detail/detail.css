@@ -763,6 +763,8 @@
   height: calc(var(--stage-h) + min(45svh, 360px));
   background: transparent;
 }
+.no-play.film-mode .reel-run { height: var(--stage-h); }
+.no-play:not(.film-mode) .reel-face-back { display: none; }
 .film-mode .reel-stage {
   height: var(--stage-h); position: sticky; top: var(--hc-bar); overflow: clip;
   background-color: #f3f6f8;

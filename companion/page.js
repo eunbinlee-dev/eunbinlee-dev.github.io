@@ -8,6 +8,11 @@ import { applyFigureProgress, createFigure, figureDurations } from "./figures.js
 const host = document.querySelector("#companion-arch");
 const sheet = host.closest(".cat-preview");
 const bar = sheet.querySelector(".sheet-bar");
+const hasPlay = Boolean(play.video);
+if (!hasPlay) {
+  sheet.classList.add("no-play");
+  bar.querySelector('nav a[href="#play"]')?.remove();
+}
 const nav = [...bar.querySelectorAll("nav a")];
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const wide = matchMedia("(min-width: 1080px) and (min-height: 580px)");
@@ -630,6 +635,13 @@ function tickReel(now) {
 
 function syncReelTarget(immediate = false) {
   if (!filmMode || !dimensions) return 0;
+  if (!hasPlay) {
+    targetP = 0;
+    visualP = 0;
+    visualVel = 0;
+    paintReel(0, immediate);
+    return 0;
+  }
   targetP = clamp((window.scrollY - dimensions.runStartY) / dimensions.travel);
   const offscreen = run.getBoundingClientRect().bottom <= dimensions.barH;
   if (immediate || offscreen) {
@@ -698,7 +710,7 @@ function measure() {
     const endW = media.getBoundingClientRect().width || Math.min(width * .92, 1011);
     const endH = endW / PLAY_ASPECT;
     resizePixelCanvas(endW, endH);
-    if (motion.matches) snapPixelToPlay();
+    if (hasPlay && motion.matches) snapPixelToPlay();
     else resetPixelToCover();
     dimensions = { width, height, barH, runStartY: 0, travel: 1, x: 0, startMediaY: 0, startScale: 1, endW, endH, endX: 0, endY: 0 };
   }
@@ -771,7 +783,7 @@ function updateNotes() {
 }
 
 /* ───────────── 목차·진행선·지도 조립 ───────────── */
-const points = [overviewEl, run, mapBand, essay];
+const points = hasPlay ? [overviewEl, run, mapBand, essay] : [overviewEl, mapBand, essay];
 const progressBar = host.querySelector(".hc-progress");
 // 진행선을 상단 바 내부 하단에 붙여 끝단 바운스 스크롤 때 상단 바에서 분리되지 않게 고정
 bar.append(progressBar);
@@ -814,8 +826,8 @@ function draw() {
   const runRect = run.getBoundingClientRect();
   const playVisible = runRect.bottom > dimensions.barH + 40 && runRect.top < viewport - 40;
   if (filmMode) {
-    syncPlayVideo(pixelState === "play" && playVisible);
-  } else if (playVisible && !document.hidden) {
+    syncPlayVideo(hasPlay && pixelState === "play" && playVisible);
+  } else if (hasPlay && playVisible && !document.hidden) {
     if (pixelState === "cover" && !mobilePlayTimer) {
       mobilePlayTimer = setTimeout(() => {
         mobilePlayTimer = 0;
@@ -843,7 +855,7 @@ function draw() {
   updateNotes();
   let selected = 0;
   points.forEach((s, i) => { if (s.getBoundingClientRect().top < dimensions.barH + viewport * .28) selected = i; });
-  if (filmMode && selected <= 1) selected = phase > .1 ? 1 : 0;
+  if (hasPlay && filmMode && selected <= 1) selected = phase > .1 ? 1 : 0;
   nav.forEach((a, k) => k === selected ? a.setAttribute("aria-current", "location") : a.removeAttribute("aria-current"));
   const maxScroll = Math.max(1, document.documentElement.scrollHeight - viewport);
   progressLine.style.transform = `scaleX(${window.scrollY / maxScroll})`;
@@ -856,7 +868,7 @@ function schedule() { if (!raf) raf = requestAnimationFrame(draw); }
 let resizeAnchor = null;
 function captureResizeAnchor(selected) {
   resizeAnchor = null;
-  if (window.scrollY < 4 || selected <= 1) return;
+  if (window.scrollY < 4 || selected <= (hasPlay ? 1 : 0)) return;
   let el = document.elementFromPoint(window.innerWidth / 2, dimensions.barH + 24);
   if (!el || bar.contains(el) || el === sheet || el === host || el === document.body || el === document.documentElement) el = points[selected];
   resizeAnchor = { el, top: el.getBoundingClientRect().top };
@@ -879,7 +891,7 @@ function positionFor(el) {
 }
 
 const softCatch = mountSoftCatch(
-  () => filmMode
+  () => hasPlay && filmMode
     ? [{ id: "play", top: positionFor(run) }, { id: "map", top: positionFor(mapBand) }]
     : [{ id: "map", top: positionFor(mapBand) }],
   () => !motion.matches && wide.matches,

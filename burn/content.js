@@ -1,5 +1,5 @@
 // Burn My Nest 상세 페이지 설정: 소개·플레이·전체 구성·핵심 구현 내용만 정의하고 동작은 공통 엔진(detail/page.js)이 담당
-import { mountDetailPage } from "../detail/page.js?v=6";
+import { mountDetailPage } from "../detail/page.js?v=7";
 import * as mapContent from "./map_content.js?v=7";
 import { figures } from "./figures.js?v=4";
 
