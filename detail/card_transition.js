@@ -132,21 +132,19 @@
       const { from, gallery, homeStyle } = opening;
       media.classList.add("moving-preview");
       media.style.width = from.width + "px";
-      const transform = box => `translate(${box.left}px, ${box.top}px) scale(${box.width / from.width})`;
-      media.style.transform = transform(from);
-      const fade = gallery.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 560, easing: "cubic-bezier(.38,0,.25,1)", fill: "forwards"
-      });
-      let travel;
+      let x = from.left, y = from.top, width = from.width;
+      const position = (lift = 0) => {
+        media.style.transform = `translate3d(${x}px, ${y - lift}px, 0) scale(${width / from.width})`;
+      };
+      position();
+      let frame, lastTime, elapsed = 0, previousEase = 0;
       const finish = () => {
         if (!landing) return;
         finishOpening = null;
-        window.removeEventListener("resize", finish);
+        cancelAnimationFrame(frame);
         view.signal.removeEventListener("abort", finish);
         landing.remove();
         landing = null;
-        fade.cancel();
-        travel?.cancel();
         gallery.remove();
         homeStyle.media = "not all";
         media.classList.remove("moving-preview");
@@ -155,15 +153,27 @@
       };
       finishOpening = finish;
       view.onLeave(finish);
-      view.listen(window, "resize", finish);
-      requestAnimationFrame(() => {
-        if (!landing) return;
-        place();
-        travel = media.animate([{ transform: transform(from) }, { transform: transform(landing.getBoundingClientRect()) }], {
-          duration: 560, easing: "cubic-bezier(.32,0,.18,1)", fill: "forwards"
-        });
-        travel.onfinish = finish;
-      });
+      function drawOpening(time) {
+        // 긴 렌더링 한 번에 이동 장면 전체가 지나가지 않도록 프레임당 진행량 제한
+        elapsed += Math.min(time - (lastTime ?? time), 40);
+        lastTime = time;
+        const t = Math.min(elapsed / 600, 1);
+        const ease = t * t * (3 - 2 * t);
+        const fraction = (ease - previousEase) / (1 - previousEase);
+        previousEase = ease;
+        const to = landing.getBoundingClientRect();
+        x += (to.left - x) * fraction;
+        y += (to.top - y) * fraction;
+        width += (to.width - width) * fraction;
+        // 두 자리가 겹칠 때에도 카드가 살짝 떠서 안착하는 동작 유지
+        const distance = Math.hypot(to.left - from.left, to.top - from.top);
+        const lift = Math.max(0, 1 - distance / 64) * 22 * Math.sin(Math.PI * t);
+        position(lift);
+        gallery.style.opacity = String(1 - ease);
+        if (t < 1) frame = requestAnimationFrame(drawOpening);
+        else finish();
+      }
+      frame = requestAnimationFrame(drawOpening);
     } else {
       place();
     }
@@ -186,9 +196,9 @@
 
   function navigate(url, traverse = false) {
     const version = ++routeVersion;
+    if (url.pathname === currentPath) { markPending(null); return; }
     finishOpening?.();
     transition?.skipTransition();
-    if (url.pathname === currentPath) { markPending(null); return; }
 
     prepare(url).then(page => {
       if (version !== routeVersion) return;

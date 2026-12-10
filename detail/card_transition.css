@@ -38,8 +38,8 @@ body[data-project] .hc-sheet .hc-c-media-slot { position: absolute; inset: 0; wi
 }
 .reel-face-front:has(.work-media) > :not(.work-media) { visibility: hidden; }
 .reel-face-front > .work-media { position: absolute; inset: 0; height: 100%; }
-.leaving-gallery { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; background-attachment: local; }
-.work-media.moving-preview { position: fixed; top: 0; left: 0; z-index: 1001; transform-origin: top left; pointer-events: none; }
+.leaving-gallery { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; background-attachment: local; will-change: opacity; }
+.work-media.moving-preview { position: fixed; top: 0; left: 0; z-index: 1001; transform-origin: top left; pointer-events: none; will-change: transform; }
 .route-error { position: fixed; inset: auto 1rem 1rem; z-index: 100; width: fit-content; margin: auto; padding: .75rem 1rem; border-radius: .6rem; background: #243240; color: white; }
 .work-item, .sheet-close { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 .work-item:is(:active, [aria-busy="true"]) .preview-stage { filter: brightness(.94); }
