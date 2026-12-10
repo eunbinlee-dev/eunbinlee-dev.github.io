@@ -1,5 +1,6 @@
 // 전체 구성 지도: 아이소메트릭 블록·단말 아이콘·에디터 점선·선택 강조와 플로팅 글래스 판을 한 번에 그림
 // 고양이·오디 상세와 같은 플로팅 글래스 세라믹 언어를 유지하고, Unity 본편 앱(스마트폰)과 웹 데모 브라우저 창을 앞쪽 좌·우 진입점으로 배치
+import { overview } from "./content.js?v=19";
 import { toolIconsSvg } from "../detail/tool_icons.js?v=3";
 
 const U = 24;
@@ -98,19 +99,8 @@ function drumSvg(n) {
   return out + `<polygon class="f-t" points="${ring(h, 0, Math.PI * 2, 36).map(fmt).join(" ")}"/>`;
 }
 
-// 앱 아이콘·브라우저 뷰포트 공용 소형 골목 지붕 마크
-const miniRoofGlyph = `
-  <rect x="-17" y="-17" width="34" height="34" rx="8" fill="url(#ce-app-sky)"/>
-  <circle cx="6.5" cy="-7.5" r="3.4" fill="#e9b75a"/>
-  <path d="M-12,4 L-3.5,-.5 L3.5,3 L-4.5,8 Z" fill="#8a7558"/>
-  <path d="M-12,4 L-4.5,8 V12.5 L-12,9 Z" fill="#dabc82"/>
-  <path d="M-4.5,8 L3.5,3 V8 L-4.5,12.5 Z" fill="#aa8c67"/>
-  <path d="M-4.5,-.5 L4,-5.5 L12.5,-1 L4,4.5 Z" fill="#91876c"/>
-  <path d="M-4.5,-.5 L4,4.5 V11 L-4.5,6.5 Z" fill="#edcf94"/>
-  <path d="M4,4.5 L12.5,-1 V6 L4,11 Z" fill="#bd9c65"/>
-  <path d="M-2.2,1 L2.8,3.8 V5.2 L-2.2,2.4 Z" fill="#f9e4b8"/>
-  <path d="M6.2,5.2 L8.3,3.8 V6.6 L6.2,8 Z" fill="#586563"/>
-`;
+// 휴대폰과 브라우저에서 공유하는 작품 아이콘
+const appIcon = `<image href="${overview.icon}" x="-17" y="-17" width="34" height="34" preserveAspectRatio="xMidYMid meet" clip-path="url(#ce-app-clip)"/>`;
 
 const casualPadBody = "M-8.8,-10.2 H8.8 C14.8,-10.2 18.2,-6.0 18.5,1.0"
   + " C18.8,7.4 16.0,11.8 11.8,11.8 C9.1,11.8 7.3,9.1 6.0,6.9"
@@ -140,7 +130,7 @@ function phoneHubSvg(n) {
       <rect class="phone-island" x="-8.5" y="-37.8" width="17" height="3.6" rx="1.8"/>
       <g class="phone-app" transform="translate(0 -1) scale(.92)">
         <rect class="phone-app-bg" x="-17" y="-17" width="34" height="34" rx="8" filter="url(#map-tile-shadow)"/>
-        ${miniRoofGlyph}
+        ${appIcon}
         <rect class="phone-app-rim" x="-17" y="-17" width="34" height="34" rx="8"/>
       </g>
       <g class="phone-pad-mini" transform="translate(13.5 -24.8) scale(.32)">
@@ -187,7 +177,7 @@ function browserHubSvg(n) {
       </g>
       <g class="phone-app" transform="translate(0 -11) scale(.80)">
         <rect class="phone-app-bg" x="-17" y="-17" width="34" height="34" rx="8" filter="url(#map-tile-shadow)"/>
-        ${miniRoofGlyph}
+        ${appIcon}
         <rect class="phone-app-rim" x="-17" y="-17" width="34" height="34" rx="8"/>
       </g>
       <g class="browser-globe" transform="translate(36 -20.5)">
@@ -249,10 +239,7 @@ function defsSvg() {
       <stop offset="0%" stop-color="#607b92"/>
       <stop offset="100%" stop-color="#475f74"/>
     </linearGradient>
-    <linearGradient id="ce-app-sky" x1="0%" y1="0%" x2="80%" y2="100%">
-      <stop offset="0%" stop-color="#fff9e7"/>
-      <stop offset="100%" stop-color="#ebd9ac"/>
-    </linearGradient>
+    <clipPath id="ce-app-clip"><rect x="-17" y="-17" width="34" height="34" rx="8"/></clipPath>
     <radialGradient id="ce-hub-aura" cx="50%" cy="50%" r="52%">
       <stop offset="0%" stop-color="#b0821e" stop-opacity="0.17"/>
       <stop offset="72%" stop-color="#b0821e" stop-opacity="0.035"/>

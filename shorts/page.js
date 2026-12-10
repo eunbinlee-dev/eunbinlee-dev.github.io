@@ -1,8 +1,8 @@
 // YouTube 자동화 시스템 상세: 고양이 상세(cat/jacket.js)와 같은 소개→플레이 픽셀 전환·전체 구성 조립·도식 재생·상단 목차 동작
 // 표지는 홈 카드와 같은 세로 두 장(장면 원화·완성 표지) 구성이라 벤토 슬롯 비율을 측정해 16:9 무대 안 앞면 위치를 계산
 import { mountSoftCatch } from "../detail/soft_catch.js";
-import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=14";
-import { mountIsoMap } from "./iso_map.js?v=9";
+import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=15";
+import { mountIsoMap } from "./iso_map.js?v=10";
 import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=4";
 
 const host = document.querySelector("#shorts-arch");
@@ -23,9 +23,6 @@ const ease = t => t * t * (3 - 2 * t);
 const element = (tag, className) => Object.assign(document.createElement(tag), { className });
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-// 앱 심볼: 크림슨 둥근 사각형 + 세로 쇼츠 프레임 속 재생 표시 + 장면 컷 칸
-const symbolSvg = gid => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d4646f"/><stop offset="1" stop-color="#972e3b"/></linearGradient></defs><rect width="52" height="52" rx="12" fill="url(#${gid})"/><rect x="16.5" y="9.5" width="19" height="33" rx="4.2" fill="#fff"/><path d="M23.4 21.2v9.6l7.6-4.8z" fill="#b93c4c"/><rect x="19.6" y="13" width="3.4" height="3.4" rx=".9" fill="#efc3c9"/><rect x="24.3" y="13" width="3.4" height="3.4" rx=".9" fill="#efc3c9"/><rect x="29" y="13" width="3.4" height="3.4" rx=".9" fill="#efc3c9"/><rect x="19.6" y="35.6" width="12.8" height="2.6" rx="1.3" fill="#efc3c9"/></svg>`;
-
 /* ───────────── 문서 구성 ───────────── */
 const playFace = play.video
   ? `<video class="reel-play" muted loop playsinline preload="auto"${play.poster ? ` poster="${esc(play.poster)}"` : ""} src="${esc(play.video)}" aria-label="${esc(play.label)}"></video>`
@@ -41,7 +38,7 @@ host.innerHTML = `<div class="hc-progress" aria-hidden="true"><i></i></div>
       <div class="hc-c-bento">
         <div class="hc-c-card hc-c-title-card">
           <div class="hc-title-lockup">
-            ${symbolSvg("hc-symbol-grad").replace("<svg ", '<svg class="hc-title-icon" width="52" height="52" aria-hidden="true" focusable="false" ')}
+            <img class="hc-title-icon" src="${esc(overview.icon)}" width="52" height="52" alt="">
             <h2 id="hc-title">${esc(overview.title)}</h2>
           </div>
           <p class="hc-summary">${overview.summary.map(s => `<span class="hc-sent">${esc(s)}</span>`).join(" ")}</p>

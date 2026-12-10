@@ -736,7 +736,7 @@
 .cat-preview[data-map-style="glass"] .phone-pad-btn-o { fill: #f5975e; }
 .cat-preview[data-map-style="glass"] .phone-pad-btn-g { fill: #7cd6b2; }
 .cat-preview[data-map-style="glass"] .phone-app-bg { fill: #ffffff; }
-.cat-preview[data-map-style="glass"] .phone-app-img { image-rendering: pixelated; }
+.cat-preview[data-map-style="glass"] .phone-app-img { image-rendering: auto; }
 .cat-preview[data-map-style="glass"] .phone-app-rim {
   fill: none;
   stroke: rgba(34, 52, 68, .15);
@@ -866,7 +866,8 @@
   border: 1px solid rgba(34, 52, 68, .10);
   background: #ffffff;
   box-shadow: 0 6px 18px rgba(24, 38, 53, .09), 0 1px 3px rgba(24, 38, 53, .05);
-  image-rendering: pixelated;
+  object-fit: contain;
+  image-rendering: auto;
 }
 .cat-preview .hc-c-bento {
   display: grid;

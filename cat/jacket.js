@@ -3,7 +3,7 @@ import { mountCatArchitecture } from "./architecture.js?v=53";
 import { applyFigureProgress } from "./figures.js?v=23";
 import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=7";
 import { nodes } from "./map_content.js?v=10";
-import { mountMapGlassStyle } from "./map_styles.js?v=10";
+import { mountMapGlassStyle } from "./map_styles.js?v=11";
 
 const host = document.querySelector("#cat-arch");
 const sheet = host.closest(".cat-preview");

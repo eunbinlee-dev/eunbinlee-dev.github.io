@@ -2,7 +2,7 @@ import { mountSoftCatch } from "../detail/soft_catch.js";
 import { mountIsoMap } from "./iso_map.js?v=8";
 import { applyFigureProgress, createStoryFigures } from "./figures.js?v=6";
 import { nodes } from "./map_content.js?v=8";
-import { mountMapGlassStyle } from "./map_styles.js?v=8";
+import { mountMapGlassStyle } from "./map_styles.js?v=9";
 
 const PLAY_MEDIA = {
   video: "",
@@ -90,7 +90,6 @@ host.innerHTML = `<article class="hc-article">
       <div class="hc-c-bento">
         <div class="hc-c-card hc-c-title-card">
           <div class="hc-title-lockup">
-            <span class="hc-title-icon hc-title-sprite" aria-hidden="true"><img src="/assets/odie/odie-idle-frame-0.png" width="25" height="40" alt=""></span>
             <h2 id="hc-title">${intro.title}</h2>
           </div>
           <p class="hc-summary">${intro.summary.map(s => `<span class="hc-sent">${s}</span>`).join(" ")}</p>

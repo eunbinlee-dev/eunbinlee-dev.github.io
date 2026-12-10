@@ -118,9 +118,6 @@ export function mountMapGlassStyle(sheet, map, mapSvg) {
     <clipPath id="odie-screen-clip">
       <rect x="-50" y="-42.5" width="100" height="50.5" rx="2.6"/>
     </clipPath>
-    <clipPath id="odie-badge-clip">
-      <rect x="-17" y="-17" width="34" height="34" rx="8.5"/>
-    </clipPath>
     <radialGradient id="glass-hub-aura" cx="50%" cy="50%" r="52%">
       <stop offset="0%" stop-color="#168488" stop-opacity="0.16"/>
       <stop offset="72%" stop-color="#168488" stop-opacity="0.035"/>
@@ -180,11 +177,6 @@ export function mountMapGlassStyle(sheet, map, mapSvg) {
         <g clip-path="url(#odie-screen-clip)">
           <rect x="-50" y="0" width="100" height="8" fill="#b7decf" opacity=".55"/>
           <polygon class="phone-glare" points="16,-43 52,-43 52,-4 -10,-43"/>
-        </g>
-        <g class="phone-app" transform="translate(0 -17.5)">
-          <rect class="phone-app-bg" x="-17" y="-17" width="34" height="34" rx="8.5" filter="url(#map-tile-shadow)"/>
-          <image class="phone-app-img" href="/assets/odie/odie-idle-frame-0.png" x="-11" y="-14.2" width="22" height="28.4" preserveAspectRatio="xMidYMid meet" clip-path="url(#odie-badge-clip)"/>
-          <rect class="phone-app-rim" x="-17" y="-17" width="34" height="34" rx="8.5"/>
         </g>
         <g class="phone-pad-mini" transform="translate(35 -30.5) scale(.40)">
           <rect class="phone-pad-bumper" x="-13" y="-12.2" width="7.2" height="2.8" rx="1.4"/>

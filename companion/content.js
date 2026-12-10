@@ -2,6 +2,7 @@
 
 export const overview = {
   title: "Supernova",
+  icon: "/assets/supernova/app_icon.png",
   coverAlt: "Supernova의 3D 통화 캐릭터와 미니게임 타이틀",
   summary: [
     "AI 캐릭터와 대화하고 통화하며 미니게임을 함께 즐기는 모바일 앱 Supernova입니다.",

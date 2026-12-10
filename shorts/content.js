@@ -3,6 +3,7 @@
 
 export const overview = {
   title: "YouTube 자동화 시스템",
+  icon: "/assets/automation/youtube_icon.svg",
   coverAlt: "AI로 만든 쇼츠 장면 원화와 완성된 세로 영상 표지",
   summary: [
     "주제 수집부터 YouTube 예약 게시까지 쇼츠 제작 전 과정을 잇는 자동화 도구입니다.",

@@ -102,7 +102,7 @@
 .centient-detail[data-map-style="glass"] .hc-map .t-file .f-body { fill: #a7c9dd; }
 .centient-detail[data-map-style="glass"] .hc-map .t-ext .f-body { fill: #a6d5be; }
 
-/* 소개: 지붕 마크 아이콘 */
+/* 소개 화면의 앱 아이콘 */
 .centient-detail .hc-title-icon {
   display: block;
   flex: none;

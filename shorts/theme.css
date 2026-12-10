@@ -153,12 +153,13 @@
 .shorts-detail[data-map-style="glass"] .hc-map .t-file .f-t { fill: #edf6fb; }
 .shorts-detail[data-map-style="glass"] .hc-map .t-file .f-body { fill: #9cc4d9; }
 
-/* 소개: 앱 심볼 아이콘 */
+/* 유튜브 로고의 원본 외곽선 */
 .shorts-detail .hc-title-icon {
   display: block;
   border: 0;
   background: transparent;
-  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 /* 소개 표지 카드: 왼쪽 두 행 높이를 꽉 채우는 가변 비율 글래스 프레임 */

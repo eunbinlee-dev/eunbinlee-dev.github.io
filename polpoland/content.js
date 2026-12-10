@@ -94,7 +94,7 @@ export const nodes = [
   // 연동 시스템: YouTube 자동화 시스템 (클릭 시 상세 페이지 이동)
   node("shorts", "youtube", 13.5, 5.0, "block", "shorts", "YouTube 자동화 시스템", "별도 프로젝트 · 클릭 시 이동",
     "주제 수집부터 대본·장면·음성 합성, 사람 검수, YouTube 예약 게시까지 이어지는 제작 파이프라인입니다. polpoLAND 허브의 승인과 R2 미디어 저장소를 공유하며, 클릭하면 상세 페이지로 이동합니다.",
-    { w: 4.4, d: 2.9, icons: ["shorts"], lines: ["YouTube", "자동화 시스템"], sub: "상세 보기 ↗", href: "shortspipeline.html" })
+    { w: 4.4, d: 2.9, icons: ["youtube"], lines: ["YouTube", "자동화 시스템"], sub: "상세 보기 ↗", href: "shortspipeline.html" })
 ];
 
 // 블록 면 좌표 헬퍼

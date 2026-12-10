@@ -6,7 +6,7 @@ const scenes = {
   odie: { clip: "odie_idle", poster: "previews/odie_wide.webp", alt: "기관차가 가볍게 들썩이며 연기를 내뿜고, 위에서는 용과 매달린 새장이 천천히 흔들리는 오디 오디세이 포스터" },
   centient: { clip: "rooftop", alt: "카메라가 옥상을 돌며 보여 주는 서울 골목" },
   "burn-my-nest": { clip: "burn_focus", alt: "달 뜬 골목에서 마주 보는 두 인물이 휴대폰 화면 안으로 모인다. 뒤쪽 골목이 흐려지고 화면 안에서 퍼즐, 상자, 손잡이, 술잔 플레이가 이어진다." },
-  companion: { clip: "companion_focus", alt: "미호가 뛰어드는 가로 원화 양옆의 두 휴대폰이 가운데로 모인다. 왼쪽 앱 홈은 Note Rush, 오른쪽 캐릭터 통화는 On the Run 플레이로 이어진다." },
+  companion: { clip: "companion_focus", touchAutoplay: false, alt: "Note Rush의 가로 원화가 미호의 세로 원화로 이어지고 두 휴대폰에서 캐릭터 홈, 커뮤니티, 영상 통화가 Note Rush와 On the Run 플레이 사이에 번갈아 나타난다." },
   polpoland: { alt: "모니터의 polpoLAND 팀 보드에서 작업 카드가 진행 중으로 옮겨지는 예시" },
   "shorts-pipeline": { alt: "쇼츠 제작 화면에서 장면 이미지에 자막이 합성되는 예시" },
   "order-options": { alt: "발주 옵션, 판매처별 가격과 재고를 대조해 매입 후보를 고르는 예시" }
@@ -107,7 +107,7 @@ export function enablePreviews(cards) {
         best = card;
       }
     }
-    return best;
+    return scenes[best?.dataset.id]?.touchAutoplay === false ? null : best;
   }
 
   function startVideo(video) {

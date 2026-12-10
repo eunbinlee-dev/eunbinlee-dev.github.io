@@ -1,7 +1,7 @@
 // AI 컴패니언 앱 상세: 고양이 상세(cat/jacket.js)와 같은 소개→플레이 픽셀 전환·전체 구성 조립·도식 재생·상단 목차 동작
 // 표지는 홈 카드와 같은 두 장 구성이라 벤토 슬롯 비율을 측정해 16:9 무대 안 앞면 위치를 계산
 import { mountSoftCatch } from "../detail/soft_catch.js";
-import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=7";
+import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=8";
 import { mountIsoMap } from "./iso_map.js?v=4";
 import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=3";
 
@@ -23,10 +23,6 @@ const ease = t => t * t * (3 - 2 * t);
 const element = (tag, className) => Object.assign(document.createElement(tag), { className });
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-// 앱 심볼: 로즈 둥근 사각형 + 말풍선 속 하트(대화·호감도) + 작은 반짝임
-const symbolSvg = gid => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 52"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d98bb2"/><stop offset="1" stop-color="#ab4f7f"/></linearGradient></defs><rect width="52" height="52" rx="12" fill="url(#${gid})"/><path d="M13.5 18c0-2.5 2-4.5 4.5-4.5h16c2.5 0 4.5 2 4.5 4.5v9.6c0 2.5-2 4.5-4.5 4.5h-8l-6 5.1c-.7.6-1.8.1-1.8-.8v-4.3H18c-2.5 0-4.5-2-4.5-4.5z" fill="#fff"/><path d="M26 28.2c-.3 0-.6-.1-.8-.3-3-2.5-4.8-4.1-4.8-6.3 0-1.6 1.2-2.9 2.8-2.9 1.1 0 2.1.6 2.8 1.6.7-1 1.7-1.6 2.8-1.6 1.6 0 2.8 1.3 2.8 2.9 0 2.2-1.8 3.8-4.8 6.3-.2.2-.5.3-.8.3z" fill="#c2618f"/><path d="M40.2 7.8l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#fff" opacity=".92"/></svg>`;
-const iconHref = "data:image/svg+xml," + encodeURIComponent(symbolSvg("s"));
-
 /* ───────────── 문서 구성 ───────────── */
 const playFace = play.video
   ? `<video class="reel-play" muted loop playsinline preload="auto"${play.poster ? ` poster="${esc(play.poster)}"` : ""} src="${esc(play.video)}" aria-label="${esc(play.label)}"></video>`
@@ -42,7 +38,7 @@ host.innerHTML = `<div class="hc-progress" aria-hidden="true"><i></i></div>
       <div class="hc-c-bento">
         <div class="hc-c-card hc-c-title-card">
           <div class="hc-title-lockup">
-            ${symbolSvg("hc-symbol-grad").replace("<svg ", '<svg class="hc-title-icon" width="52" height="52" aria-hidden="true" focusable="false" ')}
+            <img class="hc-title-icon" src="${esc(overview.icon)}" width="52" height="52" alt="">
             <h2 id="hc-title">${esc(overview.title)}</h2>
           </div>
           <p class="hc-summary">${overview.summary.map(s => `<span class="hc-sent">${esc(s)}</span>`).join(" ")}</p>
@@ -178,7 +174,7 @@ for (const el of article.querySelectorAll(".hc-summary, .hc-facts dd, .hc-map-hi
 const map = mapBand.querySelector(".hc-map");
 const mapHead = mapBand.querySelector(".hc-stage-head");
 const mapHint = mapHead.querySelector(".hc-map-hint");
-const mapApi = mountIsoMap(map, { roles, sections, nodes, trunks, relations, connections }, { label: "Supernova 전체 구성", iconHref });
+const mapApi = mountIsoMap(map, { roles, sections, nodes, trunks, relations, connections }, { label: "Supernova 전체 구성", iconHref: overview.icon });
 const mapSvg = mapApi.svg;
 const mapCard = mapApi.card;
 const viewBox = mapSvg.viewBox.baseVal;

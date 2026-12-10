@@ -1,8 +1,8 @@
 // Cent!ent Metaverse 상세: 고양이 상세(cat/jacket.js)와 같은 소개→플레이 픽셀 전환·전체 구성 조립·도식 재생·상단 목차 동작
 // 표지는 홈 카드와 같은 옥상 새벽 장면 한 장이라 벤토 슬롯 비율을 측정해 16:9 무대 안 앞면 위치를 계산
 import { mountSoftCatch } from "../detail/soft_catch.js";
-import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=18";
-import { mountIsoMap } from "./iso_map.js?v=12";
+import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=19";
+import { mountIsoMap } from "./iso_map.js?v=13";
 import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=8";
 
 const host = document.querySelector("#centient-arch");
@@ -39,7 +39,7 @@ host.innerHTML = `<div class="hc-progress" aria-hidden="true"><i></i></div>
       <div class="hc-c-bento">
         <div class="hc-c-card hc-c-title-card">
           <div class="hc-title-lockup">
-            ${overview.iconSvg}
+            <img class="hc-title-icon" src="${esc(overview.icon)}" width="52" height="52" alt="">
             <h2 id="hc-title">${esc(overview.title)}</h2>
           </div>
           <p class="hc-summary">${overview.summary.map(s => `<span class="hc-sent">${esc(s)}</span>`).join(" ")}</p>

@@ -1,21 +1,9 @@
 // Cent!ent Metaverse 상세 내용: 소개·플레이 자리·전체 구성 지도·핵심 구현 본문
 // 지도 블록 부제와 핵심 구현 본문·도식 라벨은 같은 표기를 사용
 
-const roofMark = `<svg class="hc-title-icon" viewBox="0 0 48 48" width="52" height="52" aria-hidden="true">
-  <defs><linearGradient id="ce-sky" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#fff9e7"/><stop offset="1" stop-color="#ebd9ac"/></linearGradient></defs>
-  <rect x="2" y="2" width="44" height="44" rx="10" fill="url(#ce-sky)"/>
-  <circle cx="32" cy="14" r="5" fill="#e9b75a"/>
-  <path d="m7 30 12-6 10 5-11 7z" fill="#8a7558"/>
-  <path d="m7 30 11 6v6L7 37z" fill="#dabc82"/><path d="m18 36 11-7v7l-11 6z" fill="#aa8c67"/>
-  <path d="m18 24 12-7 12 6-12 8z" fill="#91876c"/>
-  <path d="m18 24 12 7v9l-12-6z" fill="#edcf94"/><path d="m30 31 12-8v10l-12 7z" fill="#bd9c65"/>
-  <path d="m21 26 7 4v2l-7-4z" fill="#f9e4b8"/><path d="m33 32 3-2v4l-3 2z" fill="#586563"/>
-  <path d="M24 20V9m-4 3 8-4m-5 6 6-3" fill="none" stroke="#756648" stroke-width="1.2" stroke-linecap="round"/>
-</svg>`;
-
 export const overview = {
   title: "Cent!ent Metaverse",
-  iconSvg: roofMark,
+  icon: "/assets/centient/app_icon.png",
   coverAlt: "옥상 너머로 보이는 1980년대 골목 동네의 새벽",
   summary: [
     "1980년대 서울 골목을 Unity 본편과 설치 없는 웹 데모로 함께 만든 3D 게임입니다.",

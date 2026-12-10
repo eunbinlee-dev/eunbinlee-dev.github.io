@@ -168,7 +168,7 @@ export function mountMapGlassStyle(sheet, map, mapSvg) {
         <rect class="phone-island" x="-9" y="-39.5" width="18" height="3.8" rx="1.9"/>
         <g class="phone-app" transform="translate(0 -1)">
           <rect class="phone-app-bg" x="-18" y="-18" width="36" height="36" rx="8.5" filter="url(#map-tile-shadow)"/>
-          <image class="phone-app-img" href="/assets/cat/cat-app-icon.png" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid slice" clip-path="url(#phone-app-clip)"/>
+          <image class="phone-app-img" href="/assets/cat/cat-app-icon.png" x="-18" y="-18" width="36" height="36" preserveAspectRatio="xMidYMid meet" clip-path="url(#phone-app-clip)"/>
           <rect class="phone-app-rim" x="-18" y="-18" width="36" height="36" rx="8.5"/>
         </g>
         <g class="phone-pad-mini" transform="translate(14.5 -26) scale(.34)">

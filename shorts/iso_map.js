@@ -1,6 +1,8 @@
 // 전체 구성 지도: PC 검토 사이트 진입점 + 4개 시스템 구역(주제·기획 · 중앙 제어·저장 · AI 제작 엔진 · 예약 게시)
 // 블록 윗면에 실제 도구/엔진 보조 표기(Edge TTS · ComfyUI · FFmpeg · Durable Objects · R2 · Data API)를 함께 노출
 
+import { overview } from "./content.js?v=15";
+
 const U = 24;
 const C = Math.cos(Math.PI / 6);
 const reduce = matchMedia("(prefers-reduced-motion: reduce)");
@@ -98,7 +100,7 @@ function drumSvg(n) {
   return out + `<polygon class="f-t" points="${ring(h, 0, Math.PI * 2, 36).map(fmt).join(" ")}"/>`;
 }
 
-// 검토 사이트 PC 단말기: 키보드 없는 각진 데스크톱 모니터(실버 친 · 스탠드) + 쇼츠 스튜디오 앱 마크·승인 배지
+// 검토 사이트 PC 단말기: 키보드 없는 각진 데스크톱 모니터(실버 친 · 스탠드) + 유튜브 로고·승인 배지
 function browserHubSvg(n) {
   const corners = [P(n.x, n.y), P(n.x + n.w, n.y), P(n.x + n.w, n.y + n.d), P(n.x, n.y + n.d)];
   const dGlass = roundedClosedPoly(corners, 18);
@@ -127,14 +129,7 @@ function browserHubSvg(n) {
         <polygon class="phone-glare" points="16,-30 50,-30 50,4 -6,-30"/>
       </g>
       <g class="phone-app" transform="translate(0 -11) scale(.80)">
-        <rect class="phone-app-bg" x="-17" y="-17" width="34" height="34" rx="8" fill="url(#sh-app-grad)" filter="url(#map-tile-shadow)"/>
-        <rect x="-6.6" y="-11.4" width="13.2" height="22.8" rx="3" fill="#ffffff"/>
-        <path d="M-1.9,-3.4 V3.4 L3.6,0 Z" fill="#b93c4c"/>
-        <rect x="-4.4" y="-8.8" width="2.2" height="2.2" rx=".6" fill="#efc3c9"/>
-        <rect x="-1.1" y="-8.8" width="2.2" height="2.2" rx=".6" fill="#efc3c9"/>
-        <rect x="2.2" y="-8.8" width="2.2" height="2.2" rx=".6" fill="#efc3c9"/>
-        <rect x="-4.4" y="6.8" width="8.8" height="1.8" rx=".9" fill="#efc3c9"/>
-        <rect class="phone-app-rim" x="-17" y="-17" width="34" height="34" rx="8"/>
+        <image href="${esc(overview.icon)}" x="-17" y="-17" width="34" height="34" preserveAspectRatio="xMidYMid meet"/>
       </g>
       <g class="browser-check" transform="translate(34 -20)">
         <circle cx="0" cy="0" r="6.4" fill="rgba(185,60,76,.12)" stroke="rgba(185,60,76,.62)" stroke-width="1"/>
@@ -266,10 +261,6 @@ function defsSvg() {
     <linearGradient id="sh-browser-screen" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#fcf8f9"/>
       <stop offset="100%" stop-color="#f2edf0"/>
-    </linearGradient>
-    <linearGradient id="sh-app-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#d4646f"/>
-      <stop offset="100%" stop-color="#972e3b"/>
     </linearGradient>
     <radialGradient id="sh-hub-aura" cx="50%" cy="50%" r="52%">
       <stop offset="0%" stop-color="#b93c4c" stop-opacity="0.16"/>
