@@ -1,4 +1,4 @@
-import { projects } from "./projects.js?v=6";
+import { projects } from "./projects.js?v=7";
 
 import { makePreview, enablePreviews } from "./previews.js";
 
@@ -111,12 +111,14 @@ function renderCard(project) {
 }
 
 function renderGrids() {
-  const games = ["happy-cat", "odie", "centient", "burn-my-nest"]
+  const games = ["centient", "happy-cat", "odie", "burn-my-nest", "companion"]
     .map(id => byId.get(id))
     .filter(Boolean);
   $("#games-grid")?.replaceChildren(...games.map(renderCard));
 
-  const programs = projects.filter(p => p.group !== "games");
+  const programs = ["shorts-pipeline", "polpoland", "order-options"]
+    .map(id => byId.get(id))
+    .filter(Boolean);
   $("#programs-grid")?.replaceChildren(...programs.map(renderCard));
   enablePreviews(document.querySelectorAll(".work-item"));
 }

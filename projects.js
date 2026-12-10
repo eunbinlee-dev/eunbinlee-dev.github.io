@@ -93,7 +93,7 @@ export const projects = [
     ]
   },
   {
-    id: "companion", color: "#e79cc2", thumbFit: "phone", group: "apps", title: "Supernova", type: "모바일 캐릭터 앱",
+    id: "companion", color: "#e79cc2", thumbFit: "phone", group: "games", title: "Supernova", type: "모바일 캐릭터 앱",
     slide: "s10", slideLabel: "앱과 게임의 이벤트 흐름 보기",
     period: "2026.02 – 2026.07", role: "Unity 미니게임과 3D 캐릭터 통화 화면 개발",
     stack: ["Unity", "WebGL", "React Native Bridge", "UaaL"],
