@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="120" ry="120" fill="#8c15ff"/>
+  <g>
+    <path d="M161.635,233.777s7.09,98.83-37.21,138.521" fill="#7b4dff" stroke="#f4377a" stroke-linecap="round" stroke-miterlimit="19.84" stroke-width="60"/>
+    <path d="M221.079,237.329l-11.735,148.64" fill="#7b4dff" stroke="#f4377a" stroke-linecap="round" stroke-miterlimit="19.84" stroke-width="60"/>
+    <path d="M281.92,283.146l-8.751,110.835" fill="#7b4dff" stroke="#f4377a" stroke-linecap="round" stroke-miterlimit="19.84" stroke-width="60"/>
+    <path d="M348.612,250.421l-11.735,148.64" fill="#7b4dff" stroke="#f4377a" stroke-linecap="round" stroke-miterlimit="19.84" stroke-width="60"/>
+    <rect x="132.075" y="121.703" width="247.926" height="222.224" rx="21.127" ry="21.127" transform="translate(21.646 -21.78) rotate(5.086)" fill="#f4377a" stroke="#f4377a" stroke-miterlimit="10"/>
+    <ellipse cx="256.552" cy="220.296" rx="57.243" ry="57.092" transform="translate(14.381 456.31) rotate(-84.914)" fill="#fff"/>
+    <circle cx="257.548" cy="209.105" r="28.222" fill="#2b1650"/>
+    <circle cx="333.694" cy="174.019" r="9.05" fill="none" stroke="#fff" stroke-miterlimit="10" stroke-width="5"/>
+  </g>
+</svg>
