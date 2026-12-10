@@ -1,6 +1,6 @@
 // 플레이·전체 구성 앞 구간만 첫 휠 이벤트부터 직접 제어해 컴포지터 관성 충돌(떨림)을 없애고,
 // 정지 지점을 지나면 핵심 구현 구간과 위쪽 스크롤은 브라우저 기본 스크롤에 그대로 맡김
-export function mountSoftCatch(getStops, isEnabled, onSettle, onScroll) {
+export function mountSoftCatch(view, getStops, isEnabled, onSettle, onScroll) {
   const passed = new Set();
   let caught = null;
   let owningGesture = false;
@@ -93,7 +93,7 @@ export function mountSoftCatch(getStops, isEnabled, onSettle, onScroll) {
     return getStops().find(stop => !passed.has(stop.id) && y < stop.top - 2) || null;
   }
 
-  window.addEventListener("wheel", e => {
+  view.listen(window, "wheel", e => {
     if (!isEnabled() || e.defaultPrevented || e.ctrlKey || e.shiftKey || !e.deltaY ||
         Math.abs(e.deltaX) > Math.abs(e.deltaY) ||
         e.target.closest?.("select, textarea, [contenteditable=true]")) return;
@@ -179,17 +179,18 @@ export function mountSoftCatch(getStops, isEnabled, onSettle, onScroll) {
     driveTo(baseY + delta, Math.abs(delta) > 45);
   }, { passive: false });
 
-  window.addEventListener("scroll", () => {
+  view.listen(window, "scroll", () => {
     if (chaseRaf || owningGesture || performance.now() < bypassUntil) return;
     currentY = targetY = window.scrollY;
     resetPassedAbove(currentY);
   }, { passive: true });
 
-  window.addEventListener("pointerdown", clearCatch, { passive: true });
-  window.addEventListener("touchstart", clearCatch, { passive: true });
-  window.addEventListener("keydown", clearCatch, { passive: true });
-  window.addEventListener("resize", clearCatch);
-  window.addEventListener("blur", clearCatch);
+  view.listen(window, "pointerdown", clearCatch, { passive: true });
+  view.listen(window, "touchstart", clearCatch, { passive: true });
+  view.listen(window, "keydown", clearCatch, { passive: true });
+  view.listen(window, "resize", clearCatch);
+  view.listen(window, "blur", clearCatch);
 
+  view.onLeave(stopChase);
   return { bypassForNav, markBelow, isGliding: () => Boolean(chaseRaf) };
 }

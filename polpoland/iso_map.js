@@ -377,7 +377,7 @@ function packet(d, reverse, cls, period, from = 0, to = 1) {
     <animateMotion begin="indefinite" dur="${period.toFixed(2)}s" repeatCount="indefinite" path="${d}" keyPoints="${kp}" keyTimes="${kt}" calcMode="linear"/>${show}</circle>`;
 }
 
-export function mountIsoMap(host, data, { label }) {
+export function mountIsoMap(host, data, { signal, label }) {
   const { nodes, relations, connections } = data;
   const byId = new Map(nodes.map(n => [n.id, n]));
   const relById = new Map(relations.map(r => [r.id, r]));
@@ -515,9 +515,9 @@ export function mountIsoMap(host, data, { label }) {
     });
   }
   svg.addEventListener("click", () => { if (state.pinned) { state.pinned = null; renderCard(); paint(); } });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.pinned) { state.pinned = null; renderCard(); paint(); } });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.pinned) { state.pinned = null; renderCard(); paint(); } }, { signal });
   const onReduce = () => { drawMarks(); paint(true); };
-  reduce.addEventListener("change", onReduce);
+  reduce.addEventListener("change", onReduce, { signal });
   drawMarks();
 
   return {

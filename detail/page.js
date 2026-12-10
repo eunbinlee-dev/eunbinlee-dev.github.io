@@ -3,7 +3,7 @@
 import { mountIsoMap } from "./iso_map.js?v=4";
 import { mountMapGlassStyle } from "./map_glass.js?v=2";
 import { applyFigureProgress } from "./figure_kit.js?v=2";
-import { mountSoftCatch } from "./soft_catch.js";
+import { mountSoftCatch } from "./soft_catch.js?v=2";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const wide = matchMedia("(min-width: 1080px) and (min-height: 580px)");
@@ -46,7 +46,7 @@ function drawCover(ctx, img, x, y, w, h, focusY = .5) {
   ctx.drawImage(img, (iw - sw) / 2, (ih - sh) * focusY, sw, sh, x, y, w, h);
 }
 
-export function mountDetailPage(cfg) {
+export function mountDetailPage(view, cfg) {
   const host = document.querySelector("#detail-main");
   const sheet = host.closest(".dt-page");
   const bar = sheet.querySelector(".sheet-bar");
@@ -201,6 +201,7 @@ export function mountDetailPage(cfg) {
   const mapHead = mapBand.querySelector(".hc-stage-head");
   const mapHint = mapHead.querySelector(".hc-map-hint");
   const iso = mountIsoMap(map, content, { label: cfg.map.label });
+  view.onLeave(() => iso.destroy());
   const mapSvg = iso.svg;
   const mapCard = iso.card;
   const nodeById = new Map(content.nodes.map(node => [node.id, node]));
@@ -241,7 +242,7 @@ export function mountDetailPage(cfg) {
   }
   placeMapCardSlot();
   let enhancingCard = false;
-  new MutationObserver(() => {
+  view.observe(() => {
     if (enhancingCard || mapCard.hidden) return;
     const h3 = mapCard.querySelector(":scope > h3");
     if (!h3) return;
@@ -412,7 +413,7 @@ export function mountDetailPage(cfg) {
     ctx.fillRect(0, 0, W, H);
     ctx.restore();
   }
-  if (posterImg && !ready(posterImg)) posterImg.addEventListener("load", bakeAmbientBackdrop, { once: true });
+  if (posterImg && !ready(posterImg)) view.listen(posterImg, "load", bakeAmbientBackdrop, { once: true });
 
   /* ── 6) 표지 → 플레이 10단계 픽셀 전환 ─────────────────────────── */
   const pixelCtx = pixelCanvas.getContext("2d");
@@ -566,7 +567,7 @@ export function mountDetailPage(cfg) {
       paintReel(visualP, true);
     }
   };
-  coverImages.forEach(img => { if (!ready(img)) img.addEventListener("load", repaintOnLoad, { once: true }); });
+  coverImages.forEach(img => { if (!ready(img)) view.listen(img, "load", repaintOnLoad, { once: true }); });
 
   function paintReel(p, force = false) {
     if (!filmMode || !dimensions) return;
@@ -868,7 +869,7 @@ export function mountDetailPage(cfg) {
     return Math.max(0, Math.min(top, root.scrollHeight - root.clientHeight));
   }
 
-  const softCatch = mountSoftCatch(
+  const softCatch = mountSoftCatch(view,
     () => hasPlay && filmMode
       ? [{ id: "play", top: positionFor(run) }, { id: "map", top: positionFor(mapBand) }]
       : [{ id: "map", top: positionFor(mapBand) }],
@@ -886,42 +887,42 @@ export function mountDetailPage(cfg) {
     window.scrollTo({ top, behavior: instant || motion.matches ? "instant" : "smooth" });
   }
 
-  document.addEventListener("visibilitychange", () => {
+  view.listen(document, "visibilitychange", () => {
     if (document.hidden) { clearMapSelection(); syncPlayVideo(false); }
     else schedule();
   });
-  window.addEventListener("pagehide", clearMapSelection);
-  window.addEventListener("pageshow", clearMapSelection);
+  view.listen(window, "pagehide", clearMapSelection);
+  view.listen(window, "pageshow", clearMapSelection);
   sheet.addEventListener("click", e => {
     const link = e.target.closest('a[href^="#"]');
     if (!link || !document.getElementById(link.hash.slice(1)) || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     e.preventDefault();
     // 마우스 클릭 후 포커스 테두리가 남지 않게 해제(키보드 탐색은 유지)
     if (e.detail > 0) link.blur();
-    history.replaceState(null, "", link.hash);
+    history.replaceState(history.state, "", link.hash);
     scrollToHash(link.hash);
     if (link.classList.contains("skip")) host.focus({ preventScroll: true });
   });
-  window.addEventListener("scroll", () => { syncReelTarget(); schedule(); }, { passive: true });
-  window.addEventListener("resize", measure);
-  wide.addEventListener("change", measure);
-  mapWide.addEventListener("change", placeMapCardSlot);
-  motion.addEventListener("change", () => {
+  view.listen(window, "scroll", () => { syncReelTarget(); schedule(); }, { passive: true });
+  view.listen(window, "resize", measure);
+  view.listen(wide, "change", measure);
+  view.listen(mapWide, "change", placeMapCardSlot);
+  view.listen(motion, "change", () => {
     syncPlayVideo(false);
     measure();
   });
-  window.addEventListener("hashchange", () => scrollToHash(location.hash, true));
+  view.listen(window, "hashchange", () => scrollToHash(location.hash, true));
 
   measure();
   if (location.hash) {
     const initialHash = location.hash;
     let userMoved = false;
     const markMoved = () => { userMoved = true; };
-    window.addEventListener("wheel", markMoved, { passive: true, once: true });
-    window.addEventListener("touchstart", markMoved, { passive: true, once: true });
+    view.listen(window, "wheel", markMoved, { passive: true, once: true });
+    view.listen(window, "touchstart", markMoved, { passive: true, once: true });
     scrollToHash(initialHash, true);
     // 브라우저 기본 프래그먼트 스크롤이 초기 위치를 되돌리는 현상 방지
-    window.addEventListener("load", () => {
+    view.listen(window, "load", () => {
       if (!userMoved && location.hash === initialHash) {
         measure();
         scrollToHash(initialHash, true);
@@ -931,5 +932,9 @@ export function mountDetailPage(cfg) {
   }
   draw();
   // 웹폰트 적용 후 벤토 높이가 바뀌므로 표지 슬롯 재측정
-  document.fonts?.ready?.then(measure);
+  view.afterFonts(measure);
+  view.onLeave(() => {
+    [raf, reelRaf, noteRaf].forEach(cancelAnimationFrame);
+    [mobilePlayTimer, mapInteractTimer, pixelTimer].forEach(clearTimeout);
+  });
 }

@@ -1,5 +1,5 @@
 // Burn My Nest 상세 페이지 설정: 소개·플레이·전체 구성·핵심 구현 내용만 정의하고 동작은 공통 엔진(detail/page.js)이 담당
-import { mountDetailPage } from "../detail/page.js?v=7";
+import { mountDetailPage } from "../detail/page.js?v=8";
 import * as mapContent from "./map_content.js?v=7";
 import { figures } from "./figures.js?v=4";
 
@@ -191,36 +191,38 @@ const chapters = [
   }
 ];
 
-mountDetailPage({
-  title: "Burn My Nest",
-  icon: { src: "/assets/film/title.webp" },
-  summary: [
-    "기억을 맞추고 잔을 채우는 손동작으로 감정을 따라가는 세로형 터치 게임입니다.",
-    "Unity 클라이언트와 장면 생성·챕터 디버깅 에디터 도구를 개발했습니다."
-  ],
-  facts: [
-    ["기간", "2026.07\u00a0～\u00a02026.08"],
-    ["구성", "기획 · 디자인 협업"],
-    ["역할", "Unity 클라이언트 개발 전담"]
-  ],
-  stack: ["Unity 2D", "C#", "Unity Editor", "uGUI", "ScriptableObject", "WebGL"],
-  cover: {
-    images: GALLERY,
-    alt: "Burn My Nest 타이틀과 장면 원화 3장",
-    paint: paintCover
-  },
-  play: {
-    video: PLAY_MEDIA.video,
-    poster: PLAY_MEDIA.poster,
-    alt: "Burn My Nest 통합 플레이 영상",
-    placeholder: "통합 플레이 영상 준비 중"
-  },
-  map: {
-    content: mapContent,
-    label: "Burn My Nest 구성 지도",
-    hubArt: phoneHubArt
-  },
-  nowrapTerms: ["없으면"],
-  keepPairs: ["Unity 클라이언트", "세로형 터치", "챕터 디버깅", "에디터 도구를", "장면 빌더", "챕터 디버거", "모바일 터치"],
-  chapters
-});
+export function mount(view) {
+  mountDetailPage(view, {
+    title: "Burn My Nest",
+    icon: { src: "/assets/film/title.webp" },
+    summary: [
+      "기억을 맞추고 잔을 채우는 손동작으로 감정을 따라가는 세로형 터치 게임입니다.",
+      "Unity 클라이언트와 장면 생성·챕터 디버깅 에디터 도구를 개발했습니다."
+    ],
+    facts: [
+      ["기간", "2026.07\u00a0～\u00a02026.08"],
+      ["구성", "기획 · 디자인 협업"],
+      ["역할", "Unity 클라이언트 개발 전담"]
+    ],
+    stack: ["Unity 2D", "C#", "Unity Editor", "uGUI", "ScriptableObject", "WebGL"],
+    cover: {
+      images: GALLERY,
+      alt: "Burn My Nest 타이틀과 장면 원화 3장",
+      paint: paintCover
+    },
+    play: {
+      video: PLAY_MEDIA.video,
+      poster: PLAY_MEDIA.poster,
+      alt: "Burn My Nest 통합 플레이 영상",
+      placeholder: "통합 플레이 영상 준비 중"
+    },
+    map: {
+      content: mapContent,
+      label: "Burn My Nest 구성 지도",
+      hubArt: phoneHubArt
+    },
+    nowrapTerms: ["없으면"],
+    keepPairs: ["Unity 클라이언트", "세로형 터치", "챕터 디버깅", "에디터 도구를", "장면 빌더", "챕터 디버거", "모바일 터치"],
+    chapters
+  });
+}

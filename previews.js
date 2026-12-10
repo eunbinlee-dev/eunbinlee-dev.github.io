@@ -125,7 +125,7 @@ export function makePreview(project) {
 }
 
 // 터치에서는 화면 중앙에 가장 가까운 카드 한 장, 포인터와 키보드에서는 선택한 카드 한 장만 재생.
-export function enablePreviews(cards) {
+export function enablePreviews(cards, view) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const touch = matchMedia("(hover: none)");
   const visible = new Set();
@@ -158,6 +158,7 @@ export function enablePreviews(cards) {
 
   function update() {
     pending = false;
+    if (view.signal.aborted) return;
     const candidate = focused || (touch.matches ? closest() : pointed);
     const next = !document.hidden && !reduced.matches && visible.has(candidate) ? candidate : null;
     if (next === active) return;
@@ -193,7 +194,7 @@ export function enablePreviews(cards) {
   for (const card of cards) {
     observer.observe(card.querySelector(".work-media"));
     for (const video of card.querySelectorAll("video")) {
-      video.addEventListener("playing", () => {
+      view.listen(video, "playing", () => {
         if (active !== card || video.paused) return;
         video.classList.add("is-playing");
       });
@@ -213,8 +214,9 @@ export function enablePreviews(cards) {
     card.addEventListener("focus", () => { focused = card.matches(":focus-visible") ? card : null; update(); });
     card.addEventListener("blur", () => { focused = null; update(); });
   }
-  window.addEventListener("scroll", () => { if (touch.matches) schedule(); }, { passive: true });
-  window.addEventListener("resize", schedule);
-  document.addEventListener("visibilitychange", update);
-  for (const query of [reduced, touch]) query.addEventListener("change", update);
+  view.listen(window, "scroll", () => { if (touch.matches) schedule(); }, { passive: true });
+  view.listen(window, "resize", schedule);
+  view.listen(document, "visibilitychange", update);
+  for (const query of [reduced, touch]) view.listen(query, "change", update);
+  view.onLeave(() => observer.disconnect());
 }

@@ -1,0 +1,68 @@
+:root {
+  --gallery-edge: max(clamp(20px, 5.2vw, 88px), calc((100vw - 1220px) / 2));
+  --gallery-gap: clamp(28px, 3.6vw, 48px);
+}
+
+/* 홈과 상세가 같은 여백·열 너비·이미지 비율을 공유 */
+body[data-project] .hc-sheet .hc-ov-head {
+  max-width: none;
+  padding-inline: var(--gallery-edge);
+}
+body[data-project] .film-mode .hc-ov-head {
+  left: var(--gallery-edge);
+  right: var(--gallery-edge);
+  padding-inline: 0;
+}
+body[data-project] .hc-sheet .hc-c-bento {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gallery-gap);
+}
+body[data-project] .hc-sheet .hc-c-media-card {
+  display: block;
+  position: relative;
+  align-self: center;
+  width: 100%;
+  aspect-ratio: 1024 / 500;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+body[data-project] .hc-c-media-card::before { display: none; }
+body[data-project] .hc-sheet .hc-c-media-slot { position: absolute; inset: 0; width: 100%; height: 100%; }
+.has-project-preview .hc-c-media-slot:has(.work-media) { visibility: visible; }
+.has-project-preview .no-play .reel-media { visibility: hidden; }
+.has-project-preview .no-play:not(.film-mode) .reel-run { display: none; }
+.has-project-preview .reel-face-front:has(.work-media) {
+  padding: 0; border: 0; border-radius: 12px; box-shadow: none; background: transparent;
+}
+.reel-face-front:has(.work-media) > :not(.work-media) { visibility: hidden; }
+.reel-face-front > .work-media { position: absolute; inset: 0; height: 100%; }
+.route-error { position: fixed; inset: auto 1rem 1rem; z-index: 100; width: fit-content; margin: auto; padding: .75rem 1rem; border-radius: .6rem; background: #243240; color: white; }
+
+@media (min-width: 768px) and (max-width: 1079px) {
+  body[data-project] .hc-sheet .hc-c-media-card { grid-row: 1; }
+  body[data-project] .hc-sheet .hc-c-subrow { grid-column: 1 / -1; }
+}
+@media (max-width: 767px) {
+  body[data-project] .hc-sheet .hc-c-bento { grid-template-columns: minmax(0,1fr); }
+  body[data-project] .hc-sheet .hc-c-media-card { grid-column: 1; grid-row: 1; }
+  body[data-project] .hc-sheet .hc-c-title-card { grid-row: 2; }
+  body[data-project] .hc-sheet .hc-c-subrow { grid-row: 3; grid-template-columns: repeat(auto-fit,minmax(min(220px,100%),1fr)); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition { pointer-events: none; }
+  ::view-transition-group(project-card) {
+    z-index: 1;
+    animation-duration: 560ms;
+    animation-timing-function: cubic-bezier(.32, 0, .18, 1);
+  }
+  ::view-transition-group(root) { animation-duration: 560ms; }
+  /* 다음 화면이 기존 화면을 덮는 동안 두 배경 사이에 빈 프레임이 생기지 않도록 유지 */
+  ::view-transition-old(root), ::view-transition-old(project-card) { animation: none; opacity: 1; mix-blend-mode: normal; }
+  ::view-transition-new(root) { animation: gallery-enter 560ms cubic-bezier(.38,0,.25,1) both; mix-blend-mode: normal; }
+  ::view-transition-new(project-card) { animation: gallery-enter 120ms 440ms linear both; mix-blend-mode: normal; }
+  ::view-transition-image-pair(project-card) { isolation: isolate; border-radius: 12px; overflow: hidden; }
+}
+@keyframes gallery-enter { from { opacity: 0; } to { opacity: 1; } }

@@ -6,7 +6,6 @@ html:has(body.home-page) {
 }
 
 body.home-page {
-  --home-edge: max(clamp(20px, 5.2vw, 88px), calc((100vw - 1220px) / 2));
   --home-ink: #243240;
   --home-ink2: #505f6e;
   --home-muted: #768492;
@@ -37,7 +36,7 @@ body.home-page {
 
 /* ── 메인 레이아웃 컨테이너 ──────────────────────────────────────────────── */
 .home-main {
-  padding: clamp(36px, 4.4vw, 60px) var(--home-edge) clamp(72px, 8.5vw, 116px);
+  padding: clamp(36px, 4.4vw, 60px) var(--gallery-edge) clamp(72px, 8.5vw, 116px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: clamp(40px, 4.8vw, 64px);
@@ -227,7 +226,7 @@ body.home-page {
 .work-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: clamp(28px, 3.6vw, 48px);
+  column-gap: var(--gallery-gap);
   row-gap: clamp(38px, 4.4vw, 56px);
   align-items: start;
 }

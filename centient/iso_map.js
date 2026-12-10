@@ -376,7 +376,7 @@ function packet(d, reverse, cls, period, from = 0, to = 1) {
     <animateMotion begin="indefinite" dur="${period.toFixed(2)}s" repeatCount="indefinite" path="${d}" keyPoints="${kp}" keyTimes="${kt}" calcMode="linear"/>${show}</circle>`;
 }
 
-export function mountIsoMap(host, data, { label }) {
+export function mountIsoMap(host, data, { signal, label }) {
   const { nodes, relations, connections } = data;
   const byId = new Map(nodes.map(n => [n.id, n]));
   const relById = new Map(relations.map(r => [r.id, r]));
@@ -530,8 +530,8 @@ export function mountIsoMap(host, data, { label }) {
     origin?.focus({ preventScroll: true });
   });
 
-  reduce.addEventListener("change", () => { drawMarks(); paint(true); });
-  readOnly.addEventListener("change", syncMode);
+  reduce.addEventListener("change", () => { drawMarks(); paint(true); }, { signal });
+  readOnly.addEventListener("change", syncMode, { signal });
   drawMarks();
   select(null);
   syncMode();

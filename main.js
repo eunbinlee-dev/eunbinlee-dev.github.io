@@ -1,10 +1,10 @@
 import { projects } from "./projects.js?v=7";
 
-import { makePreview, enablePreviews } from "./previews.js?v=5";
+import { makePreview, enablePreviews } from "./previews.js?v=6";
 
 const $ = s => document.querySelector(s);
 const asset = path => "/assets/" + path;
-const dialog = $("#project-dialog");
+let dialog;
 const byId = new Map(projects.map(p => [p.id, p]));
 
 const leadVideos = {
@@ -72,7 +72,7 @@ function el(tag, className, text) {
   return e;
 }
 
-function renderCard(project) {
+function renderCard(project, sharedMedia) {
   const cfg = cardConfig[project.id] || {
     kind: project.type,
     desc: project.summary,
@@ -88,7 +88,8 @@ function renderCard(project) {
   }
   item.dataset.id = project.id;
 
-  const media = makePreview(project);
+  const media = sharedMedia?.dataset.id === project.id ? sharedMedia : makePreview(project);
+  media.dataset.id = project.id;
   const details = el("div", "work-notes");
   details.append(el("p", "work-desc", cfg.desc));
   if (cfg.facts?.length) {
@@ -110,17 +111,17 @@ function renderCard(project) {
   return item;
 }
 
-function renderGrids() {
+function renderGrids(view, sharedMedia) {
   const games = ["centient", "happy-cat", "odie", "burn-my-nest", "companion"]
     .map(id => byId.get(id))
     .filter(Boolean);
-  $("#games-grid")?.replaceChildren(...games.map(renderCard));
+  $("#games-grid")?.replaceChildren(...games.map(project => renderCard(project, sharedMedia)));
 
   const programs = ["shorts-pipeline", "polpoland", "order-options"]
     .map(id => byId.get(id))
     .filter(Boolean);
-  $("#programs-grid")?.replaceChildren(...programs.map(renderCard));
-  enablePreviews(document.querySelectorAll(".work-item"));
+  $("#programs-grid")?.replaceChildren(...programs.map(project => renderCard(project, sharedMedia)));
+  enablePreviews(document.querySelectorAll(".work-item"), view);
 }
 
 function photo(path, alt) {
@@ -279,8 +280,9 @@ function syncRoute() {
   }
 }
 
-function start() {
-  renderGrids();
+export function mount(view, sharedMedia) {
+  dialog = $("#project-dialog");
+  renderGrids(view, sharedMedia);
 
   dialog.addEventListener("cancel", e => {
     e.preventDefault();
@@ -289,9 +291,7 @@ function start() {
   dialog.addEventListener("click", e => {
     if (e.target.closest("[data-dismiss]")) closeProject();
   });
-  addEventListener("popstate", syncRoute);
+  view.listen(window, "popstate", syncRoute);
 
   syncRoute();
 }
-
-start();

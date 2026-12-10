@@ -308,7 +308,7 @@ function packet(d, reverse, cls, period, from = 0, to = 1) {
     <animateMotion begin="indefinite" dur="${period.toFixed(2)}s" repeatCount="indefinite" path="${d}" keyPoints="${kp}" keyTimes="${kt}" calcMode="linear"/>${show}</circle>`;
 }
 
-export function mountIsoMap(host, data, { label, iconHref }) {
+export function mountIsoMap(host, data, { signal, label, iconHref }) {
   const { nodes, relations, connections } = data;
   const byId = new Map(nodes.map(n => [n.id, n]));
   const relById = new Map(relations.map(r => [r.id, r]));
@@ -446,8 +446,8 @@ export function mountIsoMap(host, data, { label, iconHref }) {
     }
   });
   card.addEventListener("click", e => { if (e.target.closest(".iso-card-close")) clear(); });
-  document.addEventListener("pointerdown", e => { if (state.pinned && !host.contains(e.target) && !card.contains(e.target)) clear(); });
-  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.pinned) clear(); });
+  document.addEventListener("pointerdown", e => { if (state.pinned && !host.contains(e.target) && !card.contains(e.target)) clear(); }, { signal });
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && state.pinned) clear(); }, { signal });
 
   const syncMode = () => {
     for (const el of blocks.values()) {
@@ -458,7 +458,7 @@ export function mountIsoMap(host, data, { label, iconHref }) {
   };
   syncMode();
   drawMarks();
-  reduce.addEventListener("change", () => { drawMarks(); painted = null; render(); });
-  readOnly.addEventListener("change", syncMode);
+  reduce.addEventListener("change", () => { drawMarks(); painted = null; render(); }, { signal });
+  readOnly.addEventListener("change", syncMode, { signal });
   return { svg, card, clear };
 }
