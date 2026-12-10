@@ -8,7 +8,7 @@ const scenes = {
   "burn-my-nest": { clip: "burn_focus", alt: "달 뜬 골목에서 마주 보는 두 인물이 휴대폰 화면 안으로 모인다. 뒤쪽 골목이 흐려지고 화면 안에서 퍼즐, 상자, 손잡이, 술잔 플레이가 이어진다." },
   companion: { clip: "companion_focus", touchAutoplay: false, alt: "Note Rush의 가로 원화가 미호의 세로 원화로 이어지고 두 휴대폰에서 캐릭터 홈, 커뮤니티, 영상 통화가 Note Rush와 On the Run 플레이 사이에 번갈아 나타난다." },
   polpoland: { alt: "모니터의 polpoLAND 팀 보드에서 작업 카드가 진행 중으로 옮겨지는 예시" },
-  "shorts-pipeline": { alt: "쇼츠 제작 화면에서 장면 이미지에 자막이 합성되는 예시" },
+  "shorts-pipeline": { alt: "유튜브 로고 아래 편집 타임라인이 움직이고 쇼츠 장면에 자막이 합성되는 예시" },
   "order-options": { alt: "발주 옵션, 판매처별 가격과 재고를 대조해 매입 후보를 고르는 예시" }
 };
 
@@ -45,7 +45,7 @@ function shorts() {
   const art = "automation/shorts-art.webp";
   return `<div class="shorts-ui">
     <div class="shorts-cut">${picture(art)}${picture("automation/shorts-cover.webp","shorts-output")}</div>
-    <div class="shorts-edit"><b>쇼츠 편집</b><div class="edit-ruler"></div>
+    <div class="shorts-edit">${picture("automation/youtube_icon.svg", "edit-youtube-logo")}<div class="edit-ruler"></div>
       <div class="filmstrip">${[1,2,3,4].map(() => picture(art)).join("")}</div>
       <div class="subtitle-track">이미 탔는데 왜 더 뜨겁게 할까?</div><div class="sound-track"></div><div class="playhead"></div>
     </div></div>`;

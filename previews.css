@@ -161,7 +161,7 @@
 .shorts-cut img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: .6cqw; }
 .shorts-output { opacity: 0; }
 .shorts-edit { position: relative; align-self: center; min-width: 0; padding-bottom: 1cqw; }
-.shorts-edit > b { display: block; font-size: 3.5cqw; letter-spacing: -.05em; margin-bottom: 2.4cqw; }
+.edit-youtube-logo { width: 6.3cqw; height: 4.4cqw; object-fit: contain; margin-bottom: 1.9cqw; }
 .edit-ruler { height: .9cqw; background: repeating-linear-gradient(90deg,#7e7171 0 .16cqw,transparent .16cqw 2cqw); }
 .filmstrip { display: flex; gap: .28cqw; margin: .75cqw 0; overflow: hidden; border-radius: .55cqw; }
 .filmstrip img { width: 25%; height: 6.7cqw; object-fit: cover; object-position: 50% 18%; }
