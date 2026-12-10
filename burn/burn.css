@@ -1,0 +1,37 @@
+/* Burn My Nest 테마: 스틸 블루 강조색 + 3단 계층 지도 조립 방향 + 도식별 그림 요소 */
+.dt-page.burn {
+  --accent: #4b7796;
+  --accent-rgb: 75, 119, 150;
+  --accent-ink: #375c76;
+  --accent-deep: #2b4a60;
+  --accent-soft: #f2f7fa;
+  --accent-line: rgba(75, 119, 150, .5);
+  --stage-glow: rgba(150, 186, 212, .18);
+}
+
+/* 소개 제목 아이콘: 타이틀 화면에서 인물 부분 */
+.burn .hc-title-icon { object-fit: cover; object-position: 50% 62%; }
+.burn .phone-app-img { image-rendering: auto; }
+
+/* 3단 계층 지도: 모바일 단말 → 뒤 단(에디터·빌드) → 장면 흐름 → 앞 단(진행 규칙·데이터) 순서로 안착 */
+.burn .hc-map [data-assembly="ext"] { --dx: 26px; --dy: -18px; --delay: 80ms; }
+.burn .hc-map [data-assembly="scenes"] { --dx: -30px; --dy: 0px; --delay: 220ms; }
+.burn .hc-map [data-assembly="rules"] { --dx: -26px; --dy: 18px; --delay: 360ms; }
+.burn .hc-map [data-assembly="records"] { --dx: 26px; --dy: 18px; --delay: 440ms; }
+
+/* 도식 그림 요소 */
+.burn .sw-fig .fk-canvas { fill: #eef2f6; stroke: rgba(34, 52, 68, .1); stroke-width: .8; }
+.burn .sw-fig .fk-canvas.is-view { fill: #ffffff; }
+.burn .sw-fig .fk-layer { fill: rgba(var(--accent-rgb), .16); stroke: rgba(var(--accent-rgb), .55); stroke-width: 1; }
+.burn .sw-fig .fk-layer.is-placed { fill: rgba(var(--accent-rgb), .22); }
+.burn .sw-fig .fk-origin { fill: var(--accent); }
+.burn .sw-fig .fk-result { fill: #ffffff; stroke: rgba(var(--accent-rgb), .28); stroke-width: .9; }
+.burn .sw-fig .fk-dial { fill: none; stroke: #e8eef3; stroke-width: 9; }
+.burn .sw-fig .fk-line.dial { stroke: rgba(var(--accent-rgb), .62); stroke-width: 9; }
+.burn .sw-fig .fk-knob { fill: var(--accent); stroke: #ffffff; stroke-width: 1.6; }
+.burn .sw-fig .fk-knob.is-display, .burn .sw-fig .fk-legend.is-display { fill: #a7b4c0; }
+.burn .sw-fig .fk-legend { fill: var(--accent); }
+.burn .sw-fig .fk-slot { fill: #f1f5f8; stroke: rgba(124, 142, 158, .4); stroke-width: 1; }
+.burn .sw-fig .fk-slot.is-full { fill: #e8edf2; }
+.burn .sw-fig .fk-box { fill: rgba(var(--accent-rgb), .14); stroke: rgba(var(--accent-rgb), .6); stroke-width: 1.1; }
+.burn .sw-fig .fk-box.is-settled { fill: #c9d3dc; stroke: rgba(34, 52, 68, .16); }

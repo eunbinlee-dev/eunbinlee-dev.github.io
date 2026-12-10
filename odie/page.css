@@ -1,0 +1,233 @@
+/* Odie Odyssey 상세 페이지 스타일
+   고양이 상세 공통 CSS(cat/*.css)를 그대로 불러온 뒤 딥 틸 강조색과 Odie 전용 규칙만 덧씀.
+   글자 크기·폭·여백은 공통 CSS 값을 그대로 따르고 여기서 바꾸지 않음. */
+.odie-page {
+  --accent: #168488;
+  --accent-rgb: 22, 132, 136;
+  --accent-ink: #0f6468;
+  --accent-soft: #edf8f8;
+  --accent-line: rgba(22, 132, 136, .42);
+}
+
+/* 공통 CSS의 테라코타 고정색을 딥 틸 토큰으로 치환 */
+.odie-page .iso-map {
+  --iso-accent:var(--accent-ink);
+}
+.odie-page .sw-slot-s.is-accent {
+  fill: var(--accent-ink);
+}
+.odie-page .sw-bundle-tag {
+  fill: var(--accent-ink);
+}
+.odie-page .sw-count.is-accent {
+  fill: var(--accent-ink);
+}
+.odie-page .sw-mini.is-accent {
+  fill: var(--accent-ink);
+}
+.odie-page .hc-progress i {
+  background: var(--accent);
+}
+.odie-page .hc-num {
+  color: var(--accent-ink);
+}
+.odie-page .hc-beats li.is-now .hc-beat-dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px rgba(var(--accent-rgb), .18);
+}
+.odie-page .hc-fig-meter i {
+  background: var(--accent);
+}
+.odie-page .sheet-close:focus-visible,
+.odie-page .iso-card-close:focus-visible,
+.odie-page .map-index summary:focus-visible {
+  background: rgba(var(--accent-rgb), .08);
+}
+.odie-page .hc-progress i {
+  background: rgba(var(--accent-rgb), .74);
+}
+.odie-page .hc-overview {
+  background-image:
+    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(120, 206, 200, .16), transparent 72%),
+    linear-gradient(rgba(86, 102, 116, .036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 102, 116, .036) 1px, transparent 1px);
+}
+.odie-page .hc-kicker {
+  color: var(--accent-ink);
+}
+.odie-page .hc-tech-chips .hc-tech-pill:hover {
+  border-color: rgba(var(--accent-rgb), .32);
+}
+.odie-page.film-mode .reel-stage {
+  background-image:
+    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(120, 206, 200, .16), transparent 72%),
+    linear-gradient(rgba(86, 102, 116, .036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 102, 116, .036) 1px, transparent 1px);
+}
+.odie-page .sw-fig :is(.sw-slot-s.is-accent, .sw-bundle-tag, .sw-count.is-accent, .sw-mini.is-accent) {
+  fill: var(--accent-ink);
+}
+.odie-page[data-map-style="glass"] .map-section.is-linked .gl-plate {
+  stroke: rgba(var(--accent-rgb), .24);
+}
+.odie-page[data-map-style="glass"] .hc-map .has-lit .node.lit .f-t {
+  stroke: rgba(var(--accent-rgb), .34);
+}
+.odie-page[data-map-style="glass"] .hc-map .node:hover .f-t,
+.odie-page[data-map-style="glass"] .hc-map .node.self .f-t,
+.odie-page[data-map-style="glass"] .hc-map .node:focus-visible .f-t {
+  stroke: rgba(var(--accent-rgb), .64);
+}
+.odie-page[data-map-style="glass"] .hc-map .ambient {
+  fill: rgba(var(--accent-rgb), .30);
+}
+.odie-page[data-map-style="glass"] .hc-map .lit-route {
+  stroke: rgba(var(--accent-rgb), .48);
+}
+.odie-page[data-map-style="glass"] .hc-map .trunk.is-editor {
+  stroke-dasharray: 3.5 3;
+  stroke-opacity: .42;
+}
+.odie-page[data-map-style="glass"] .hc-map .lit-route.is-editor {
+  stroke: rgba(var(--accent-rgb), .46);
+  stroke-dasharray: 3.5 3;
+}
+.odie-page[data-map-style="glass"] .hc-map .is-editor .f-t {
+  stroke: rgba(154, 136, 92, .48);
+  stroke-dasharray: 3.2 2.4;
+  stroke-width: .95;
+}
+.odie-page[data-map-style="glass"] .hc-map .node.is-editor:hover .f-t,
+.odie-page[data-map-style="glass"] .hc-map .node.is-editor.self .f-t,
+.odie-page[data-map-style="glass"] .hc-map .node.is-editor:focus-visible .f-t {
+  stroke: rgba(var(--accent-rgb), .64);
+  stroke-dasharray: 3.2 2.4;
+}
+.odie-page[data-map-style="glass"] .hc-map .lit-pin {
+  fill: rgba(var(--accent-rgb), .52);
+}
+.odie-page[data-map-style="glass"] .hc-map .packet {
+  fill: rgba(var(--accent-rgb), .74);
+}
+.odie-page[data-map-style="glass"] .hc-map .lit-layer .chevron {
+  stroke: rgba(var(--accent-rgb), .52);
+}
+.odie-page .hc-c-stack-item i {
+  background: rgba(var(--accent-rgb), .64);
+}
+
+/* ============================================================================
+   Odie 전용: 제목 아이콘 · 표지 맞춤 · 빈 영상 자리 · 도식 높이 · 계층형 구성 지도
+   ============================================================================ */
+.odie-page .hc-title-sprite {
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+}
+.odie-page .hc-title-sprite img {
+  display: block;
+  width: auto;
+  height: 66%;
+  image-rendering: pixelated;
+}
+
+/* 기간·역할 문구가 길어 정보 카드를 기술 스택 카드보다 조금 넓게, 기간은 한 줄 유지 */
+.odie-page.film-mode .hc-c-subrow {
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+}
+.odie-page .hc-c-info-card .hc-facts > div:first-child dd {
+  white-space: nowrap;
+}
+
+/* 표지 칸은 왼쪽 두 카드 높이에 맞춰 늘어나고, 표지 이미지는 그 칸을 위아래 끝까지 채움 */
+.odie-page .hc-c-media-card {
+  position: relative;
+  display: block;
+}
+.odie-page .hc-c-media-slot {
+  position: absolute;
+  inset: -1px; /* 숨긴 카드의 1px 테두리까지 포함해 왼쪽 카드 바깥선과 위아래를 맞춤 */
+  width: auto;
+  aspect-ratio: auto;
+}
+.odie-page .reel-face-front {
+  top: var(--face-y, 0%);
+  bottom: var(--face-y, 0%);
+  left: var(--face-x, 0%);
+  right: var(--face-x, 0%);
+  height: auto;
+}
+.odie-page .reel-cover {
+  object-fit: cover;
+  object-position: 50% 80%;
+  image-rendering: auto;
+}
+.odie-page.film-mode .reel-media,
+.odie-page:not(.film-mode) .reel-media {
+  aspect-ratio: 16 / 9;
+}
+.odie-page .reel-placeholder {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  overflow: hidden;
+  background: #f1f5f8;
+}
+.odie-page .reel-ph-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 핵심 구현 도식: 이름 옆 한글 보조어 · 픽셀 스프라이트 */
+.odie-page .sw-fig .sw-ko { font-weight: 600; fill: #7c8a98; }
+.odie-page .sw-fig .sw-px { image-rendering: pixelated; }
+
+/* 와이드 데스크톱: 1장(2도식) 포함 모든 장이 1화면에 담기고, 같은 글자 밀도 유지 */
+@media (min-width: 1080px) {
+  .odie-page .hc-story[data-story="state"] .save-examples {
+    gap: clamp(12px, 1.6svh, 16px);
+    margin-top: clamp(10px, 1.3svh, 14px);
+  }
+  .odie-page .hc-story[data-story="state"] p {
+    margin-bottom: clamp(7px, 1svh, 10px);
+  }
+  .odie-page .sw-fig[data-fig="state"] .sw-svg { max-height: clamp(202px, 29.5svh, 250px); }
+  .odie-page .sw-fig[data-fig="buffer"] .sw-svg { max-height: clamp(160px, 23.3svh, 198px); }
+  .odie-page .sw-fig[data-fig="hit"] .sw-svg { max-height: clamp(227px, 37.9svh, 324px); }
+  .odie-page .sw-fig[data-fig="monster"] .sw-svg { max-height: clamp(210px, 35svh, 300px); }
+  .odie-page .sw-fig[data-fig="travel"] .sw-svg { max-height: clamp(275px, 45.9svh, 393px); }
+  .odie-page .sw-fig[data-fig="checkpoint"] .sw-svg { max-height: clamp(212px, 35.3svh, 302px); }
+}
+
+/* 전체 구성: 왼쪽 아래 진입점 허브 → 세 계층(아래에서 위) → 장면 흐름 기둥(오른쪽 아래) 순으로 조립 */
+.odie-page .hc-map [data-assembly="control"] { --dx: -18px; --dy: 14px; --delay: 0ms; }
+.odie-page .hc-map [data-assembly="scenes"] { --dx: -24px; --dy: 14px; --delay: 150ms; }
+.odie-page .hc-map [data-assembly="rules"] { --dx: -24px; --dy: 14px; --delay: 270ms; }
+.odie-page .hc-map [data-assembly="records"] { --dx: -24px; --dy: 14px; --delay: 390ms; }
+.odie-page .hc-map [data-assembly="flow"] { --dx: 28px; --dy: 16px; --delay: 500ms; }
+.odie-page[data-map-style="glass"] .hub-gl-plate {
+  stroke: rgba(var(--accent-rgb), .18);
+}
+.odie-page[data-map-style="glass"] .node.self .hub-gl-plate,
+.odie-page[data-map-style="glass"] .t-control:hover .hub-gl-plate {
+  stroke: rgba(var(--accent-rgb), .42);
+}
+.odie-page[data-map-style="glass"] .t-control:hover .phone-frame,
+.odie-page[data-map-style="glass"] .t-control.self .phone-frame,
+.odie-page[data-map-style="glass"] .t-control:focus-visible .phone-frame {
+  stroke: rgba(var(--accent-rgb), .68);
+  stroke-width: 1.4;
+}
+.odie-page[data-map-style="glass"] .has-lit .t-control.lit:not(.self) .phone-frame {
+  stroke: rgba(var(--accent-rgb), .40);
+  stroke-width: 1.15;
+}
+.odie-page[data-map-style="glass"] .monitor-stand-neck,
+.odie-page[data-map-style="glass"] .monitor-stand-base {
+  opacity: .92;
+}
+/* 계층 띠 이름은 띠 왼쪽 끝에 오른쪽 정렬 */
+.odie-page[data-map-style="glass"] .zb-gl-text[text-anchor="end"] { text-anchor: end; }

@@ -1,0 +1,193 @@
+/* polpoLAND 상세: 고양이 상세의 레이아웃·전환·지도 스타일 위에 바이올렛 테마와 이 작품 전용 요소만 덧씌움 */
+.polpo-detail {
+  --accent: #7358cc;
+  --accent-ink: #5940ad;
+  --accent-soft: #f6f3fe;
+  --accent-line: rgba(115, 88, 204, .36);
+}
+
+/* 테라코타 고정값을 바이올렛으로 교체 */
+.polpo-detail .sheet-close:focus-visible,
+.polpo-detail .iso-card-close:focus-visible,
+.polpo-detail .map-index summary:focus-visible {
+  background: rgba(115, 88, 204, .08);
+}
+.polpo-detail .hc-progress i { background: rgba(115, 88, 204, .74); }
+.polpo-detail .hc-overview,
+.polpo-detail.film-mode .reel-stage {
+  background-image:
+    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(180, 164, 236, .16), transparent 72%),
+    linear-gradient(rgba(86, 102, 116, .036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 102, 116, .036) 1px, transparent 1px);
+}
+.polpo-detail.film-mode .reel-backdrop {
+  background: radial-gradient(ellipse 72% 70% at 50% 50%, rgba(251, 250, 255, .58) 0%, rgba(240, 244, 248, .22) 64%, transparent 100%);
+}
+.polpo-detail:not(.film-mode) .reel-backdrop {
+  background: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(251, 250, 255, .52) 0%, transparent 72%);
+}
+.polpo-detail .hc-c-stack-item i { background: rgba(115, 88, 204, .58); }
+.polpo-detail .iso-map { --iso-accent: var(--accent-ink); }
+.polpo-detail .sw-fig :is(.sw-slot-s.is-accent, .sw-bundle-tag, .sw-count.is-accent, .sw-mini.is-accent, .sw-chip-t.is-accent) {
+  fill: var(--accent-ink);
+}
+.polpo-detail .sw-fig .sw-mini.is-accent { font-weight: 700; }
+
+/* 지도 바이올렛 강조: 연결 구역·블록 테두리·간선 이동 점 */
+.polpo-detail[data-map-style="glass"] .map-section.is-linked .gl-plate { stroke: rgba(115, 88, 204, .22); }
+.polpo-detail[data-map-style="glass"] .hc-map .has-lit .node.lit .f-t {
+  stroke: rgba(115, 88, 204, .30);
+}
+.polpo-detail[data-map-style="glass"] .hc-map .node:hover .f-t,
+.polpo-detail[data-map-style="glass"] .hc-map .node.self .f-t,
+.polpo-detail[data-map-style="glass"] .hc-map .node:focus-visible .f-t {
+  stroke: rgba(115, 88, 204, .60);
+}
+.polpo-detail[data-map-style="glass"] .hc-map .ambient { fill: rgba(115, 88, 204, .26); }
+.polpo-detail[data-map-style="glass"] .hc-map .lit-route { stroke: rgba(115, 88, 204, .38); }
+.polpo-detail[data-map-style="glass"] .hc-map .lit-pin { fill: rgba(115, 88, 204, .40); }
+.polpo-detail[data-map-style="glass"] .hc-map .packet { fill: rgba(115, 88, 204, .54); }
+.polpo-detail[data-map-style="glass"] .hc-map .lit-layer .chevron { stroke: rgba(115, 88, 204, .46); }
+
+/* 역할별 블록 색상: 허브(바이올렛) · 보드(블루) · 리서치(앰버) · 멀티PC(에메랄드) · YouTube 연동(크림슨) */
+.polpo-detail[data-map-style="glass"] .hc-map .t-hub .f-t { fill: #f1ecfd; }
+.polpo-detail[data-map-style="glass"] .hc-map .t-hub .f-l { fill: #d0c3f3; }
+.polpo-detail[data-map-style="glass"] .hc-map .t-hub .f-r { fill: #b19ee9; }
+
+.polpo-detail[data-map-style="glass"] .hc-map .t-shorts .f-t { fill: #fcecee; stroke: rgba(185, 60, 76, .45); }
+.polpo-detail[data-map-style="glass"] .hc-map .t-shorts .f-l { fill: #e9b9c0; }
+.polpo-detail[data-map-style="glass"] .hc-map .t-shorts .f-r { fill: #d2909a; }
+.polpo-detail[data-map-style="glass"] .hc-map .node.is-link:hover .f-t,
+.polpo-detail[data-map-style="glass"] .hc-map .node.is-link:focus-visible .f-t { stroke: #b93c4c; stroke-width: 2; }
+.polpo-detail[data-map-style="glass"] .hc-map .node-sub.is-link-sub { fill: #a42f3e; font-weight: 700; }
+
+/* 사용자 단말(PC 웹 허브 · iPhone 앱) 유리판·본체·하단 라벨 */
+.polpo-detail[data-map-style="glass"] .hc-map .hub-gl-plate { fill: rgba(255, 255, 255, .94); stroke: rgba(115, 88, 204, .22); stroke-width: 1.1; }
+.polpo-detail[data-map-style="glass"] .hc-map .node.is-device:hover .hub-gl-plate,
+.polpo-detail[data-map-style="glass"] .hc-map .node.is-device.self .hub-gl-plate { stroke: rgba(115, 88, 204, .58); stroke-width: 1.6; }
+.polpo-detail[data-map-style="glass"] .hc-map .phone-depth { fill: #18222c; }
+.polpo-detail[data-map-style="glass"] .hc-map .phone-side-btn { fill: #263442; }
+.polpo-detail[data-map-style="glass"] .hc-map .phone-island { fill: #1a242e; }
+.polpo-detail[data-map-style="glass"] .hc-map .phone-home-bar { fill: rgba(34, 48, 62, .24); }
+.polpo-detail[data-map-style="glass"] .hc-map .phone-glare { fill: rgba(255, 255, 255, .36); }
+.polpo-detail[data-map-style="glass"] .hc-map .phone-app-rim { fill: none; stroke: rgba(24, 38, 53, .12); stroke-width: .9; }
+.polpo-detail[data-map-style="glass"] .hc-map .browser-url { fill: #4d5d6e; font-size: 4.5px; font-weight: 700; letter-spacing: -.01em; }
+.polpo-detail[data-map-style="glass"] .hc-map .hub-caption { fill: #1c2633; font-size: 11.6px; font-weight: 700; text-anchor: middle; letter-spacing: -.02em; }
+.polpo-detail[data-map-style="glass"] .hc-map .hub-sub { fill: #607080; font-size: 9px; font-weight: 600; text-anchor: middle; letter-spacing: -.01em; }
+.polpo-detail .map-index-link { display: inline-block; margin-top: 8px; color: #a42f3e; font-size: 13.5px; font-weight: 700; text-decoration: none; border-bottom: 1.5px solid rgba(164, 47, 62, .45); }
+
+/* 소개: 앱 아이콘 */
+.polpo-detail .hc-title-icon {
+  display: block;
+  border: 0;
+  background: transparent;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* 소개 표지 카드: 왼쪽 두 행 높이를 꽉 채우는 가변 비율 글래스 프레임 */
+.polpo-detail .hc-c-media-card {
+  position: relative;
+  display: block;
+}
+.polpo-detail .hc-c-media-card::before {
+  content: "";
+  display: block;
+  padding-top: calc(100% / 2.05);
+}
+.polpo-detail .hc-c-media-slot {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+}
+
+/* 표지 앞면은 측정한 비율로 16:9 무대 안에 배치(측정 전 기본값은 1024:500 표지 비율) */
+.polpo-detail .reel-face-front {
+  left: var(--face-x, 0%);
+  right: auto;
+  top: var(--face-y, 6.62%);
+  bottom: auto;
+  width: var(--face-w, 100%);
+  height: var(--face-h, 86.76%);
+}
+
+/* 홈 카드와 같은 겹침 표지: 데모 작업 보드 + iPhone 대시보드(캔버스 paintCoverCanvas와 같은 비율) */
+.cv-combo {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: linear-gradient(135deg, #f3f0fc 0%, #eef2f8 100%);
+  overflow: hidden;
+}
+.cv-combo img { position: absolute; display: block; object-fit: cover; background: #fff; }
+.cv-board {
+  left: 7.3112cqw;
+  top: 3.8cqw;
+  width: 77.616cqw;
+  height: calc(100cqh - 7.6cqw);
+  object-position: left top;
+  border-radius: 1.1cqw;
+  box-shadow: 0 8px 18px rgba(31, 29, 61, .10);
+}
+.cv-phone {
+  right: 3.8cqw;
+  bottom: 2.964cqw;
+  height: 82cqh;
+  width: calc(82cqh * 660 / 1434);
+  border-radius: 1.4cqw;
+  box-shadow: 0 8px 18px rgba(31, 29, 61, .16);
+}
+
+/* 시연 영상 자리: 영상이 없을 때만 보이는 빈 16:9 글래스 프레임 */
+.reel-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: linear-gradient(135deg, #f5f2fd 0%, #eef2f8 100%);
+}
+.reel-placeholder-mark {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.4vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 10px 26px rgba(24, 38, 53, .08), 0 1px 3px rgba(24, 38, 53, .05);
+}
+.reel-placeholder-mark svg { width: 38%; height: 38%; margin-left: 6%; fill: rgba(115, 88, 204, .78); }
+.reel-placeholder-note {
+  font-size: clamp(12px, 1vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: #6d7b89;
+}
+
+/* 와이드 데스크톱: 도식 높이를 viewBox 높이에 비례해 같은 배율로 제한 */
+@media (min-width: 1080px) {
+  .polpo-detail .sw-fig .sw-svg {
+    max-height: clamp(calc(var(--fig-h) * .75px), calc(var(--fig-h) * .124svh), calc(var(--fig-h) * 1.065px));
+  }
+}
+
+/* 조립 방향: 중앙 허브가 먼저 자리 잡고 사용자 단말·둘레 4축이 바깥에서 붙음 */
+.polpo-detail .hc-map [data-assembly="core"] { --dx: 0px; --dy: 20px; --delay: 110ms; }
+.polpo-detail .hc-map [data-assembly="clients"] { --dx: -34px; --dy: 0px; --delay: 190ms; }
+.polpo-detail .hc-map [data-assembly="research"] { --dx: 24px; --dy: -24px; --delay: 260ms; }
+.polpo-detail .hc-map [data-assembly="board"] { --dx: -24px; --dy: 26px; --delay: 300ms; }
+.polpo-detail .hc-map [data-assembly="devices"] { --dx: 34px; --dy: -10px; --delay: 340ms; }
+.polpo-detail .hc-map [data-assembly="youtube"] { --dx: 30px; --dy: 22px; --delay: 390ms; }
+
+/* 지도 글자: 1440 기준 다른 상세 페이지와 동일한 렌더 크기로 통일(구역명 ~16px, 블록명 ~12.5px, 간선 ~11.5px) */
+.polpo-detail[data-map-style="glass"] .zb-gl-text { fill: #1c2633; font-size: 14.6px; font-weight: 700; }
+.polpo-detail[data-map-style="glass"] .hc-map .lid-label { font-size: 11.6px; font-weight: 640; }
+.polpo-detail[data-map-style="glass"] .hc-map .node-sub { font-size: 8.6px; }
+.polpo-detail[data-map-style="glass"] .hc-map .node-sub.is-tight { font-size: 7.9px; }
+.polpo-detail[data-map-style="glass"] .hc-map .trunk-label { font-size: 10.8px; font-weight: 640; }

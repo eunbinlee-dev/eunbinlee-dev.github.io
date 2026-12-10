@@ -1,0 +1,172 @@
+/* 발주 옵션 비교 앱 상세: 고양이 상세의 레이아웃·전환·지도 스타일 위에 에메랄드 테마와 이 작품 전용 요소만 덧씌움 */
+.order-detail {
+  --accent: #2f8f62;
+  --accent-ink: #226e4a;
+  --accent-soft: #f1faf5;
+  --accent-line: rgba(47, 143, 98, .36);
+}
+
+/* 테라코타 고정값을 에메랄드로 교체 */
+.order-detail .sheet-close:focus-visible,
+.order-detail .iso-card-close:focus-visible,
+.order-detail .map-index summary:focus-visible {
+  background: rgba(47, 143, 98, .08);
+}
+.order-detail .hc-progress i { background: rgba(47, 143, 98, .74); }
+.order-detail .hc-overview,
+.order-detail.film-mode .reel-stage {
+  background-image:
+    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(156, 214, 184, .16), transparent 72%),
+    linear-gradient(rgba(86, 102, 116, .036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 102, 116, .036) 1px, transparent 1px);
+}
+.order-detail.film-mode .reel-backdrop {
+  background: radial-gradient(ellipse 72% 70% at 50% 50%, rgba(250, 255, 252, .58) 0%, rgba(240, 244, 248, .22) 64%, transparent 100%);
+}
+.order-detail:not(.film-mode) .reel-backdrop {
+  background: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(250, 255, 252, .52) 0%, transparent 72%);
+}
+.order-detail .hc-c-stack-item i { background: rgba(47, 143, 98, .58); }
+.order-detail .iso-map { --iso-accent: var(--accent-ink); }
+.order-detail .sw-fig :is(.sw-slot-s.is-accent, .sw-bundle-tag, .sw-count.is-accent, .sw-mini.is-accent, .sw-chip-t.is-accent) {
+  fill: var(--accent-ink);
+}
+.order-detail .sw-fig .sw-mini.is-accent { font-weight: 700; }
+
+/* 지도 에메랄드 강조: 연결 구역·블록 테두리·간선 이동 점 */
+.order-detail[data-map-style="glass"] .map-section.is-linked .gl-plate { stroke: rgba(47, 143, 98, .22); }
+.order-detail[data-map-style="glass"] .hc-map .has-lit .node.lit .f-t {
+  stroke: rgba(47, 143, 98, .30);
+}
+.order-detail[data-map-style="glass"] .hc-map .node:hover .f-t,
+.order-detail[data-map-style="glass"] .hc-map .node.self .f-t,
+.order-detail[data-map-style="glass"] .hc-map .node:focus-visible .f-t {
+  stroke: rgba(47, 143, 98, .60);
+}
+.order-detail[data-map-style="glass"] .hc-map .ambient { fill: rgba(47, 143, 98, .26); }
+.order-detail[data-map-style="glass"] .hc-map .lit-route { stroke: rgba(47, 143, 98, .38); }
+.order-detail[data-map-style="glass"] .hc-map .lit-pin { fill: rgba(47, 143, 98, .40); }
+.order-detail[data-map-style="glass"] .hc-map .packet { fill: rgba(47, 143, 98, .54); }
+.order-detail[data-map-style="glass"] .hc-map .lit-layer .chevron { stroke: rgba(47, 143, 98, .46); }
+
+/* AI 판독 블록은 에메랄드 톤온톤으로 프로그램 판정 블록과 구분 */
+.order-detail[data-map-style="glass"] .hc-map .t-scene .f-t { fill: #eef9f3; }
+.order-detail[data-map-style="glass"] .hc-map .t-scene .f-l { fill: #bfe1cf; }
+.order-detail[data-map-style="glass"] .hc-map .t-scene .f-r { fill: #9ccbb3; }
+
+/* 소개: 앱 심볼 아이콘 */
+.order-detail .hc-title-icon {
+  display: block;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* 소개 표지 카드: 왼쪽 두 행 높이를 꽉 채우는 가변 비율 글래스 프레임 */
+.order-detail .hc-c-media-card {
+  position: relative;
+  display: block;
+}
+.order-detail .hc-c-media-card::before {
+  content: "";
+  display: block;
+  padding-top: calc(100% / 2.05);
+}
+.order-detail .hc-c-media-slot {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+}
+
+/* 표지 앞면은 측정한 비율로 16:9 무대 안에 배치(측정 전 기본값은 1024:500 표지 비율) */
+.order-detail .reel-face-front {
+  left: var(--face-x, 0%);
+  right: auto;
+  top: var(--face-y, 6.62%);
+  bottom: auto;
+  width: var(--face-w, 100%);
+  height: var(--face-h, 86.76%);
+}
+
+/* 홈 카드와 같은 비교 표 표지: 연한 녹색 무대 위 표 화면 한 장 */
+.cv-sheet {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: linear-gradient(135deg, #edf6f1 0%, #eef2f7 100%);
+  overflow: hidden;
+}
+.cv-sheet img {
+  display: block;
+  height: 84cqh;
+  width: 90cqw;
+  border-radius: 3cqh;
+  object-fit: cover;
+  object-position: left top;
+  box-shadow: 0 12px 26px rgba(24, 38, 53, .10);
+}
+
+/* 시연 영상 자리: 영상이 없을 때만 보이는 빈 16:9 글래스 프레임 */
+.reel-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: linear-gradient(135deg, #f1f8f4 0%, #eef2f8 100%);
+}
+.reel-placeholder-mark {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.4vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 10px 26px rgba(24, 38, 53, .08), 0 1px 3px rgba(24, 38, 53, .05);
+}
+.reel-placeholder-mark svg { width: 38%; height: 38%; margin-left: 6%; fill: rgba(47, 143, 98, .78); }
+.reel-placeholder-note {
+  font-size: clamp(12px, 1vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: #6d7b89;
+}
+
+/* 와이드 데스크톱: 도식 높이를 viewBox 높이에 비례해 같은 배율로 제한 */
+@media (min-width: 1080px) {
+  .order-detail .sw-fig .sw-svg {
+    max-height: clamp(calc(var(--fig-h) * .75px), calc(var(--fig-h) * .124svh), calc(var(--fig-h) * 1.065px));
+  }
+}
+
+/* 네 구역 + PC 단말 조립 방향 */
+.order-detail .hc-map [data-assembly="clients"] { --dx: -36px; --dy: 0px; --delay: 100ms; }
+.order-detail .hc-map [data-assembly="intake"] { --dx: -24px; --dy: -22px; --delay: 160ms; }
+.order-detail .hc-map [data-assembly="collect"] { --dx: 34px; --dy: -20px; --delay: 240ms; }
+.order-detail .hc-map [data-assembly="fulfill"] { --dx: 34px; --dy: 22px; --delay: 320ms; }
+.order-detail .hc-map [data-assembly="analytics"] { --dx: -24px; --dy: 24px; --delay: 400ms; }
+
+/* PC 단말 스타일 & 지도 글자 크기 통일(다른 상세 페이지와 동일한 1440 기준 렌더 크기) */
+.order-detail[data-map-style="glass"] .hub-gl-plate { stroke: rgba(47, 143, 98, .18); }
+.order-detail[data-map-style="glass"] .node.self .hub-gl-plate,
+.order-detail[data-map-style="glass"] .t-control:hover .hub-gl-plate { stroke: rgba(47, 143, 98, .38); }
+.order-detail[data-map-style="glass"] .t-control:hover .phone-frame,
+.order-detail[data-map-style="glass"] .t-control.self .phone-frame,
+.order-detail[data-map-style="glass"] .t-control:focus-visible .phone-frame {
+  stroke: rgba(47, 143, 98, .66);
+  stroke-width: 1.4;
+}
+.order-detail[data-map-style="glass"] .browser-url { fill: #5e7285; font-size: 4.5px; font-weight: 600; }
+.order-detail[data-map-style="glass"] .hc-map .hub-caption { fill: #1c2633; font-size: 12.6px; font-weight: 700; text-anchor: middle; letter-spacing: -.02em; }
+.order-detail[data-map-style="glass"] .zb-gl-text { fill: #1c2633; font-size: 16.0px; font-weight: 700; }
+.order-detail[data-map-style="glass"] .hc-map .lid-label { font-size: 12.4px; font-weight: 640; }
+.order-detail[data-map-style="glass"] .hc-map .node-sub { font-size: 9.2px; }
+.order-detail[data-map-style="glass"] .hc-map .trunk-label { font-size: 11.4px; font-weight: 640; }

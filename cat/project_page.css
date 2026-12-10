@@ -1,0 +1,432 @@
+/* 고양이 상세: 1160px 반응형 웹 · 개요→영상 확장 · 테두리 없는 전체 구성 · 스티키 2단 스크롤 연동 도판 */
+.hc-sheet {
+  --hc-bar: 52px;
+}
+
+/* 상단 바 중앙 섹터 탭 */
+.hc-sheet .sheet-bar {
+  position: sticky;
+}
+.hc-bar-nav {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.hc-bar-nav button {
+  padding: 5px 12px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  color: var(--ink2);
+  white-space: nowrap;
+  transition: background-color .16s, color .16s, box-shadow .16s;
+}
+.hc-bar-nav button:hover {
+  color: var(--ink);
+  background: rgba(28, 38, 51, .05);
+}
+.hc-bar-nav button[aria-current="true"] {
+  background: #ffffff;
+  color: var(--ink);
+  font-weight: 750;
+  box-shadow: 0 1px 2px rgba(28, 38, 51, .08), inset 0 0 0 1px rgba(28, 38, 51, .07);
+}
+
+/* 상단 바 아래 2px 전체 스크롤 진행선 */
+.hc-progress {
+  position: fixed;
+  top: var(--hc-bar);
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 7;
+  pointer-events: none;
+  background: transparent;
+}
+.hc-progress i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #c78149;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+/* 전체 통합 1160px 반응형 그리드 */
+.hc-article {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 clamp(20px, 4vw, 40px) clamp(72px, 9vw, 112px);
+  color: var(--ink);
+}
+
+.hc-band {
+  scroll-margin-top: var(--hc-bar);
+}
+.hc-band + .hc-band,
+.hc-essay > .hc-band:first-child {
+  border-top: 1px solid #d7dde3;
+}
+
+/* 섹터 번호 + 분류 꼬리표 */
+.hc-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 13px/1.4 Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink2);
+  letter-spacing: -.01em;
+}
+.hc-kicker span:not(.hc-num) {
+  color: var(--rule);
+}
+.hc-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  color: #844923;
+  letter-spacing: .02em;
+}
+
+/* 01 개요 + 스크롤 연동 대표 영상 무대 */
+.hc-overview {
+  padding: clamp(32px, 4.5vw, 56px) 0 clamp(56px, 7vw, 92px);
+}
+.hc-ov-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(300px, .9fr);
+  gap: 24px clamp(28px, 4vw, 56px);
+  align-items: end;
+}
+.hc-overview #hc-title {
+  margin: 8px 0 0;
+  font: 800 clamp(30px, 3.6vw, 44px)/1.16 Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+  letter-spacing: -.035em;
+  color: var(--ink);
+  text-shadow: none;
+}
+.hc-summary {
+  margin-top: 14px;
+  max-width: 38em;
+  font-size: clamp(15.5px, 1.25vw, 16.8px);
+  line-height: 1.74;
+  color: #2b3746;
+  word-break: keep-all;
+}
+
+.hc-ov-meta {
+  border-left: 1px solid #d5dce3;
+  padding-left: clamp(18px, 2.2vw, 28px);
+  display: grid;
+  gap: 14px;
+}
+.hc-facts {
+  display: grid;
+  gap: 7px;
+}
+.hc-facts > div {
+  display: grid;
+  grid-template-columns: 38px 1fr;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.5;
+  align-items: baseline;
+}
+.hc-facts dt {
+  color: var(--ink2);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.hc-facts dd {
+  color: var(--ink);
+  font-weight: 550;
+  word-break: keep-all;
+}
+.hc-tech-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px solid #e1e6eb;
+}
+.hc-tech-chips span {
+  padding: 3px 8px;
+  border: 1px solid #d1d8df;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #2b3746;
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+/* 대표 영상: 첫 화면에서 바로 보이며 스크롤에 따라 자연스럽게 확장·부각 */
+.hc-cinema-wrap {
+  --cp: 0;
+  margin: clamp(30px, 3.8vw, 48px) auto 0;
+  max-width: 1080px;
+}
+.hc-video-frame {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  width: 100%;
+  border-radius: calc(14px - var(--cp) * 4px);
+  overflow: hidden;
+  background: #1c2633;
+  border: 1px solid #cfd8e0;
+  transform: scale(calc(.958 + var(--cp) * .042));
+  transform-origin: center top;
+  box-shadow: 0 calc(10px + var(--cp) * 14px) calc(26px + var(--cp) * 28px) rgba(28, 38, 51, calc(.07 + var(--cp) * .08));
+  will-change: transform, box-shadow;
+}
+.hc-video-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hc-video-frame.is-placeholder img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  image-rendering: pixelated;
+  opacity: .42;
+  filter: saturate(.85);
+}
+.hc-video-badge {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px;
+  text-align: center;
+  background: linear-gradient(180deg, rgba(28, 38, 51, .12) 0%, rgba(28, 38, 51, .48) 100%);
+}
+.hc-play-mark {
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(244, 246, 247, .92);
+  border: 1px solid rgba(28, 38, 51, .14);
+}
+.hc-play-mark svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--ink);
+  transform: translateX(1px);
+}
+.hc-video-note {
+  padding: 5px 13px;
+  border-radius: 999px;
+  background: rgba(28, 38, 51, .84);
+  color: #f4f6f7;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+}
+.hc-cinema-wrap figcaption {
+  margin-top: 12px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--ink2);
+}
+
+/* 02 전체 구성: 1160px 테두리 없는 인터랙티브 무대 */
+.hc-map-section {
+  padding: clamp(44px, 5.5vw, 68px) 0 clamp(56px, 7vw, 88px);
+}
+.hc-stage-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+.hc-stage-note {
+  font-size: 13px;
+  color: var(--ink2);
+  padding-bottom: 3px;
+}
+.hc-map-section .hc-map {
+  --mp: 1;
+  max-width: 1020px;
+  margin: 18px auto 0;
+  opacity: calc(.42 + var(--mp) * .58);
+  transform: translateY(calc((1 - var(--mp)) * 16px));
+  will-change: opacity, transform;
+}
+
+/* 02～06 장 제목·본문 */
+.hc-chapter h3 {
+  margin-top: 8px;
+  font-size: clamp(22px, 2.2vw, 28px);
+  line-height: 1.32;
+  font-weight: 750;
+  letter-spacing: -.03em;
+  color: var(--ink);
+}
+.hc-chapter p:not(.hc-kicker):not(.hc-stage-note) {
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.76;
+  color: #273444;
+  word-break: keep-all;
+  transition: opacity .28s ease;
+}
+.hc-chapter p.hc-after {
+  margin-top: 12px;
+  color: #3a4858;
+  font-size: 14.8px;
+}
+.hc-chapter p.is-dim {
+  opacity: .42;
+}
+.hc-code {
+  font-family: inherit;
+  font-size: inherit;
+  font-weight: 650;
+  color: var(--ink);
+}
+
+/* 03～06 핵심 구현: 데스크톱 스티키 2단 스크롤 연동 스토리텔링 */
+.hc-story-pin {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  padding: clamp(44px, 6.5vw, 72px) 0;
+}
+.hc-story-stage {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.hc-story-stage.is-dual {
+  gap: 16px;
+}
+
+/* 스크롤 단계 동기화 표시줄 (버튼 없는 읽기 안내) */
+.hc-beats {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #dde3e8;
+  display: grid;
+  gap: 10px;
+}
+.hc-beats li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #82909d;
+  transition: color .24s ease, transform .24s ease;
+}
+.hc-beat-dot {
+  width: 7px;
+  height: 7px;
+  flex: 0 0 7px;
+  border-radius: 50%;
+  background: #c5cfd8;
+  transition: background-color .24s ease, transform .24s ease, box-shadow .24s ease;
+}
+.hc-beats li.is-done {
+  color: #465564;
+}
+.hc-beats li.is-done .hc-beat-dot {
+  background: #9aa7b4;
+}
+.hc-beats li.is-now {
+  color: var(--ink);
+  font-weight: 650;
+  transform: translateX(3px);
+}
+.hc-beats li.is-now .hc-beat-dot {
+  background: #c78149;
+  transform: scale(1.22);
+  box-shadow: 0 0 0 3px rgba(199, 129, 73, .18);
+}
+
+/* 도판 아래 2px 스크롤 시연 진행 표시선 */
+.hc-fig-meter {
+  height: 2px;
+  border-radius: 2px;
+  background: #dfe5ea;
+  overflow: hidden;
+}
+.hc-fig-meter i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #c78149;
+  transform-origin: left center;
+  transform: scaleX(0);
+}
+
+@media (min-width: 960px) {
+  .hc-story {
+    position: relative;
+    min-height: 146svh;
+  }
+  .hc-story.is-dual {
+    min-height: 182svh;
+  }
+  .hc-story-pin {
+    position: sticky;
+    top: var(--hc-bar);
+    min-height: calc(100dvh - var(--hc-bar));
+    grid-template-columns: minmax(320px, 400px) minmax(0, 1fr);
+    gap: clamp(36px, 4.8vw, 64px);
+    align-items: center;
+    padding: 36px 0;
+  }
+}
+
+/* 중간 데스크톱 폭에서는 상단 바 탭과 작품명이 겹치지 않도록 작품명 숨김 */
+@media (min-width: 861px) and (max-width: 1080px) {
+  .hc-sheet .sheet-name {
+    display: none;
+  }
+}
+
+@media (max-width: 959px) {
+  .hc-ov-head {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .hc-ov-meta {
+    border-left: 0;
+    border-top: 1px solid #d7dde3;
+    padding-left: 0;
+    padding-top: 16px;
+  }
+  .hc-fig-meter {
+    display: none;
+  }
+}
+@media (max-width: 860px) {
+  .hc-bar-nav { display: none; }
+}
+@media (max-width: 760px) {
+  .hc-map-hint { display: none; }
+  .hc-stage-head { flex-direction: column; align-items: flex-start; gap: 4px; }
+}
+@media (max-width: 650px) {
+  .hc-sheet { --hc-bar: 44px; }
+  .hc-overview #hc-title { font-size: clamp(26px, 6.8vw, 34px); margin: 6px 0 0; }
+  .hc-summary { margin-top: 10px; font-size: 15.5px; line-height: 1.68; }
+  .hc-chapter p:not(.hc-kicker):not(.hc-stage-note) { font-size: 15.5px; line-height: 1.74; }
+  .hc-beats { margin-top: 16px; padding-top: 14px; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hc-video-frame, .hc-map-section .hc-map { transform: none !important; opacity: 1 !important; }
+  .hc-bar-nav button, .hc-beats li, .hc-beat-dot, .hc-chapter p { transition: none; }
+}

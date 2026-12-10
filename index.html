@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6f8">
+  <meta name="description" content="게임 개발자 이은빈의 포트폴리오. Unity 클라이언트 구조, 멀티플레이 방 서버, 앱 연동과 팀 자동화 도구를 설계합니다.">
+  <title>이은빈 · 게임 개발자</title>
+  <link rel="icon" type="image/png" href="/assets/profile/favicon.png?v=1">
+  <link rel="apple-touch-icon" href="/assets/profile/favicon.png?v=1">
+  <link rel="preload" href="/assets/fonts/pretendard-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="behind.css?v=3">
+  <link rel="stylesheet" href="home.css?v=16">
+  <link rel="stylesheet" href="previews.css?v=2">
+  <script src="main.js?v=previews-2" type="module"></script>
+  <script>
+    if (!location.hash && !location.search) location.replace("#history");
+  </script>
+  <link rel="canonical" href="https://eunbinlee-dev.github.io/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:site_name" content="이은빈 포트폴리오">
+  <meta property="og:url" content="https://eunbinlee-dev.github.io/">
+  <meta property="og:title" content="이은빈 | Game Client Developer Portfolio">
+  <meta property="og:description" content="Unity 게임 클라이언트 개발자 이은빈의 포트폴리오">
+  <meta property="og:image" content="https://eunbinlee-dev.github.io/assets/social/portfolio-cover.jpg?v=20260816">
+  <meta property="og:image:secure_url" content="https://eunbinlee-dev.github.io/assets/social/portfolio-cover.jpg?v=20260816">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1120">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="이은빈 게임 클라이언트 개발자 포트폴리오 표지">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="이은빈 | Game Client Developer Portfolio">
+  <meta name="twitter:description" content="Unity 게임 클라이언트 개발자 이은빈의 포트폴리오">
+  <meta name="twitter:image" content="https://eunbinlee-dev.github.io/assets/social/portfolio-cover.jpg?v=20260816">
+</head>
+<body class="home-page">
+  <a class="skip" href="#main">본문으로 이동</a>
+
+  <main id="main" class="home-main">
+    <section class="home-section home-intro" id="intro" data-zone="intro" aria-labelledby="intro-title">
+      <div class="intro-bar">
+        <div class="intro-identity">
+          <div class="intro-avatar">
+            <img src="/assets/profile/eunbin-avatar.png" width="512" height="512" alt="이은빈 손그림 프로필">
+          </div>
+          <div class="intro-meta">
+            <div class="intro-head">
+              <h1 id="intro-title">이은빈</h1>
+              <span class="intro-en" aria-hidden="true">Eunbin Lee</span>
+            </div>
+            <p class="intro-role">게임 개발자</p>
+          </div>
+        </div>
+        <div class="intro-links">
+          <a class="intro-link" href="mailto:bin7342@gmail.com">bin7342@gmail.com</a>
+        </div>
+      </div>
+
+      <div class="intro-bio">
+        <p>1인 모바일 게임 출시부터 Unity 클라이언트 전담, 앱 연동(WebGL, UaaL), 멀티플레이 서버까지 직접 설계했습니다.</p>
+        <p>플레이 완성도와 재진입, 저장, 지연 같은 예외를 구조로 풀고, 팀의 반복을 줄이는 에디터와 AI 도구까지 만듭니다.</p>
+      </div>
+
+      <nav class="intro-nav" aria-label="섹션 이동">
+        <a href="#games">게임</a>
+        <a href="#programs">프로그램</a>
+        <a href="#history">이력</a>
+      </nav>
+    </section>
+
+    <section class="home-section" id="games" data-zone="games" aria-labelledby="games-title">
+      <div class="section-head">
+        <h2 class="section-title" id="games-title">게임</h2>
+        <span class="section-count" aria-hidden="true">4</span>
+      </div>
+      <div id="games-grid" class="work-grid"></div>
+    </section>
+
+    <section class="home-section" id="programs" data-zone="programs" aria-labelledby="programs-title">
+      <div class="section-head">
+        <h2 class="section-title" id="programs-title">프로그램</h2>
+        <span class="section-count" aria-hidden="true">4</span>
+      </div>
+      <div id="programs-grid" class="work-grid"></div>
+    </section>
+
+    <section class="home-section home-history" id="history" data-zone="history" aria-labelledby="history-title">
+      <div class="section-head">
+        <h2 class="section-title" id="history-title">이력</h2>
+      </div>
+      <div class="glass-card history-card">
+        <ol class="timeline">
+          <li>
+            <p class="time-span">2025.04 ～ 2026.07</p>
+            <div class="time-body">
+              <h3>청담미디어</h3>
+              <p class="time-role">게임 클라이언트 개발 · Unity 전담</p>
+              <ul>
+                <li>2D 액션과 인터랙티브 게임의 이동, 전투, Tiled 맵 전환, 터치 연출 등 Unity 클라이언트를 전담 개발했습니다.</li>
+                <li>Supernova 앱의 WebGL 미니게임 연동과 UaaL 3D 영상통화 런타임의 재진입과 예외 처리를 구현했습니다.</li>
+                <li>기획·디자인 팀과 구현 범위와 규격을 조율하고, AI 원화 레이어를 자동 조립하는 Unity 에디터 도구로 제작 공정을 줄였습니다.</li>
+              </ul>
+            </div>
+          </li>
+          <li>
+            <p class="time-span">2023.06 ～ 2025.01</p>
+            <div class="time-body">
+              <h3>프리랜서</h3>
+              <p class="time-role">외주 개발 및 모바일 앱 QA</p>
+              <ul>
+                <li>크몽을 통해 발주서와 쇼핑몰 옵션을 자동 대조하는 데스크톱 앱 등 반복 업무를 줄이는 자동화 도구를 개발해 납품했습니다.</li>
+                <li>외주 의뢰 앱의 실기기 동작을 점검하고, Google Play와 App Store 심사 거절 사유를 분석해 등록을 지원했습니다.</li>
+                <li>연세대학교 예방의학교실 환자 데이터 수집 앱의 기기와 OS 호환성을 검증하고, 결함 재현 리포트를 작성했습니다.</li>
+                <li>연구진과 의뢰인의 요구사항을 직접 조율하며 실제 사용 흐름에서 드러난 UI와 사용성 개선안을 제안했습니다.</li>
+              </ul>
+            </div>
+          </li>
+          <li>
+            <p class="time-span">2022.12 ～ 2025.01</p>
+            <div class="time-body">
+              <h3>우리집 행복한 고양이</h3>
+              <p class="time-role">모바일 게임 1인 개발</p>
+              <ul>
+                <li>기획, Unity 클라이언트 구조, 픽셀 아트, 사운드 전 과정을 단독 설계해 Google Play 출시와 라이브 업데이트를 운영했습니다.</li>
+                <li>2D 팔레트 LUT 배칭, 가구 예약 FSM, 1초 병합 저장, 보상 복구 큐 등 실사용 예외 대응 구조를 직접 구축했습니다.</li>
+              </ul>
+            </div>
+          </li>
+          <li>
+            <p class="time-span">2020.03 졸업</p>
+            <div class="time-body">
+              <h3>단국대학교</h3>
+              <p class="time-role">소프트웨어학과 학사 · 정보처리기사</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <footer class="home-footer">
+      <span>© 이은빈</span>
+      <a href="#intro">맨 위로 ↑</a>
+    </footer>
+  </main>
+
+  <dialog id="project-dialog" class="sheet" aria-labelledby="project-title">
+    <div class="sheet-bar">
+      <button type="button" class="sheet-close" data-dismiss autofocus>돌아가기</button>
+      <span class="sheet-name" id="sheet-name" aria-hidden="true"></span>
+    </div>
+    <article class="sheet-body">
+      <div id="project-media" class="lead-media"></div>
+      <header class="sheet-head">
+        <h2 id="project-title"></h2>
+        <p id="project-type"></p>
+      </header>
+      <dl id="project-facts" class="facts"></dl>
+      <p id="project-lead" class="lead"></p>
+      <section id="project-ai" class="ai-split" aria-labelledby="ai-title" hidden>
+        <h3 id="ai-title">AI와 나눈 작업</h3>
+        <div class="ai-columns">
+          <div class="ai-tool"><h4>AI에 맡긴 일</h4><ul></ul></div>
+          <div class="ai-self"><h4>직접 설계·검증한 일</h4><ul></ul></div>
+        </div>
+      </section>
+      <div id="project-parts" class="parts"></div>
+      <div id="project-links" class="sheet-links"></div>
+    </article>
+  </dialog>
+</body>
+</html>

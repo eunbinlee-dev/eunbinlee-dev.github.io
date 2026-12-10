@@ -1,0 +1,198 @@
+/* Cent!ent Metaverse 상세: 고양이 상세의 레이아웃·전환·지도 스타일 위에 골드 앰버 테마와 이 작품 전용 요소만 덧씌움 */
+.centient-detail {
+  --accent: #b0821e;
+  --accent-ink: #876212;
+  --accent-soft: #fcf8ec;
+  --accent-line: rgba(176, 130, 30, .36);
+}
+
+/* 테라코타 고정값을 골드 앰버로 교체 */
+.centient-detail .sheet-close:focus-visible,
+.centient-detail .iso-card-close:focus-visible,
+.centient-detail .map-index summary:focus-visible {
+  background: rgba(176, 130, 30, .08);
+}
+.centient-detail .hc-progress i { background: rgba(176, 130, 30, .74); }
+.centient-detail .hc-overview,
+.centient-detail.film-mode .reel-stage {
+  background-image:
+    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(232, 204, 140, .18), transparent 72%),
+    linear-gradient(rgba(86, 102, 116, .036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 102, 116, .036) 1px, transparent 1px);
+}
+.centient-detail.film-mode .reel-backdrop {
+  background: radial-gradient(ellipse 72% 70% at 50% 50%, rgba(255, 252, 245, .58) 0%, rgba(240, 244, 248, .22) 64%, transparent 100%);
+}
+.centient-detail:not(.film-mode) .reel-backdrop {
+  background: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(255, 252, 245, .52) 0%, transparent 72%);
+}
+.centient-detail .hc-c-stack-item i { background: rgba(176, 130, 30, .62); }
+.centient-detail .iso-map { --iso-accent: var(--accent-ink); }
+.centient-detail .sw-fig :is(.sw-slot-s.is-accent, .sw-bundle-tag, .sw-count.is-accent, .sw-mini.is-accent, .sw-chip-t.is-accent) {
+  fill: var(--accent-ink);
+}
+.centient-detail .sw-fig .sw-mini.is-accent { font-weight: 700; }
+
+/* 지도 골드 앰버 강조: 연결 구역·블록 테두리·간선 이동 점 대비 상향 */
+.centient-detail[data-map-style="glass"] .map-section.is-linked .gl-plate { stroke: rgba(176, 130, 30, .28); }
+.centient-detail[data-map-style="glass"] .hc-map .has-lit .node.lit .f-t {
+  stroke: rgba(176, 130, 30, .38);
+}
+.centient-detail[data-map-style="glass"] .hc-map .node:hover .f-t,
+.centient-detail[data-map-style="glass"] .hc-map .node.self .f-t,
+.centient-detail[data-map-style="glass"] .hc-map .node:focus-visible .f-t {
+  stroke: rgba(176, 130, 30, .68);
+}
+.centient-detail[data-map-style="glass"] .hc-map .ambient { fill: rgba(176, 130, 30, .32); }
+.centient-detail[data-map-style="glass"] .hc-map .lit-route { stroke: rgba(176, 130, 30, .52); }
+.centient-detail[data-map-style="glass"] .hc-map .lit-pin { fill: rgba(176, 130, 30, .56); }
+.centient-detail[data-map-style="glass"] .hc-map .packet { fill: rgba(176, 130, 30, .78); }
+.centient-detail[data-map-style="glass"] .hc-map .lit-layer .chevron { stroke: rgba(176, 130, 30, .58); }
+
+/* 빌드 시점(에디터 추출) 간선·블록 점선 구분 */
+.centient-detail[data-map-style="glass"] .hc-map .trunk.is-editor {
+  stroke-dasharray: 3.5 3;
+  stroke-opacity: .46;
+}
+.centient-detail[data-map-style="glass"] .hc-map .lit-route.is-editor {
+  stroke: rgba(176, 130, 30, .50);
+  stroke-dasharray: 3.5 3;
+}
+.centient-detail[data-map-style="glass"] .hc-map .is-editor .f-t {
+  stroke: rgba(176, 130, 30, .44);
+  stroke-dasharray: 3.2 2.4;
+  stroke-width: .95;
+}
+.centient-detail[data-map-style="glass"] .hc-map .node.is-editor:hover .f-t,
+.centient-detail[data-map-style="glass"] .hc-map .node.is-editor.self .f-t,
+.centient-detail[data-map-style="glass"] .hc-map .node.is-editor:focus-visible .f-t {
+  stroke: rgba(176, 130, 30, .70);
+  stroke-dasharray: 3.2 2.4;
+}
+
+/* 단말기 허브(Unity 본편 앱 스마트폰 · 웹 데모 브라우저 창) 강조 스타일 */
+.centient-detail[data-map-style="glass"] .t-control:hover .phone-frame,
+.centient-detail[data-map-style="glass"] .t-control.self .phone-frame,
+.centient-detail[data-map-style="glass"] .t-control:focus-visible .phone-frame {
+  stroke: rgba(176, 130, 30, .70);
+  stroke-width: 1.4;
+}
+.centient-detail[data-map-style="glass"] .has-lit .t-control.lit:not(.self) .phone-frame {
+  stroke: rgba(176, 130, 30, .42);
+  stroke-width: 1.15;
+}
+.centient-detail[data-map-style="glass"] .browser-url {
+  fill: #5f7080;
+  font-size: 4.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+/* 역할별 톤: 3D 제작·협업(살구 테라코타) · 단일 원본/웹 추출(골드) · 저장(하늘청) · 서버(민트) */
+.centient-detail[data-map-style="glass"] .hc-map .t-studio .f-t { fill: #fdf2ea; }
+.centient-detail[data-map-style="glass"] .hc-map .t-studio .f-l { fill: #ebc9b3; }
+.centient-detail[data-map-style="glass"] .hc-map .t-studio .f-r { fill: #d5aa8e; }
+.centient-detail[data-map-style="glass"] .hc-map .t-studio.is-editor .f-t { stroke: rgba(201, 111, 59, .46); }
+.centient-detail[data-map-style="glass"] .hc-map .t-scene .f-t { fill: #fcf6e6; }
+.centient-detail[data-map-style="glass"] .hc-map .t-scene .f-l { fill: #ecd6a6; }
+.centient-detail[data-map-style="glass"] .hc-map .t-scene .f-r { fill: #d6b87c; }
+.centient-detail[data-map-style="glass"] .hc-map .t-file .f-t { fill: #edf6fb; }
+.centient-detail[data-map-style="glass"] .hc-map .t-file .f-l { fill: #bdd9ea; }
+.centient-detail[data-map-style="glass"] .hc-map .t-file .f-r { fill: #9ec2d8; }
+.centient-detail[data-map-style="glass"] .hc-map .t-file .f-body { fill: #a7c9dd; }
+.centient-detail[data-map-style="glass"] .hc-map .t-ext .f-body { fill: #a6d5be; }
+
+/* 소개: 지붕 마크 아이콘 */
+.centient-detail .hc-title-icon {
+  display: block;
+  flex: none;
+  width: 52px;
+  height: 52px;
+}
+
+/* 소개 표지 카드: 왼쪽 두 행 높이를 꽉 채우는 가변 비율 글래스 프레임 */
+.centient-detail .hc-c-media-card {
+  position: relative;
+  display: block;
+}
+.centient-detail .hc-c-media-card::before {
+  content: "";
+  display: block;
+  padding-top: calc(100% / 2.05);
+}
+.centient-detail .hc-c-media-slot {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+}
+
+/* 표지 앞면은 측정한 비율로 16:9 무대 안에 배치(측정 전 기본값은 1024:500 표지 비율) */
+.centient-detail .reel-face-front {
+  left: var(--face-x, 0%);
+  right: auto;
+  top: var(--face-y, 6.62%);
+  bottom: auto;
+  width: var(--face-w, 100%);
+  height: var(--face-h, 86.76%);
+}
+
+/* 홈 카드와 같은 옥상 새벽 장면 한 장(캔버스 paintCoverCanvas와 같은 맞춤·위치) */
+.cv-single {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: #ebe2cf;
+  overflow: hidden;
+}
+.cv-single img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 44%; }
+
+/* 시연 영상 자리: 영상이 없을 때만 보이는 빈 16:9 글래스 프레임 */
+.reel-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: linear-gradient(135deg, #fbf6e9 0%, #eef2f8 100%);
+}
+.reel-placeholder-mark {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.4vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 10px 26px rgba(24, 38, 53, .08), 0 1px 3px rgba(24, 38, 53, .05);
+}
+.reel-placeholder-mark svg { width: 38%; height: 38%; margin-left: 6%; fill: rgba(176, 130, 30, .78); }
+.reel-placeholder-note {
+  font-size: clamp(12px, 1vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: #6d7b89;
+}
+
+/* 와이드 데스크톱: 도식 높이를 viewBox 높이에 비례해 같은 배율로 제한 */
+@media (min-width: 1080px) {
+  .centient-detail .sw-fig .sw-svg {
+    max-height: clamp(calc(var(--fig-h) * .75px), calc(var(--fig-h) * .124svh), calc(var(--fig-h) * 1.065px));
+  }
+}
+
+/* 조립 방향: 3D 제작·Unity 원본·웹 추출이 차례로 자리 잡고 웹 데모·방 서버·양쪽 단말이 이어 붙음 */
+.centient-detail .hc-map [data-assembly="studio"] { --dx: -24px; --dy: -24px; --delay: 80ms; }
+.centient-detail .hc-map [data-assembly="unity"] { --dx: -32px; --dy: -10px; --delay: 140ms; }
+.centient-detail .hc-map [data-assembly="build"] { --dx: 0px; --dy: -24px; --delay: 200ms; }
+.centient-detail .hc-map [data-assembly="web"] { --dx: 32px; --dy: 12px; --delay: 260ms; }
+.centient-detail .hc-map [data-assembly="infra"] { --dx: 0px; --dy: 26px; --delay: 330ms; }
+.centient-detail .hc-map [data-assembly="entry"] { --dx: 0px; --dy: 28px; --delay: 380ms; }
+
+/* 지도 글자: 1440 기준 렌더 크기 구역명 16px/700, 블록명 12px/600, 간선 11.5px/650 */
+.centient-detail[data-map-style="glass"] .zb-gl-text { fill: #1c2633; font-size: 17px; font-weight: 700; }
+.centient-detail[data-map-style="glass"] .hc-map .lid-label { font-size: 12.75px; font-weight: 600; }
+.centient-detail[data-map-style="glass"] .hc-map .trunk-label { font-size: 12.25px; font-weight: 650; }

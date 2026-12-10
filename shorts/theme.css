@@ -1,0 +1,261 @@
+/* YouTube 자동화 시스템 상세: 고양이 상세의 레이아웃·전환·지도 스타일 위에 크림슨 테마와 이 작품 전용 요소만 덧씌움 */
+.shorts-detail {
+  --accent: #b93c4c;
+  --accent-ink: #912b38;
+  --accent-soft: #fdf2f4;
+  --accent-line: rgba(185, 60, 76, .36);
+}
+
+/* 테라코타 고정값을 크림슨으로 교체 */
+.shorts-detail .sheet-close:focus-visible,
+.shorts-detail .iso-card-close:focus-visible,
+.shorts-detail .map-index summary:focus-visible {
+  background: rgba(185, 60, 76, .08);
+}
+.shorts-detail .hc-progress i { background: rgba(185, 60, 76, .74); }
+.shorts-detail .hc-overview,
+.shorts-detail.film-mode .reel-stage {
+  background-image:
+    radial-gradient(ellipse 56% 64% at 68% 48%, rgba(232, 168, 176, .16), transparent 72%),
+    linear-gradient(rgba(86, 102, 116, .036) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(86, 102, 116, .036) 1px, transparent 1px);
+}
+.shorts-detail.film-mode .reel-backdrop {
+  background: radial-gradient(ellipse 72% 70% at 50% 50%, rgba(255, 250, 251, .58) 0%, rgba(240, 244, 248, .22) 64%, transparent 100%);
+}
+.shorts-detail:not(.film-mode) .reel-backdrop {
+  background: radial-gradient(ellipse 74% 72% at 50% 50%, rgba(255, 250, 251, .52) 0%, transparent 72%);
+}
+.shorts-detail .hc-c-stack-item i { background: rgba(185, 60, 76, .58); }
+.shorts-detail .iso-map { --iso-accent: var(--accent-ink); }
+.shorts-detail .sw-fig :is(.sw-slot-s.is-accent, .sw-bundle-tag, .sw-count.is-accent, .sw-mini.is-accent, .sw-chip-t.is-accent) {
+  fill: var(--accent-ink);
+}
+.shorts-detail .sw-fig .sw-mini.is-accent { font-weight: 700; }
+
+/* 지도 크림슨 강조: 연결 구역·블록 테두리·간선 이동 점 대비 상향 */
+.shorts-detail[data-map-style="glass"] .map-section.is-linked .gl-plate { stroke: rgba(185, 60, 76, .28); }
+.shorts-detail[data-map-style="glass"] .hc-map .has-lit .node.lit .f-t {
+  stroke: rgba(185, 60, 76, .38);
+}
+.shorts-detail[data-map-style="glass"] .hc-map .node:hover .f-t,
+.shorts-detail[data-map-style="glass"] .hc-map .node.self .f-t,
+.shorts-detail[data-map-style="glass"] .hc-map .node:focus-visible .f-t {
+  stroke: rgba(185, 60, 76, .68);
+}
+.shorts-detail[data-map-style="glass"] .hc-map .ambient { fill: rgba(185, 60, 76, .32); }
+.shorts-detail[data-map-style="glass"] .hc-map .lit-route { stroke: rgba(185, 60, 76, .52); }
+.shorts-detail[data-map-style="glass"] .hc-map .lit-pin { fill: rgba(185, 60, 76, .56); }
+.shorts-detail[data-map-style="glass"] .hc-map .packet { fill: rgba(185, 60, 76, .78); }
+.shorts-detail[data-map-style="glass"] .hc-map .lit-layer .chevron {
+  fill: none;
+  stroke: rgba(185, 60, 76, .58);
+  stroke-width: 1.45;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 일일 자동 수집(스케줄 실행) 블록·간선 점선 구분 */
+.shorts-detail[data-map-style="glass"] .hc-map .is-editor .f-t {
+  stroke: rgba(91, 130, 180, .48);
+  stroke-dasharray: 3.2 2.4;
+  stroke-width: .95;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .node.is-editor:hover .f-t,
+.shorts-detail[data-map-style="glass"] .hc-map .node.is-editor.self .f-t,
+.shorts-detail[data-map-style="glass"] .hc-map .node.is-editor:focus-visible .f-t {
+  stroke: rgba(185, 60, 76, .70);
+  stroke-dasharray: 3.2 2.4;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .trunk.is-editor {
+  stroke-dasharray: 3.5 3;
+  stroke-opacity: .46;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .trunk.is-main {
+  stroke: rgba(185, 60, 76, .34);
+  stroke-width: 1.45;
+  stroke-opacity: 1;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .trunk-label.is-main {
+  fill: #7d3640;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .ambient.is-main {
+  fill: rgba(185, 60, 76, .52);
+}
+.shorts-detail[data-map-style="glass"] .hc-map .trunk-marks .chevron {
+  fill: none;
+  stroke: #7e8f9e;
+  stroke-width: 1.35;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .trunk-marks .chevron.is-main {
+  stroke: rgba(185, 60, 76, .66);
+  stroke-width: 1.55;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .lit-route.is-editor {
+  stroke: rgba(185, 60, 76, .50);
+  stroke-dasharray: 3.5 3;
+}
+
+/* PC 검토 사이트 단말기 강조 스타일 */
+.shorts-detail[data-map-style="glass"] .t-control:hover .phone-frame,
+.shorts-detail[data-map-style="glass"] .t-control.self .phone-frame,
+.shorts-detail[data-map-style="glass"] .t-control:focus-visible .phone-frame {
+  stroke: rgba(185, 60, 76, .70);
+  stroke-width: 1.4;
+}
+.shorts-detail[data-map-style="glass"] .has-lit .t-control.lit:not(.self) .phone-frame {
+  stroke: rgba(185, 60, 76, .42);
+  stroke-width: 1.15;
+}
+.shorts-detail[data-map-style="glass"] .browser-url {
+  fill: #645960;
+  font-size: 4.5px;
+  font-weight: 600;
+  letter-spacing: .01em;
+}
+
+/* 블록 윗면 도구/엔진 보조 표기 및 미니 아이콘 배지 */
+.shorts-detail[data-map-style="glass"] .hc-map .node-sub {
+  fill: #5a6a7a;
+  font-size: 9.6px;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  text-anchor: middle;
+  dominant-baseline: middle;
+  pointer-events: none;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .node-sub.is-tight {
+  font-size: 8.9px;
+  letter-spacing: -.02em;
+}
+.shorts-detail[data-map-style="glass"] .hc-map .tool-dock {
+  pointer-events: none;
+}
+
+/* 역할별 블록 색상: 기획(블루) · AI 제작(크림슨) · 예약 게시(에메랄드) · 상태 서버(슬레이트) · 주기 스케줄러(앰버) · 보관(하늘청) */
+.shorts-detail[data-map-style="glass"] .hc-map .t-plan .f-t { fill: #eef4fc; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-plan .f-l { fill: #c5d8ed; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-plan .f-r { fill: #a1bddb; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-engine .f-t { fill: #fcf0f2; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-engine .f-l { fill: #ebc4ca; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-engine .f-r { fill: #d6a2aa; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-publish .f-t { fill: #ebf8f2; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-publish .f-l { fill: #bce1d0; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-publish .f-r { fill: #92c5ae; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-sched .f-t { fill: #fdf6ea; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-sched .f-l { fill: #e8d2ab; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-sched .f-r { fill: #cfb382; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-sched.is-editor .f-t {
+  stroke: rgba(183, 131, 52, .56);
+}
+.shorts-detail[data-map-style="glass"] .hc-map .t-file .f-t { fill: #edf6fb; }
+.shorts-detail[data-map-style="glass"] .hc-map .t-file .f-body { fill: #9cc4d9; }
+
+/* 소개: 앱 심볼 아이콘 */
+.shorts-detail .hc-title-icon {
+  display: block;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+}
+
+/* 소개 표지 카드: 왼쪽 두 행 높이를 꽉 채우는 가변 비율 글래스 프레임 */
+.shorts-detail .hc-c-media-card {
+  position: relative;
+  display: block;
+}
+.shorts-detail .hc-c-media-card::before {
+  content: "";
+  display: block;
+  padding-top: calc(100% / 2.05);
+}
+.shorts-detail .hc-c-media-slot {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  aspect-ratio: auto;
+}
+
+/* 표지 앞면은 측정한 비율로 16:9 무대 안에 배치(측정 전 기본값은 1024:500 표지 비율) */
+.shorts-detail .reel-face-front {
+  left: var(--face-x, 0%);
+  right: auto;
+  top: var(--face-y, 6.62%);
+  bottom: auto;
+  width: var(--face-w, 100%);
+  height: var(--face-h, 86.76%);
+}
+
+/* 홈 카드와 같은 두 장 표지: 장면 원화 + 완성 표지 */
+.cv-duo {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7.56cqh;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: linear-gradient(135deg, #f8edef 0%, #eef2f8 100%);
+  overflow: hidden;
+}
+.cv-duo img {
+  display: block;
+  height: 84cqh;
+  width: calc(84cqh * 9 / 16);
+  border-radius: 3.78cqh;
+  object-fit: cover;
+  box-shadow: 0 12px 26px rgba(24, 38, 53, .12);
+}
+
+/* 시연 영상 자리: 영상이 없을 때만 보이는 빈 16:9 글래스 프레임 */
+.reel-placeholder {
+  position: relative;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 12px;
+  width: 100%;
+  height: 100%;
+  border-radius: clamp(8px, 1.2vw, 11px);
+  background: linear-gradient(135deg, #fbf2f4 0%, #eef2f8 100%);
+}
+.reel-placeholder-mark {
+  display: grid;
+  place-items: center;
+  width: clamp(48px, 5.4vw, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .94);
+  box-shadow: 0 10px 26px rgba(24, 38, 53, .08), 0 1px 3px rgba(24, 38, 53, .05);
+}
+.reel-placeholder-mark svg { width: 38%; height: 38%; margin-left: 6%; fill: rgba(185, 60, 76, .78); }
+.reel-placeholder-note {
+  font-size: clamp(12px, 1vw, 13.5px);
+  font-weight: 600;
+  letter-spacing: -.01em;
+  color: #6d7b89;
+}
+
+/* 와이드 데스크톱: 도식 높이를 viewBox 높이에 비례해 같은 배율로 제한 */
+@media (min-width: 1080px) {
+  .shorts-detail .sw-fig .sw-svg {
+    max-height: clamp(calc(var(--fig-h) * .75px), calc(var(--fig-h) * .124svh), calc(var(--fig-h) * 1.065px));
+  }
+}
+
+/* 조립 방향: 왼쪽→가운데→오른쪽 제작 순서대로 안착하고 아래 3개 독립 인프라가 이어 붙음 */
+.shorts-detail .hc-map [data-assembly="entry"] { --dx: -24px; --dy: 16px; --delay: 60ms; }
+.shorts-detail .hc-map [data-assembly="topic"] { --dx: -26px; --dy: -16px; --delay: 140ms; }
+.shorts-detail .hc-map [data-assembly="engine"] { --dx: 0px; --dy: -20px; --delay: 260ms; }
+.shorts-detail .hc-map [data-assembly="publish"] { --dx: 28px; --dy: -14px; --delay: 380ms; }
+.shorts-detail .hc-map [data-assembly="state"] { --dx: -14px; --dy: 22px; --delay: 420ms; }
+.shorts-detail .hc-map [data-assembly="sched"] { --dx: 0px; --dy: 24px; --delay: 470ms; }
+.shorts-detail .hc-map [data-assembly="storage"] { --dx: 20px; --dy: 20px; --delay: 520ms; }
+
+/* 지도 글자: 1440 기준 렌더 크기 구역명 16px/700, 블록명 12px/600, 간선 11.5px/650 */
+.shorts-detail[data-map-style="glass"] .zb-gl-text { fill: #1c2633; font-size: 17px; font-weight: 700; }
+.shorts-detail[data-map-style="glass"] .hc-map .lid-label { font-size: 12.6px; font-weight: 680; }
+.shorts-detail[data-map-style="glass"] .hc-map .trunk-label { font-size: 12.2px; font-weight: 650; }
