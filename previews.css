@@ -141,19 +141,19 @@
 .board-page { position: absolute; inset: 0; padding: 2.4cqw 2cqw; background: #faf9fc; }
 .board-page > strong { display: block; font-size: 3.35cqw; letter-spacing: -.06em; }
 .task-page, .research-page { opacity: 0; }
-.team-page { background: #f2eef7; }
-.team-chart { position: relative; margin: .8cqw 0 0; height: 22cqw; }
-.team-routes { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.team-routes path { fill: none; stroke: #c5b7d5; stroke-width: 1.5; vector-effect: non-scaling-stroke; stroke-linecap: round; }
-.team-routes .team-pulse { stroke: #7951b5; stroke-width: 2.6; stroke-dasharray: .18 1.4; stroke-dashoffset: .2; }
-.team-lead { position: absolute; left: 14%; top: 50%; transform: translate(-50%,-50%); }
-.team-lead img { width: 9.4cqw; height: 9.4cqw; }
-.team-lead b { position: absolute; top: calc(100% + .75cqw); left: 50%; transform: translateX(-50%); }
-.team-chart b { color: #392849; font-size: 2.15cqw; white-space: nowrap; }
-.team-members { position: absolute; inset: 0 0 0 58%; display: grid; grid-template-rows: 1fr 1fr; }
-.team-member { display: flex; align-items: center; gap: 1.2cqw; }
-.team-member img { width: 7.6cqw; height: 7.6cqw; }
+.team-page { background: #f2eef7; padding: 1.55cqw 1.25cqw 1.8cqw; }
+.team-page > strong { position: absolute; top: 1.55cqw; left: 2cqw; }
+.team-chart { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+.team-lead, .team-member { display: grid; justify-items: center; align-content: start; gap: .45cqw; }
+.team-lead { justify-self: center; }
 .team-chart img { display: block; object-fit: contain; border-radius: 23%; }
+.team-lead img { width: 9cqw; height: 9cqw; }
+.team-chart b { color: #392849; font-size: 2.6cqw; line-height: 1.12; white-space: nowrap; }
+.team-routes { width: 100%; height: 100%; min-height: 0; padding: .45cqw 0; overflow: visible; }
+.team-routes path { fill: none; stroke: #bfafce; stroke-width: 1.4; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.team-routes .team-pulse { stroke: #7951b5; stroke-width: 2.4; stroke-dasharray: .18 1.4; stroke-dashoffset: .2; }
+.team-members { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+.team-member img { width: 8.3cqw; height: 8.3cqw; }
 .research-sheet { display: grid; grid-template-columns: 43% 1fr; gap: 1.4cqw; margin-top: 2cqw; align-items: center; }
 .research-sources { display: grid; gap: .85cqw; }
 .research-sources b, .research-finding > span { color: #605470; font-size: 1.55cqw; }

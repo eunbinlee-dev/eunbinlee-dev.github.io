@@ -7,7 +7,7 @@ const scenes = {
   centient: { clip: "rooftop", alt: "카메라가 옥상을 돌며 보여 주는 서울 골목" },
   "burn-my-nest": { clip: "burn_focus", alt: "달 뜬 골목에서 마주 보는 두 인물이 휴대폰 화면 안으로 모인다. 뒤쪽 골목이 흐려지고 화면 안에서 퍼즐, 상자, 손잡이, 술잔 플레이가 이어진다." },
   companion: { clip: "companion_focus", touchAutoplay: false, alt: "Note Rush의 가로 원화가 미호의 세로 원화로 이어지고 두 휴대폰에서 캐릭터 홈, 커뮤니티, 영상 통화가 Note Rush와 On the Run 플레이 사이에 번갈아 나타난다." },
-  polpoland: { alt: "팀장뽈뽀에서 쇼츠뽈뽀와 인스타뽈뽀로 업무가 배정되고, 두 채널의 반응을 모아 작업을 완료하고 리서치 노트로 정리하는 예시" },
+  polpoland: { alt: "팀장AI가 쇼츠AI, 인스타AI, 리서치AI, 그림AI에게 업무를 배정한다. 팀원들의 회신에 이어 작업 보드와 채널 리서치 노트가 나타난다." },
   "shorts-pipeline": { alt: "유튜브 로고 아래 편집 타임라인이 움직이고 쇼츠 장면에 자막이 합성되는 예시" },
   "order-options": { alt: "블랙 260 옵션의 판매처 열 곳을 빠르게 훑고 재고가 있는 최저가 판매처를 고르는 예시" }
 };
@@ -33,10 +33,16 @@ function board() {
     ["진행 중", "", "장면 편집"],
     ["완료", "", "게시 예약"]
   ];
-  const channels = [
-    { name: "쇼츠뽈뽀", icon: "automation/polpo-shorts.svg", route: "M23 50 H38 Q42 50 42 46 V29 Q42 25 46 25 H58" },
-    { name: "인스타뽈뽀", icon: "automation/polpo_insta.svg", route: "M23 50 H38 Q42 50 42 54 V71 Q42 75 46 75 H58" }
+  const members = [
+    { name: "쇼츠AI", icon: "automation/team_shorts.webp" },
+    { name: "인스타AI", icon: "automation/team_insta.webp" },
+    { name: "리서치AI", icon: "automation/team_research.webp" },
+    { name: "그림AI", icon: "automation/team_art.png" }
   ];
+  const routes = members.map((_, index) => {
+    const x = (index + .5) * 100 / members.length;
+    return `M50 0 V50 H${x} V100`;
+  });
   return `<div class="board-ui">
     <div class="board-nav"><b><img src="polpoland/app_icon.svg" alt="">polpoLAND</b>
       <div class="board-tabs"><span>작업</span><span>AI 팀</span><span>리서치</span></div>
@@ -44,12 +50,12 @@ function board() {
     <div class="board-pages">
       <div class="board-page team-page"><strong>AI 팀</strong>
         <div class="team-chart">
+          <div class="team-lead">${picture("automation/team_lead.webp")}<b>팀장AI</b></div>
           <svg class="team-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-            ${channels.map(({route}) => `<path d="${route}"/>`).join("")}
-            ${channels.map(({route}) => `<path class="team-pulse" pathLength="1" d="${route}"/>`).join("")}
+            ${routes.map(route => `<path d="${route}"/>`).join("")}
+            ${routes.map(route => `<path class="team-pulse" pathLength="1" d="${route}"/>`).join("")}
           </svg>
-          <div class="team-lead">${picture("automation/polpo-lead.svg")}<b>팀장뽈뽀</b></div>
-          <div class="team-members">${channels.map(({name, icon}) => `<div class="team-member">${picture(icon)}<b>${name}</b></div>`).join("")}</div>
+          <div class="team-members">${members.map(({name, icon}) => `<div class="team-member">${picture(icon)}<b>${name}</b></div>`).join("")}</div>
         </div>
       </div>
       <div class="board-page task-page"><strong>작업 보드</strong><div class="board-columns">
