@@ -1,6 +1,6 @@
 import { projects } from "./projects.js?v=7";
 
-import { makePreview, enablePreviews } from "./previews.js?v=6";
+import { makePreview, enablePreviews } from "./previews.js?v=7";
 
 const $ = s => document.querySelector(s);
 const asset = path => "/assets/" + path;
@@ -121,7 +121,7 @@ function renderGrids(view, sharedMedia) {
     .map(id => byId.get(id))
     .filter(Boolean);
   $("#programs-grid")?.replaceChildren(...programs.map(project => renderCard(project, sharedMedia)));
-  enablePreviews(document.querySelectorAll(".work-item"), view);
+  enablePreviews(document.querySelectorAll(".work-item"), view, sharedMedia);
 }
 
 function photo(path, alt) {

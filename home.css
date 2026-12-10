@@ -5,7 +5,7 @@ html:has(body.home-page) {
   background-color: #f3f6f8;
 }
 
-body.home-page {
+body.home-page, .leaving-gallery {
   --home-ink: #243240;
   --home-ink2: #505f6e;
   --home-muted: #768492;

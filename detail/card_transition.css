@@ -38,7 +38,12 @@ body[data-project] .hc-sheet .hc-c-media-slot { position: absolute; inset: 0; wi
 }
 .reel-face-front:has(.work-media) > :not(.work-media) { visibility: hidden; }
 .reel-face-front > .work-media { position: absolute; inset: 0; height: 100%; }
+.leaving-gallery { position: fixed; inset: 0; z-index: 1000; overflow: hidden; pointer-events: none; background-attachment: local; }
+.work-media.moving-preview { position: fixed; top: 0; left: 0; z-index: 1001; transform-origin: top left; pointer-events: none; }
 .route-error { position: fixed; inset: auto 1rem 1rem; z-index: 100; width: fit-content; margin: auto; padding: .75rem 1rem; border-radius: .6rem; background: #243240; color: white; }
+.work-item, .sheet-close { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.work-item:is(:active, [aria-busy="true"]) .preview-stage { filter: brightness(.94); }
+.sheet-close:is(:active, [aria-busy="true"]) { opacity: .7; }
 
 @media (min-width: 768px) and (max-width: 1079px) {
   body[data-project] .hc-sheet .hc-c-media-card { grid-row: 1; }
@@ -60,8 +65,11 @@ body[data-project] .hc-sheet .hc-c-media-slot { position: absolute; inset: 0; wi
   }
   ::view-transition-group(root) { animation-duration: 560ms; }
   /* 다음 화면이 기존 화면을 덮는 동안 두 배경 사이에 빈 프레임이 생기지 않도록 유지 */
-  ::view-transition-old(root), ::view-transition-old(project-card) { animation: none; opacity: 1; mix-blend-mode: normal; }
+  ::view-transition-old(root) { animation: none; opacity: 1; mix-blend-mode: normal; }
   ::view-transition-new(root) { animation: gallery-enter 560ms cubic-bezier(.38,0,.25,1) both; mix-blend-mode: normal; }
+  html.return-fade::view-transition-group(root),
+  html.return-fade::view-transition-new(root) { animation-duration: 180ms; }
+  ::view-transition-old(project-card) { animation: none; opacity: 1; mix-blend-mode: normal; }
   ::view-transition-new(project-card) { animation: gallery-enter 120ms 440ms linear both; mix-blend-mode: normal; }
   ::view-transition-image-pair(project-card) { isolation: isolate; border-radius: 12px; overflow: hidden; }
 }

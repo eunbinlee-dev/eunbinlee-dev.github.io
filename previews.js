@@ -1,5 +1,12 @@
 // 썸네일 전용 장면. 상세 페이지의 원본 미디어와 독립적으로 재생.
 const assets = "/assets/";
+const playbackStarts = new WeakMap();
+let pointerX, pointerY;
+document.addEventListener("pointermove", event => {
+  if (event.pointerType === "touch") return;
+  pointerX = event.clientX;
+  pointerY = event.clientY;
+}, { capture: true, passive: true });
 
 const scenes = {
   "happy-cat": { clip: "cats", poster: "cat/cat-title.webp", alt: "살짝 위아래로 움직이는 타이틀 아래 나란히 앉은 여덟 고양이가 눈을 깜빡이고 꼬리를 흔들며 말풍선으로 반응하는 장면" },
@@ -120,12 +127,49 @@ export function makePreview(project) {
   stage.className = "preview-stage";
   stage.setAttribute("aria-hidden", "true");
   stage.innerHTML = scene ? artwork(project.id, scene) : picture(project.thumb);
+  const video = stage.querySelector("video");
+  video?.addEventListener("playing", () => {
+    if (!video.paused) video.classList.add("is-playing");
+  });
+  media.addEventListener("animationstart", () => syncPreviewAnimations(media));
   media.append(stage);
   return media;
 }
 
+// 같은 장면의 CSS 애니메이션은 하나의 시작 시각을 공유
+function syncPreviewAnimations(media) {
+  const start = playbackStarts.get(media);
+  if (start == null) return;
+  for (const animation of media.getAnimations({ subtree: true })) {
+    if (animation.animationName && animation.startTime !== start) animation.startTime = start;
+  }
+}
+
+export function playPreview(media) {
+  if (!playbackStarts.has(media)) playbackStarts.set(media, document.timeline.currentTime ?? performance.now());
+  media.classList.add("is-previewing");
+  syncPreviewAnimations(media);
+  const video = media.querySelector("video");
+  if (!video) return;
+  if (!video.src) {
+    video.preload = "auto";
+    video.src = video.dataset.src;
+  }
+  if (video.paused) video.play().catch(() => {}); // 자동 재생 제한 시 표지 유지
+}
+
+export function resetPreview(media) {
+  playbackStarts.delete(media);
+  media.classList.remove("is-previewing");
+  const video = media.querySelector("video");
+  if (!video) return;
+  video.pause();
+  video.classList.remove("is-playing");
+  if (video.readyState && video.currentTime) video.currentTime = 0;
+}
+
 // 터치에서는 화면 중앙에 가장 가까운 카드 한 장, 포인터와 키보드에서는 선택한 카드 한 장만 재생.
-export function enablePreviews(cards, view) {
+export function enablePreviews(cards, view, returnedMedia) {
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
   const touch = matchMedia("(hover: none)");
   const visible = new Set();
@@ -133,6 +177,22 @@ export function enablePreviews(cards, view) {
   let focused = null;
   let active = null;
   let pending = false;
+  let opening = null;
+  let held = returnedMedia?.closest(".work-item");
+  let settled = !held;
+
+  view.selectPreview = card => { opening = card; update(); };
+  // 복귀 직후 브라우저가 합성하는 hover 이벤트로 첫 장면이 풀리지 않도록 실제 포인터 위치 확인
+  function releaseOutside() {
+    if (!settled || !held || touch.matches || held === document.activeElement) return;
+    const box = held.getBoundingClientRect();
+    if (!(pointerX >= box.left && pointerX < box.right && pointerY >= box.top && pointerY < box.bottom)) held = null;
+  }
+  view.settlePreview = () => {
+    settled = true;
+    releaseOutside();
+  };
+  if (held) view.listen(document, "pointermove", releaseOutside, { passive: true });
 
   function closest() {
     let best = null;
@@ -148,32 +208,16 @@ export function enablePreviews(cards, view) {
     return scenes[best?.dataset.id]?.touchAutoplay === false ? null : best;
   }
 
-  function startVideo(video) {
-    if (!video.src) {
-      video.preload = "auto";
-      video.src = video.dataset.src;
-    }
-    video.play().catch(() => {}); // 자동 재생 제한 시 표지 유지
-  }
-
   function update() {
     pending = false;
     if (view.signal.aborted) return;
-    const candidate = focused || (touch.matches ? closest() : pointed);
-    const next = !document.hidden && !reduced.matches && visible.has(candidate) ? candidate : null;
+    const candidate = opening || focused || (touch.matches ? closest() : pointed);
+    const eligible = opening || (candidate !== held && visible.has(candidate));
+    const next = !document.hidden && !reduced.matches && eligible ? candidate : null;
     if (next === active) return;
-    if (active) {
-      active.classList.remove("is-previewing");
-      for (const video of active.querySelectorAll("video")) {
-        video.pause();
-        video.classList.remove("is-playing");
-        if (video.readyState) video.currentTime = 0;
-      }
-    }
+    if (active) resetPreview(active.querySelector(".work-media"));
     active = next;
-    if (!active) return;
-    active.classList.add("is-previewing");
-    active.querySelectorAll("video").forEach(startVideo);
+    if (active) playPreview(active.querySelector(".work-media"));
   }
 
   function schedule() {
@@ -193,12 +237,6 @@ export function enablePreviews(cards, view) {
 
   for (const card of cards) {
     observer.observe(card.querySelector(".work-media"));
-    for (const video of card.querySelectorAll("video")) {
-      view.listen(video, "playing", () => {
-        if (active !== card || video.paused) return;
-        video.classList.add("is-playing");
-      });
-    }
     card.addEventListener("pointerenter", event => {
       if (event.pointerType !== "touch") pointed = card;
       update();
@@ -210,11 +248,22 @@ export function enablePreviews(cards, view) {
         update();
       }
     });
-    card.addEventListener("pointerleave", () => { if (pointed === card) pointed = null; update(); });
+    card.addEventListener("pointerleave", () => {
+      if (pointed === card) pointed = null;
+      update();
+    });
     card.addEventListener("focus", () => { focused = card.matches(":focus-visible") ? card : null; update(); });
-    card.addEventListener("blur", () => { focused = null; update(); });
+    card.addEventListener("blur", () => {
+      if (settled && held === card) held = null;
+      focused = null;
+      update();
+    });
   }
-  view.listen(window, "scroll", () => { if (touch.matches) schedule(); }, { passive: true });
+  view.listen(window, "scroll", () => {
+    if (!touch.matches) return;
+    if (settled && held && closest() !== held) held = null;
+    schedule();
+  }, { passive: true });
   view.listen(window, "resize", schedule);
   view.listen(document, "visibilitychange", update);
   for (const query of [reduced, touch]) view.listen(query, "change", update);

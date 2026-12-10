@@ -33,7 +33,10 @@
 }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   [data-id="odie"] .preview-stage { transition: transform .35s ease-out; }
-  [data-id="odie"]:hover .preview-stage { transform: scale(1.02); }
+  .work-media[data-id="odie"].is-previewing .preview-stage { transform: scale(1.02); }
+}
+
+@media (prefers-reduced-motion: no-preference) {
   [data-id="odie"] .preview-stage::after {
     content: "";
     position: absolute;
@@ -44,7 +47,7 @@
     background: url("/assets/previews/odie_sign_glint.png") 100% 0 / 600% 100% no-repeat;
     image-rendering: pixelated;
   }
-  [data-id="odie"]:hover .preview-stage::after {
+  .work-media[data-id="odie"].is-previewing .preview-stage::after {
     animation: odie-sign-glint 2.5166667s steps(1, end) infinite;
   }
 }
@@ -154,7 +157,7 @@
   position: absolute; width: 78%; left: 11%; top: 7%;
   aspect-ratio: 1.78;
   transform: var(--rest);
-  transition: transform .88s var(--ease-soft);
+  transition: transform .88s var(--ease-soft, cubic-bezier(.22, 1, .36, 1));
 }
 .is-previewing .monitor { transform: var(--active); }
 .board-monitor {
