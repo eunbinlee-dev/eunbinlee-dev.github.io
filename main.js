@@ -1,6 +1,6 @@
-import { projects } from "./projects.js?v=6cc8224e79dc1d04";
+import { projects } from "./projects.js?v=129ffa89dd70bbe8";
 
-import { makePreview, enablePreviews } from "./previews.js?v=6cc8224e79dc1d04";
+import { makePreview, enablePreviews } from "./previews.js?v=129ffa89dd70bbe8";
 
 const $ = s => document.querySelector(s);
 const asset = path => "/assets/" + path;
@@ -27,13 +27,13 @@ const cardConfig = {
   centient: {
     kind: "3D 어드벤처",
     desc: "웹 데모로 체험하고 Unity 본편으로 이어지는 1980년대 골목 3D 게임입니다.",
-    facts: [["담당", "Unity 본편, 웹 데모, 멀티플레이"], ["기술", "Unity 6, Three.js, Cloudflare, Blender MCP, GitHub"]],
+    facts: [["담당", "Unity 본편, 웹 데모, 멀티플레이"], ["기술", "Unity 6, Three.js, WebSocket, Node.js, Cloudflare, Blender MCP"]],
     standalone: "centientmetaverse.html"
   },
   "burn-my-nest": {
     kind: "인터랙티브 내러티브",
     desc: "기억을 맞추고 잔을 채우는 터치 연출로 감정을 따라가는 인터랙티브 게임입니다.",
-    facts: [["담당", "Unity 클라이언트 전담"], ["기술", "Unity 2D, C#, WebGL, Editor Tool, Higgsfield, GPT"]],
+    facts: [["담당", "Unity 클라이언트 전담"], ["기술", "Unity 2D, C#, WebGL, Unity Editor, uGUI, ScriptableObject"]],
     standalone: "burnmynest.html"
   },
   polpoland: {
@@ -46,7 +46,7 @@ const cardConfig = {
     standalone: "shortspipeline.html",
     kind: "AI 영상 자동화",
     desc: "주제 기획과 AI 영상 생성부터 검토, YouTube 예약 게시까지 잇는 자동화 도구입니다.",
-    facts: [["담당", "자동화 파이프라인 설계·개발 전담"], ["기술", "Cloudflare Workers, Durable Objects, R2, ComfyUI, YouTube API"]]
+    facts: [["담당", "자동화 파이프라인 설계·개발 전담"], ["기술", "Cloudflare Workers, Durable Objects, R2, ComfyUI, FFmpeg, YouTube API"]]
   },
   companion: {
     kind: "모바일 캐릭터 앱",
@@ -56,8 +56,8 @@ const cardConfig = {
   },
   "order-options": {
     kind: "데스크톱 업무 자동화",
-    desc: "다중 쇼핑몰 주문 수집과 매입 옵션 비교, 매출 정산까지 처리하는 데스크톱 앱입니다.",
-    facts: [["담당", "주문·정산 앱 설계·개발 전담"], ["기술", "Electron, Node.js, Python, SQLite, Vision OCR, Claude, GPT"]],
+    desc: "다중 쇼핑몰 주문 수집과 매입 옵션 비교, 매출 정산까지 처리하는 자동화 시스템입니다.",
+    facts: [["담당", "발주·정산 시스템 설계·개발 전담"], ["기술", "Electron, Node.js, Python, SQLite, Vision OCR"]],
     standalone: "orderoptions.html"
   }
 };

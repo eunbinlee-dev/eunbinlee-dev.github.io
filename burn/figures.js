@@ -1,5 +1,5 @@
 // Burn My Nest 핵심 구현 도식 6개: 수식·세부 숫자 대신 설계 원리가 한눈에 보이는 시각 구조(비율 환산·역할 경계·자동화 도구·회전 필터·슬롯 판정·체크포인트)
-import { glassDefs, card, line, head, reveal, reject, pass, figure } from "../detail/figure_kit.js?v=6cc8224e79dc1d04";
+import { glassDefs, card, line, head, reveal, reject, pass, figure } from "../detail/figure_kit.js?v=129ffa89dd70bbe8";
 
 const fmt = n => Number(n.toFixed(1));
 // 직각 경로를 둥근 모서리로 이음

@@ -1,5 +1,5 @@
-import { mountIsoMap } from "./iso_map.js?v=6cc8224e79dc1d04";
-import { applyFigureProgress, figureHtml, mountFigures } from "./figures.js?v=6cc8224e79dc1d04";
+import { mountIsoMap } from "./iso_map.js?v=129ffa89dd70bbe8";
+import { applyFigureProgress, figureHtml, mountFigures } from "./figures.js?v=129ffa89dd70bbe8";
 
 // 상세: 1160px 반응형 웹 · 개요→영상 확장 전환 · 테두리 없는 전체 구성 · 스티키 2단 스크롤 연동 도판 시연
 

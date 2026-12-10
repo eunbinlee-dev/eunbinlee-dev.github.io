@@ -1,7 +1,7 @@
 // Burn My Nest 상세 페이지 설정: 소개·플레이·전체 구성·핵심 구현 내용만 정의하고 동작은 공통 엔진(detail/page.js)이 담당
-import { mountDetailPage } from "../detail/page.js?v=6cc8224e79dc1d04";
-import * as mapContent from "./map_content.js?v=6cc8224e79dc1d04";
-import { figures } from "./figures.js?v=6cc8224e79dc1d04";
+import { mountDetailPage } from "../detail/page.js?v=129ffa89dd70bbe8";
+import * as mapContent from "./map_content.js?v=129ffa89dd70bbe8";
+import { figures } from "./figures.js?v=129ffa89dd70bbe8";
 
 // 통합 플레이 영상: 무음 16:9 MP4와 첫 프레임 포스터 경로만 채우면 픽셀 전환·재생·처음으로 되감기가 그대로 동작
 const PLAY_MEDIA = {

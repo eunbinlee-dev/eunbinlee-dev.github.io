@@ -10,7 +10,7 @@ export const overview = {
     "Cloudflare로 PC 웹과 iPhone 앱이 실시간 동기화되도록 설계했습니다."
   ],
   facts: [["기간", "2026.10 ～ 진행"], ["구분", "팀 운영 허브"], ["역할", "설계·서버·웹·iOS 개발"]],
-  stack: ["Cloudflare", "Durable Objects", "React", "SwiftUI", "Node.js", "AI 에이전트"],
+  stack: ["Cloudflare", "Durable Objects", "R2", "React", "SwiftUI", "Node.js"],
   cover: { board: "/assets/automation/team-board.webp", phone: "/assets/automation/iphone-dashboard.webp" }
 };
 

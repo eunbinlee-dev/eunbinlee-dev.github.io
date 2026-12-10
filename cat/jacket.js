@@ -1,10 +1,10 @@
-import { mountReelPlayback } from "../detail/reel_playback.js?v=6cc8224e79dc1d04";
-import { mountSoftCatch } from "../detail/soft_catch.js?v=6cc8224e79dc1d04";
-import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=6cc8224e79dc1d04";
-import { applyFigureProgress } from "./figures.js?v=6cc8224e79dc1d04";
-import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=6cc8224e79dc1d04";
-import { nodes } from "./map_content.js?v=6cc8224e79dc1d04";
-import { mountMapGlassStyle } from "./map_styles.js?v=6cc8224e79dc1d04";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=129ffa89dd70bbe8";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=129ffa89dd70bbe8";
+import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=129ffa89dd70bbe8";
+import { applyFigureProgress } from "./figures.js?v=129ffa89dd70bbe8";
+import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=129ffa89dd70bbe8";
+import { nodes } from "./map_content.js?v=129ffa89dd70bbe8";
+import { mountMapGlassStyle } from "./map_styles.js?v=129ffa89dd70bbe8";
 
 export function mount(view) {
   const host = document.querySelector("#cat-arch");

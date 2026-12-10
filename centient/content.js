@@ -10,7 +10,7 @@ export const overview = {
     "Blender MCP·GitHub 협업 환경부터 웹 씬 추출·실시간 방 서버·배포까지 구축했습니다."
   ],
   facts: [["기간", "2026.10 ～ 진행"], ["구분", "Unity 본편 · 웹 데모"], ["역할", "파이프라인 · 클라이언트 · 인프라"]],
-  stack: ["Unity 6", "Blender MCP", "Three.js", "Node.js", "Cloudflare", "Namecheap"],
+  stack: ["Unity 6", "Three.js", "WebSocket", "Node.js", "Cloudflare", "Blender MCP"],
   cover: "/assets/seoul/rooftop-dawn.webp"
 };
 

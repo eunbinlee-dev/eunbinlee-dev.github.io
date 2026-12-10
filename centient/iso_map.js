@@ -1,7 +1,7 @@
 // 전체 구성 지도: 아이소메트릭 블록·단말 아이콘·에디터 점선·선택 강조와 플로팅 글래스 판을 한 번에 그림
 // 고양이·오디 상세와 같은 플로팅 글래스 세라믹 언어를 유지하고, Unity 본편 앱(스마트폰)과 웹 데모 브라우저 창을 앞쪽 좌·우 진입점으로 배치
-import { overview } from "./content.js?v=6cc8224e79dc1d04";
-import { toolIconsSvg } from "../detail/tool_icons.js?v=6cc8224e79dc1d04";
+import { overview } from "./content.js?v=129ffa89dd70bbe8";
+import { toolIconsSvg } from "../detail/tool_icons.js?v=129ffa89dd70bbe8";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);

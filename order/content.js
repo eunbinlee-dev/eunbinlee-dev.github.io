@@ -1,14 +1,14 @@
-// 발주 옵션 비교 앱 소개·시연·전체 구성 지도·핵심 구현
+// 발주 자동화 시스템 소개·시연·전체 구성 지도·핵심 구현
 
 export const overview = {
-  title: "발주 옵션 비교 앱",
+  title: "발주 자동화 시스템",
   coverAlt: "확보가 비교와 주문·출고 관리를 보여 주는 모니터",
   summary: [
     "쇼핑몰별 매입가 비교와 AI 옵션 확인·자동 장바구니를 묶은 데스크톱 앱입니다.",
     "주문 수집부터 출고 관리와 매출·마진 정산까지 한 흐름으로 설계했습니다."
   ],
   facts: [["기간", "2026.10\u202f～\u202f진행 중"], ["구분", "외주 · 데스크톱 앱"], ["역할", "설계 · 개발 전담"]],
-  stack: ["Electron", "Node.js", "Python", "SQLite", "Vision OCR", "Claude · GPT"],
+  stack: ["Electron", "Node.js", "Python", "SQLite", "Vision OCR"],
   cover: "/assets/automation/order_cover.webp"
 };
 
