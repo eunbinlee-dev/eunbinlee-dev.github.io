@@ -13,7 +13,7 @@
   let pendingRoute, activeFlight, incomingFade;
   const travelTiming = { duration: 480, easing: "cubic-bezier(.28,.45,.22,1)" };
   let previews;
-  const previewsReady = import("../previews.js?v=6f7708c03d4e4e70").then(module => { previews = module; });
+  const previewsReady = import("../previews.js?v=5455cfeb09072122").then(module => { previews = module; });
   let pendingLink;
   let keyboardInput = false;
 
@@ -336,6 +336,12 @@
     function schedule() {
       if (!pendingFrame) pendingFrame = requestAnimationFrame(retarget);
     }
+    function onDetailScroll() {
+      if (scrollY <= 0 || activeFlight?.finish !== finish) return;
+      // 스크롤 재생이 시작되기 전 실제 썸네일을 상세 표지로 인계
+      fade?.finish();
+      finish();
+    }
     const observer = new ResizeObserver(schedule);
     function finish() {
       if (activeFlight?.finish !== finish) return;
@@ -343,7 +349,7 @@
       flight.cancel();
       observer.disconnect();
       window.removeEventListener("resize", schedule);
-      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("scroll", onDetailScroll, true);
       cancelAnimationFrame(pendingFrame);
       moveMedia(media, landing.parentElement, landing);
       clearPosition(media);
@@ -361,7 +367,10 @@
     observer.observe(landing);
     observer.observe(landing.closest(".hc-ov-head, .work-grid, .hc-overview") || landing.parentElement);
     window.addEventListener("resize", schedule);
-    if (!home) window.addEventListener("scroll", schedule, { passive: true });
+    if (!home) {
+      window.addEventListener("scroll", onDetailScroll, { capture: true, passive: true });
+      onDetailScroll();
+    }
   }
 
   function navigate(url, traverse = false) {
