@@ -1,9 +1,10 @@
 // AI 컴패니언 앱 상세: 고양이 상세(cat/jacket.js)와 같은 소개→플레이 픽셀 전환·전체 구성 조립·도식 재생·상단 목차 동작
 // 표지는 홈 카드와 같은 두 장 구성이라 벤토 슬롯 비율을 측정해 16:9 무대 안 앞면 위치를 계산
-import { mountSoftCatch } from "../detail/soft_catch.js?v=5455cfeb09072122";
-import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=5455cfeb09072122";
-import { mountIsoMap } from "./iso_map.js?v=5455cfeb09072122";
-import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=5455cfeb09072122";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=6cc8224e79dc1d04";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=6cc8224e79dc1d04";
+import { chapters, connections, keepPairs, nodes, overview, play, relations, roles, sections, trunks } from "./content.js?v=6cc8224e79dc1d04";
+import { mountIsoMap } from "./iso_map.js?v=6cc8224e79dc1d04";
+import { applyFigureProgress, createFigure, figureDurations } from "./figures.js?v=6cc8224e79dc1d04";
 
 export function mount(view) {
   const host = document.querySelector("#companion-arch");
@@ -235,24 +236,7 @@ export function mount(view) {
     ...PIXEL_OUT_STEPS.map(cols => ({ cols, isCover: true })),
     ...PIXEL_IN_STEPS.map(cols => ({ cols, isCover: false }))
   ];
-  let mobilePlayTimer = 0;
-  let playAreaActive = false;
-
-  function syncPlayVideo(shouldPlay) {
-    const active = shouldPlay && !document.hidden;
-    if (active === playAreaActive) return;
-    playAreaActive = active;
-    if (!playVideo) return;
-    playVideo.controls = active;
-    if (!active) {
-      playVideo.pause();
-      try { if (playVideo.readyState > 0) playVideo.currentTime = 0; } catch {}
-    } else {
-      // 픽셀 전환(첫 프레임 포스터)에서 자연스럽게 이어지도록 매 진입마다 0초부터 재생
-      try { if (playVideo.readyState > 0 && playVideo.currentTime > .05) playVideo.currentTime = 0; } catch {}
-      if (!motion.matches) playVideo.play().catch(() => {});
-    }
-  }
+  const playback = mountReelPlayback(view, playVideo, motion);
 
   const loadImage = src => {
     const img = new Image();
@@ -398,8 +382,6 @@ export function mount(view) {
   const pixelTinyCtx = pixelTiny.getContext("2d");
   let pixelState = "cover"; // "cover" | "transitioning" | "play"
   let lastDrawnStep = -1;
-  let pixelToken = 0;
-  let pixelTimer = 0;
   let pixelCssW = 871;
   let pixelCssH = 490;
 
@@ -481,65 +463,6 @@ export function mount(view) {
     media.classList.add("is-playing");
   }
 
-  function resetPixelToCover() {
-    pixelToken++;
-    clearTimeout(pixelTimer);
-    pixelTimer = 0;
-    lastDrawnStep = -1;
-    showCover();
-    syncPlayVideo(false);
-  }
-
-  function snapPixelToPlay() {
-    pixelToken++;
-    clearTimeout(pixelTimer);
-    pixelTimer = 0;
-    lastDrawnStep = -1;
-    showPlay();
-  }
-
-  // 좁은 화면: 플레이 영역이 보이고 1.1초 뒤 같은 10단계 전환을 시간 기준으로 재생
-  function startMobilePixelTransition() {
-    if (pixelState === "play" || pixelState === "transitioning") return;
-    if (motion.matches || !pixelCtx) {
-      snapPixelToPlay();
-      syncPlayVideo(true);
-      return;
-    }
-    const token = ++pixelToken;
-    clearTimeout(pixelTimer);
-    pixelTimer = 0;
-    pixelState = "transitioning";
-    let idx = 0;
-
-    function step() {
-      pixelTimer = 0;
-      if (token !== pixelToken) return;
-      const cur = PIXEL_SEQUENCE[idx];
-      if (!drawPixelFrame(cur.cols, cur.isCover)) {
-        pixelTimer = setTimeout(step, 40);
-        return;
-      }
-      if (idx === 0) {
-        pixelCanvas.classList.add("on");
-        cardEl.style.opacity = "0";
-      }
-      idx++;
-      if (idx < PIXEL_SEQUENCE.length) {
-        pixelTimer = setTimeout(step, cur.isCover ? 65 : 75);
-      } else {
-        showPlay();
-        pixelCanvas.classList.add("on");
-        syncPlayVideo(true);
-        pixelTimer = setTimeout(() => {
-          pixelTimer = 0;
-          if (token === pixelToken) pixelCanvas.classList.remove("on");
-        }, 60);
-      }
-    }
-    step();
-  }
-
   let dimensions;
   let filmMode;
   let targetP = 0;
@@ -583,13 +506,13 @@ export function mount(view) {
       if (pixelState !== "cover" || force) {
         lastDrawnStep = -1;
         showCover();
-        syncPlayVideo(false);
+        playback.setActive(false);
       }
     } else if (p >= .965) {
       if (pixelState !== "play" || force) {
         lastDrawnStep = -1;
         showPlay();
-        syncPlayVideo(true);
+        playback.setActive(true);
       }
     } else {
       const norm = (p - .03) / (.965 - .03);
@@ -668,8 +591,6 @@ export function mount(view) {
     const height = stage.clientHeight;
     const barH = bar.offsetHeight;
     if (filmMode) {
-      clearTimeout(mobilePlayTimer);
-      mobilePlayTimer = 0;
       // 벤토 슬롯은 스크롤되는 소개 안에 있으므로 sticky 무대 대신 같은 좌표계(run) 기준으로 계산해 스크롤 중 재측정·새로고침 때 밀림 방지
       const runRect = run.getBoundingClientRect();
       const box = bentoMediaSlot.getBoundingClientRect();
@@ -707,9 +628,7 @@ export function mount(view) {
       readFaceStyle();
       const endW = media.getBoundingClientRect().width || Math.min(width * .92, 1011);
       const endH = endW / PLAY_ASPECT;
-      resizePixelCanvas(endW, endH);
-      if (hasPlay && motion.matches) snapPixelToPlay();
-      else resetPixelToCover();
+      if (hasPlay && pixelState !== "play") showPlay();
       dimensions = { width, height, barH, runStartY: 0, travel: 1, x: 0, startMediaY: 0, startScale: 1, endW, endH, endX: 0, endY: 0 };
     }
     coverPainted = false;
@@ -821,24 +740,12 @@ export function mount(view) {
     const phase = syncReelTarget();
     const band = mapBand.getBoundingClientRect();
     const viewport = document.documentElement.clientHeight;
-    const runRect = run.getBoundingClientRect();
-    const playVisible = runRect.bottom > dimensions.barH + 40 && runRect.top < viewport - 40;
     if (filmMode) {
-      syncPlayVideo(hasPlay && pixelState === "play" && playVisible);
-    } else if (hasPlay && playVisible && !document.hidden) {
-      if (pixelState === "cover" && !mobilePlayTimer) {
-        mobilePlayTimer = setTimeout(() => {
-          mobilePlayTimer = 0;
-          startMobilePixelTransition();
-        }, 1100);
-      } else if (pixelState === "play") {
-        syncPlayVideo(true);
-      }
+      const runRect = run.getBoundingClientRect();
+      const playVisible = runRect.bottom > dimensions.barH + 40 && runRect.top < viewport - 40;
+      playback.setActive(hasPlay && pixelState === "play" && playVisible);
     } else {
-      clearTimeout(mobilePlayTimer);
-      mobilePlayTimer = 0;
-      if (pixelState !== "cover") resetPixelToCover();
-      else syncPlayVideo(false);
+      playback.updateInline(dimensions.barH, viewport);
     }
     const mapOffscreen = band.top >= viewport || band.bottom <= dimensions.barH;
     if (mapOffscreen) clearMapSelection();
@@ -907,7 +814,7 @@ export function mount(view) {
   }
 
   view.listen(document, "visibilitychange", () => {
-    if (document.hidden) { clearMapSelection(); syncPlayVideo(false); }
+    if (document.hidden) { clearMapSelection(); playback.setActive(false); }
     else schedule();
   });
   view.listen(window, "pagehide", clearMapSelection);
@@ -927,7 +834,7 @@ export function mount(view) {
   view.listen(wide, "change", measure);
   view.listen(mapWide, "change", placeMapCardSlot);
   view.listen(motion, "change", () => {
-    syncPlayVideo(false);
+    playback.setActive(false);
     measure();
   });
   view.listen(window, "hashchange", () => scrollToHash(location.hash, true));
@@ -955,6 +862,6 @@ export function mount(view) {
 
   view.onLeave(() => {
     [raf, reelRaf, noteRaf].forEach(cancelAnimationFrame);
-    [mobilePlayTimer, mapInteractTimer, pixelTimer].forEach(clearTimeout);
+    clearTimeout(mapInteractTimer);
   });
 }

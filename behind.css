@@ -17,6 +17,8 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 a{color:inherit;text-decoration:none}
 img,video{display:block;max-width:100%}
 [hidden]{display:none!important}
+.reel-controls-reveal{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;background:transparent;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.reel-controls-reveal:focus-visible{outline:3px solid var(--accent-ink,currentColor);outline-offset:-5px}
 :focus-visible{outline:2px solid var(--ink);outline-offset:3px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .skip{position:fixed;z-index:30;color:var(--paper);background:var(--ink);inset:8px auto auto 8px;padding:8px 14px;transform:translateY(-170%)}

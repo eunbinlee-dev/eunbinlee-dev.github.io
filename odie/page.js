@@ -1,8 +1,9 @@
-import { mountSoftCatch } from "../detail/soft_catch.js?v=5455cfeb09072122";
-import { mountIsoMap } from "./iso_map.js?v=5455cfeb09072122";
-import { applyFigureProgress, createStoryFigures } from "./figures.js?v=5455cfeb09072122";
-import { nodes } from "./map_content.js?v=5455cfeb09072122";
-import { mountMapGlassStyle } from "./map_styles.js?v=5455cfeb09072122";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=6cc8224e79dc1d04";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=6cc8224e79dc1d04";
+import { mountIsoMap } from "./iso_map.js?v=6cc8224e79dc1d04";
+import { applyFigureProgress, createStoryFigures } from "./figures.js?v=6cc8224e79dc1d04";
+import { nodes } from "./map_content.js?v=6cc8224e79dc1d04";
+import { mountMapGlassStyle } from "./map_styles.js?v=6cc8224e79dc1d04";
 
 const PLAY_MEDIA = {
   video: "",
@@ -347,26 +348,9 @@ export function mount(view) {
     ...PIXEL_OUT_STEPS.map(cols => ({ cols, isCover: true })),
     ...PIXEL_IN_STEPS.map(cols => ({ cols, isCover: false }))
   ];
-  let mobilePlayTimer = 0;
-  let playAreaActive = false;
+  const playback = mountReelPlayback(view, playVideo, motion);
   // 표지 슬롯 비율이 16:9와 다를 때 표지 유리 프레임이 미디어 상자 안에서 차지하는 안쪽 여백(비율)
   let faceInset = { x: 0, y: 0 };
-
-  function syncPlayVideo(shouldPlay) {
-    const active = shouldPlay && !document.hidden;
-    if (active === playAreaActive) return;
-    playAreaActive = active;
-    if (!playVideo) return;
-    playVideo.controls = active;
-    if (!active) {
-      playVideo.pause();
-      try { if (playVideo.readyState > 0) playVideo.currentTime = 0; } catch {}
-    } else {
-      // 픽셀 전환(첫 프레임 포스터)에서 자연스럽게 이어지도록 매 진입마다 0초부터 재생
-      try { if (playVideo.readyState > 0 && playVideo.currentTime > .05) playVideo.currentTime = 0; } catch {}
-      if (!motion.matches) playVideo.play().catch(() => {});
-    }
-  }
 
   // 영상이 없을 때 픽셀 전환의 도착 화면이자 빈 영상 자리: 같은 캔버스를 그대로 써서 전환 끝에 화면이 튀지 않게 처리
   function paintPlaceholderFrame(canvas) {
@@ -465,8 +449,6 @@ export function mount(view) {
   const pixelTinyCtx = pixelTiny.getContext("2d");
   let pixelState = "cover"; // "cover" | "transitioning" | "play"
   let lastDrawnStep = -1;
-  let pixelToken = 0;
-  let pixelTimer = 0;
   let pixelCssW = 880;
   let pixelCssH = 495;
 
@@ -545,7 +527,7 @@ export function mount(view) {
     cardEl.style.opacity = "1";
     backFace.style.opacity = "0";
     media.classList.remove("is-playing");
-    syncPlayVideo(false);
+    playback.setActive(false);
   }
 
   function showPlay() {
@@ -555,65 +537,6 @@ export function mount(view) {
     cardEl.style.opacity = "1";
     backFace.style.opacity = "1";
     media.classList.add("is-playing");
-  }
-
-  function resetPixelToCover() {
-    pixelToken++;
-    clearTimeout(pixelTimer);
-    pixelTimer = 0;
-    showCover();
-  }
-
-  function snapPixelToPlay() {
-    pixelToken++;
-    clearTimeout(pixelTimer);
-    pixelTimer = 0;
-    showPlay();
-  }
-
-  // 좁은 화면: 플레이 영역이 보이면 같은 10단계를 시간 기반으로 재생
-  function startMobilePixelTransition() {
-    if (pixelState === "play" || pixelState === "transitioning") return;
-    if (motion.matches || !pixelCtx) {
-      snapPixelToPlay();
-      syncPlayVideo(true);
-      return;
-    }
-    const token = ++pixelToken;
-    clearTimeout(pixelTimer);
-    pixelTimer = 0;
-    pixelState = "transitioning";
-    let idx = 0;
-
-    function step() {
-      pixelTimer = 0;
-      if (token !== pixelToken) return;
-      if (!sourceReady(coverImg)) {
-        pixelTimer = setTimeout(step, 40);
-        return;
-      }
-      const cur = PIXEL_SEQUENCE[idx];
-      if (idx === 0) {
-        pixelCanvas.classList.add("on");
-        cardEl.style.opacity = "0";
-      }
-      drawPixelFrame(cur.isCover ? coverImg : playSource(), cur.cols, cur.isCover);
-      idx++;
-      if (idx < PIXEL_SEQUENCE.length) {
-        pixelTimer = setTimeout(step, cur.isCover ? 65 : 75);
-      } else {
-        backFace.style.opacity = "1";
-        cardEl.style.opacity = "1";
-        media.classList.add("is-playing");
-        pixelState = "play";
-        syncPlayVideo(true);
-        pixelTimer = setTimeout(() => {
-          pixelTimer = 0;
-          if (token === pixelToken) pixelCanvas.classList.remove("on");
-        }, 60);
-      }
-    }
-    step();
   }
 
   let dimensions;
@@ -656,7 +579,7 @@ export function mount(view) {
     } else if (p >= .965) {
       if (pixelState !== "play" || force) {
         showPlay();
-        syncPlayVideo(true);
+        playback.setActive(true);
       }
     } else {
       const norm = (p - .03) / (.965 - .03);
@@ -742,8 +665,6 @@ export function mount(view) {
     const height = stage.clientHeight;
     const barH = bar.offsetHeight;
     if (filmMode) {
-      clearTimeout(mobilePlayTimer);
-      mobilePlayTimer = 0;
       const runRect = run.getBoundingClientRect();
       const box = (bentoMediaSlot || origin).getBoundingClientRect();
       // 벤토 슬롯은 스크롤되는 .hc-overview 안에 있으므로 sticky 무대 대신 같은 좌표계(run) 기준으로 계산해 재측정·새로고침 시 밀림 방지
@@ -772,14 +693,12 @@ export function mount(view) {
       setFaceInset(0, 0);
       const endW = Math.min(width * .92, 1024);
       const endH = endW / PLAY_ASPECT;
-      resizePixelCanvas(endW, endH);
       media.style.transform = "";
       backdrop.style.transform = "";
       backdrop.style.opacity = "";
       introEl.style.opacity = "";
       introEl.style.pointerEvents = "";
-      if (hasPlay && motion.matches) snapPixelToPlay();
-      else resetPixelToCover();
+      if (hasPlay && pixelState !== "play") showPlay();
       dimensions = { width, height, barH, runStartY: 0, travel: 1, startX: 0, startY: 0, startScale: 1, startW: 0, startH: 0, endW, endH, endX: 0, endY: 0 };
     }
     if (previousFilm !== undefined && previousFilm !== filmMode && currentSection === "#play") {
@@ -895,24 +814,12 @@ export function mount(view) {
     const phase = syncReelTarget();
     const band = mapBand.getBoundingClientRect();
     const viewport = document.documentElement.clientHeight;
-    const runRect = run.getBoundingClientRect();
-    const playVisible = runRect.bottom > dimensions.barH + 40 && runRect.top < viewport - 40;
     if (filmMode) {
-      syncPlayVideo(hasPlay && pixelState === "play" && playVisible);
-    } else if (hasPlay && playVisible && !document.hidden) {
-      if (pixelState === "cover" && !mobilePlayTimer) {
-        mobilePlayTimer = setTimeout(() => {
-          mobilePlayTimer = 0;
-          startMobilePixelTransition();
-        }, 1100);
-      } else if (pixelState === "play") {
-        syncPlayVideo(true);
-      }
+      const runRect = run.getBoundingClientRect();
+      const playVisible = runRect.bottom > dimensions.barH + 40 && runRect.top < viewport - 40;
+      playback.setActive(hasPlay && pixelState === "play" && playVisible);
     } else {
-      clearTimeout(mobilePlayTimer);
-      mobilePlayTimer = 0;
-      if (pixelState !== "cover") resetPixelToCover();
-      else syncPlayVideo(false);
+      playback.updateInline(dimensions.barH, viewport);
     }
     const mapOffscreen = band.top >= viewport || band.bottom <= dimensions.barH;
     if (mapOffscreen) clearMapSelection();
@@ -961,7 +868,7 @@ export function mount(view) {
     window.scrollTo({ top, behavior: instant || motion.matches ? "instant" : "smooth" });
   }
   view.listen(document, "visibilitychange", () => {
-    if (document.hidden) { clearMapSelection(); syncPlayVideo(false); }
+    if (document.hidden) { clearMapSelection(); playback.setActive(false); }
     else schedule();
   });
   view.listen(window, "pagehide", clearMapSelection);
@@ -981,7 +888,7 @@ export function mount(view) {
   view.listen(wide, "change", measure);
   view.listen(mapWide, "change", placeMapCardSlot);
   view.listen(motion, "change", () => {
-    syncPlayVideo(false);
+    playback.setActive(false);
     measure();
   });
   view.listen(window, "hashchange", () => scrollToHash(location.hash, true));
@@ -1011,6 +918,6 @@ export function mount(view) {
 
   view.onLeave(() => {
     [raf, reelRaf, noteRaf].forEach(cancelAnimationFrame);
-    [mobilePlayTimer, mapInteractTimer, pixelTimer].forEach(clearTimeout);
+    clearTimeout(mapInteractTimer);
   });
 }

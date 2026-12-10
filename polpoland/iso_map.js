@@ -1,6 +1,6 @@
 // 전체 구성 지도: 사용자 단말(PC 웹 허브 · iPhone 앱) + 중앙 Cloudflare 운영 허브 + 4축 연동 시스템(허브-앤-스포크)
 // 고양이 상세(cat/iso_map.js)와 같은 클래스 구조를 유지하고, 연동 시스템(YouTube 자동화 시스템)은 클릭 시 해당 상세 페이지로 이동
-import { toolIconsSvg } from "../detail/tool_icons.js?v=5455cfeb09072122";
+import { toolIconsSvg } from "../detail/tool_icons.js?v=6cc8224e79dc1d04";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);

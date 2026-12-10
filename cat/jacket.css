@@ -4,6 +4,7 @@
   --graph: #f2f5f6;
   --edge: max(clamp(20px, 4.4vw, 82px), calc((100vw - 1380px) / 2));
   --stage-h: calc(100svh - var(--hc-bar));
+  --play-width: min(max(860px, 60vw), calc(var(--stage-h) * .84 * 1011 / 569));
   --scene-inset: clamp(20px, 4svh, 46px);
   position: relative;
   padding-top: var(--hc-bar);
@@ -239,7 +240,7 @@
   width: 100%;
   height: 100%;
   border-radius: clamp(8px, 1.2vw, 11px);
-  object-fit: cover;
+  object-fit: contain;
   image-rendering: pixelated;
 }
 /* 갤러리와 동일한 단계형 픽셀 전환용 캔버스(전환 중에만 표시) */
@@ -311,7 +312,7 @@
 }
 .film-mode .reel-frame { position: absolute; inset: 0; margin: 0; }
 .film-mode .reel-media {
-  position: absolute; top: 0; left: 0; width: var(--end-w); aspect-ratio: 1011 / 569;
+  position: absolute; top: 0; left: 0; width: var(--end-w, var(--play-width)); aspect-ratio: 1011 / 569;
   border-radius: 18px; overflow: visible; background: transparent;
   transform-origin: 0 0; will-change: transform;
 }
@@ -330,6 +331,8 @@
   overflow: hidden;
 }
 .cat-preview:not(.film-mode) .reel-frame { position: relative; z-index: 1; max-width: 860px; margin: 0 auto; }
+.cat-preview:not(.film-mode) .reel-stage:has(video.reel-play) { padding-inline: min(var(--edge), 82px); }
+.cat-preview:not(.film-mode) .reel-frame:has(video.reel-play) { max-width: var(--play-width); }
 .cat-preview:not(.film-mode) .reel-media {
   width: 100%; aspect-ratio: 1011 / 569; background: transparent; overflow: visible;
 }
