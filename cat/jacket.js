@@ -1,10 +1,10 @@
-import { mountReelPlayback } from "../detail/reel_playback.js?v=129ffa89dd70bbe8";
-import { mountSoftCatch } from "../detail/soft_catch.js?v=129ffa89dd70bbe8";
-import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=129ffa89dd70bbe8";
-import { applyFigureProgress } from "./figures.js?v=129ffa89dd70bbe8";
-import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=129ffa89dd70bbe8";
-import { nodes } from "./map_content.js?v=129ffa89dd70bbe8";
-import { mountMapGlassStyle } from "./map_styles.js?v=129ffa89dd70bbe8";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=0c2268aab95deed4";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=0c2268aab95deed4";
+import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=0c2268aab95deed4";
+import { applyFigureProgress } from "./figures.js?v=0c2268aab95deed4";
+import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=0c2268aab95deed4";
+import { nodes } from "./map_content.js?v=0c2268aab95deed4";
+import { mountMapGlassStyle } from "./map_styles.js?v=0c2268aab95deed4";
 
 export function mount(view) {
   const host = document.querySelector("#cat-arch");
