@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=c2f92502682569cb';
-import { loadArt } from './work_screens.js?v=c2f92502682569cb';
-import { makeMedia, programStill } from './work_previews.js?v=c2f92502682569cb';
-import { playPreview, resetPreview } from '../previews.js?v=c2f92502682569cb';
+import { mountStructure, mountDrawing } from './structure.js?v=192aef62cdc24075';
+import { loadArt } from './work_screens.js?v=192aef62cdc24075';
+import { makeMedia, programStill } from './work_previews.js?v=192aef62cdc24075';
+import { playPreview, resetPreview } from '../previews.js?v=192aef62cdc24075';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,14 +13,14 @@ const directories={
 };
 const tabs={overview:'소개',map:'전체 구성',build:'핵심 구현'};
 const synopsis={
-  odie:['숲속 철로를 달리며 몬스터와 맞서는 2D 액션 게임','플레이어와 몬스터가 같은 이동과 전투 규칙을 씁니다. 맵을 옮겨도 체크포인트에서 모험을 이어갑니다.'],
-  centient:['1980년대 서울을 배경으로 한 3D 게임과 멀티플레이 웹 데모','Unity로 만든 동네를 웹에서도 엽니다. 같은 방의 시간과 축구 경기 판정은 서버에서 맞춥니다.'],
-  'burn-my-nest':['기억을 맞추고 잔을 채우며 이어가는 이야기','원화를 조작 가능한 레이어로 나누고, 손동작이 끝나는 순간 다음 장면으로 이어집니다.'],
-  'happy-cat':['아픈 고양이를 돌보고 새 가족을 찾아주는 육성 게임','고양이가 쉴 곳을 고르고 가구를 사용합니다. 게임을 꺼 둔 동안의 변화도 다음 접속 때 반영합니다.'],
-  companion:['AI 캐릭터와 통화하고 리듬 게임을 즐기는 모바일 앱','앱에서 게임을 실행하고 점수를 랭킹에 반영합니다. 통화할 때는 Unity가 캐릭터의 표정과 동작을 맡습니다.'],
-  polpoland:['사람과 AI가 같은 보드에서 일하는 협업 도구','보드에서 AI에 조사를 맡기면 작업 PC가 실행합니다. 결과가 올라오면 웹과 휴대폰에서 검토할 수 있습니다.'],
-  'shorts-pipeline':['대본부터 예약 게시까지 이어지는 쇼츠 제작 도구','장면과 음성을 합쳐 영상을 만듭니다. 수정할 장면만 다시 만들고 사람이 승인한 영상만 게시합니다.'],
-  'order-options':['발주서에 맞는 최저가 상품을 쇼핑몰별로 장바구니에 담는 앱','품번과 옵션으로 재고를 찾고 배송비와 할인을 반영해 비교합니다. 조건이 불분명한 상품은 검토 대상으로 남깁니다.']
+  odie:['숲속 철로와 광산을 탐험하며 몬스터와 맞서는 2D 픽셀 액션 어드벤처','플레이어와 몬스터가 공통 이동·전투 규칙을 공유하고, 맵을 이동해도 체크포인트 기준으로 진행을 이어 갑니다.'],
+  centient:['1980년대 골목을 배경으로 Unity 본편과 설치 없는 웹 데모를 함께 만든 3D 게임','Unity 원본 씬을 웹 데모로 추출하고, 방 서버에서 실시간 위치와 미니게임 판정을 동기화합니다.'],
+  'burn-my-nest':['기억을 맞추고 잔을 채우는 터치 연출로 감정을 따라가는 세로형 인터랙티브 게임','AI 원화를 조작 레이어로 분리해 장면을 조립하고, 터치 인터랙션 흐름을 Unity 클라이언트와 에디터 도구로 묶었습니다.'],
+  'happy-cat':['아픈 고양이를 돌보고 치료해 새 가족을 찾아 주는 모바일 육성 게임','고양이 자율 행동 AI와 가구 상호작용, 앱 종료 중 경과 시간 반영까지 로컬 저장 구조로 연결했습니다.'],
+  companion:['AI 캐릭터와 통화하고 미니게임·랭킹을 함께 즐기는 모바일 앱','React Native 앱 안에서 WebGL 미니게임과 랭킹을 연동하고, 통화 시 UaaL 3D 런타임이 캐릭터 동작을 담당합니다.'],
+  polpoland:['일정 보드, AI 리서치, 멀티 PC 작업 배정을 하나로 묶은 팀 운영 허브','Cloudflare 서버를 중심으로 PC 웹·iPhone 앱·멀티 PC 실행기가 실시간으로 상태를 동기화합니다.'],
+  'shorts-pipeline':['주제 수집부터 AI 영상 생성, 검토, YouTube 예약 게시까지 잇는 자동화 시스템','승인 기반 상태 서버와 주기 스케줄러가 장면·음성·영상 합성을 순차 실행하고, 확정된 결과물만 예약 업로드합니다.'],
+  'order-options':['쇼핑몰별 매입가 비교와 AI 옵션 확인, 주문·정산까지 잇는 데스크톱 자동화 시스템','주문·발주 수집부터 판매처 최저가 비교, AI 옵션 재확인, 장바구니·출고·매출 정산까지 한 흐름으로 연결합니다.']
 };
 const topics={
   odie:{state:'입력 순서와 행동 우선순위',hit:'공격 한 번에 한 번만 타격',monster:'몬스터의 탐지와 추격',travel:'Tiled 맵과 장면 전환',save:'체크포인트에서 이어하기'},
@@ -46,8 +46,8 @@ async function contentFor(work){
     ]);
     const {intro,chapters}=cat ? {
       intro:{
-        summary:[work.summary,'기획, Unity 개발, 픽셀 아트, 사운드를 혼자 맡고 두 앱 스토어에 출시했습니다.'],
-        facts:[['기간',work.period.replace('–','～')],['출시','Google Play, App Store'],['역할','기획부터 출시와 업데이트까지 단독 제작']],
+        summary:[work.summary,'기획, Unity 개발, 픽셀 아트, 사운드부터 Google Play·App Store 출시와 운영까지 단독으로 진행했습니다.'],
+        facts:[['기간',work.period.replace('–','～')],['출시','Google Play, App Store'],['역할','기획부터 출시와 운영까지 단독 제작']],
         stack:['Unity 2D','C#','URP 2D Shader','Easy Save 3','Unity Ads','Aseprite']
       },
       chapters:Object.entries(page.catChapterCopy()).map(([id,copy])=>({id,copy}))
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=c2f92502682569cb')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=192aef62cdc24075')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};

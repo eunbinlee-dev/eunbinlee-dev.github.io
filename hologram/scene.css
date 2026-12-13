@@ -349,8 +349,11 @@ footer .round{width:44px;height:44px;font-size:14px;background:#14121588;border:
   position:relative;height:76dvh;max-height:none;padding:22dvh 3% 32dvh 0;
   mask-image:linear-gradient(transparent,#000 15% 84%,transparent);
   scrollbar-width:none;
+  /* 터치로 밀어도 시기마다 멈춤. 본문 이동과 같은 높이 47%에 정렬 */
+  scroll-snap-type:y mandatory;scroll-padding-bottom:6%;
 }
 .career section{
+  scroll-snap-align:center;scroll-snap-stop:always;
   position:relative;padding:clamp(26px,4.5dvh,70px) 0 clamp(26px,4.5dvh,70px) 7%;
   margin-left:10px;border-left:1px solid #f5e2c745;word-break:keep-all;
   opacity:.61;transition:opacity .48s;

@@ -1,12 +1,12 @@
-import { playTheme } from './supernova_music.js?v=c2f92502682569cb';
-import { projects } from '../projects.js?v=c2f92502682569cb';
-import { createWheelGesture } from '../wheel_gesture.js?v=9d235716d04ab273';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=f2d3ddc7b10ae6d6';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=c2f92502682569cb';
-import { makeMedia, preparePoster } from './work_previews.js?v=c2f92502682569cb';
-import { gameCover, loadCovers } from './game_covers.js?v=c2f92502682569cb';
-import { reviewAt, reviewCycle } from './work_screens.js?v=c2f92502682569cb';
-import { openReader, hideReader, clearSelection } from './reader.js?v=c2f92502682569cb';
+import { playTheme } from './supernova_music.js?v=192aef62cdc24075';
+import { projects } from '../projects.js?v=192aef62cdc24075';
+import { createWheelGesture } from '../wheel_gesture.js?v=192aef62cdc24075';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=192aef62cdc24075';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=192aef62cdc24075';
+import { makeMedia, preparePoster } from './work_previews.js?v=192aef62cdc24075';
+import { gameCover, loadCovers } from './game_covers.js?v=192aef62cdc24075';
+import { reviewAt, reviewCycle } from './work_screens.js?v=192aef62cdc24075';
+import { openReader, hideReader, clearSelection } from './reader.js?v=192aef62cdc24075';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -20,7 +20,7 @@ const works=order.map(id=>{
   const work={...data,poster:previewPoster(data)};
   if(id==='order-options'){
     work.title='쇼핑몰 발주 자동화 시스템';
-    work.summary='엑셀 발주서와 일치하는 상품 중 재고가 있는 최저가를 찾아 장바구니에 담고 수량과 금액을 다시 확인합니다.';
+    work.summary='쇼핑몰별 매입가와 재고를 비교하고 AI로 옵션을 재확인한 뒤 장바구니 담기부터 주문·정산까지 처리합니다.';
   }
   return work;
 });
@@ -146,14 +146,14 @@ function count(index, total) {
   $('#counter').style.setProperty('--progress',100*(index+1)/total+'%');
 }
 const notes={
-  odie:'철로를 달리는 2D 액션 게임의 전투와 맵 전환을 만들었습니다.',
-  centient:'1980년대 서울을 웹에 옮기고 멀티플레이 서버를 만들었습니다.',
-  'burn-my-nest':'터치와 드래그로 이야기를 이어가는 게임을 개발했습니다.',
-  'happy-cat':'픽셀 아트부터 출시까지 혼자 만든 고양이 돌보기 게임입니다.',
-  companion:'앱 안에서 즐기는 리듬 게임과 3D 캐릭터 영상 통화를 만들었습니다.',
-  polpoland:'팀원이 AI에 일을 맡기고 같은 보드에서 결과를 검토합니다.',
-  'shorts-pipeline':'쇼츠의 장면 생성부터 검수 후 예약 게시까지 자동화했습니다.',
-  'order-options':'발주서 순서대로 최저가를 찾아 각 쇼핑몰의 장바구니에 담습니다.'
+  odie:'숲속 철로와 광산을 탐험하는 2D 픽셀 액션 어드벤처의 Unity 클라이언트를 전담 개발했습니다.',
+  centient:'1980년대 골목을 배경으로 Unity 본편과 설치 없는 웹 데모, 멀티플레이 서버를 함께 구축했습니다.',
+  'burn-my-nest':'터치 연출로 기억을 따라가는 세로형 인터랙티브 게임과 장면 제작용 에디터 도구를 개발했습니다.',
+  'happy-cat':'아픈 고양이를 돌보고 새 가족을 찾아 주는 모바일 육성 게임을 기획부터 출시까지 1인 제작했습니다.',
+  companion:'모바일 앱 안에서 즐기는 WebGL 미니게임과 3D AI 캐릭터 통화 런타임을 Unity로 연동했습니다.',
+  polpoland:'팀 일정 보드에 AI 리서치와 멀티 PC 작업 배정을 묶어 PC 웹과 iPhone 앱으로 연동한 운영 허브입니다.',
+  'shorts-pipeline':'주제 수집과 AI 장면·음성 생성부터 사람 검토, YouTube 예약 게시까지 잇는 자동화 시스템입니다.',
+  'order-options':'쇼핑몰별 매입가 비교와 AI 옵션 확인, 자동 장바구니부터 주문·정산까지 잇는 데스크톱 시스템입니다.'
 };
 function showcase(work){
   content.innerHTML='<div class="headline"><h2 id="name">'+work.title+'</h2></div>'+
@@ -191,22 +191,36 @@ const milestones=[
   {
     period:'2025.04 ～ 2026.12',title:'청담미디어',
     employment:['정규직 ～ 2026.07','프로젝트 협업 ～ 2026.12'],
-    tasks:['Unity 클라이언트 전담과 AI 원화 조립 도구 개발','Supernova 미니게임과 3D 영상 통화 연동','Unity 장면 웹 변환과 멀티플레이 방 서버 구축']
+    tasks:['Unity 게임 클라이언트 전담 개발, 장면·챕터 에디터 도구 제작','Supernova 앱용 WebGL 미니게임과 3D 캐릭터 통화 연동','Unity 3D 월드의 웹 데모 변환 파이프라인과 멀티플레이 서버 구축']
   },
   {
     period:'2023.06 ～ 2025.01',title:'프리랜서',
-    tasks:['쇼핑몰 발주서와 옵션 자동 대조 앱 납품(크몽)','연세대 예방의학교실 연구 앱 호환성 검증과 오류 재현','앱 심사 거절 사유 분석과 양대 스토어 등록 지원']
+    tasks:['크몽 외주로 쇼핑몰 발주·옵션 자동 대조 데스크톱 앱 납품','연세대 예방의학교실 연구 앱 호환성 검증 및 오류 재현','모바일 앱 심사 거절 원인 분석 및 Google Play·App Store 출시 지원']
   },
   {
     period:'2022.12 ～ 2025.01',title:'우리집 행복한 고양이',
-    tasks:['Unity 게임 기획부터 픽셀 아트와 사운드까지 1인 제작','가구 예약과 저장 병합, 광고 보상 복구 구현','Google Play와 App Store 출시 및 업데이트']
+    tasks:['기획, Unity 개발, 픽셀 아트, 사운드까지 모바일 게임 1인 제작','2D 팔레트 셰이더, 고양이 자율 행동 AI, 오프라인 저장·보상 구조 구현','Google Play·App Store 정식 출시 및 운영']
   },
   {
     period:'2020.03 졸업',title:'단국대학교',
     tasks:['소프트웨어학과 학사','정보처리기사']
   }
 ];
-let followScroll;
+// 한 번 밀 때 한 시기만 이동. 장면이 바뀌는 동안 또 밀면 끝난 뒤 이어서 이동
+const eraPause=700,gesture=createWheelGesture();
+let followScroll,movedAt=-eraPause,waiting;
+function turnEra(direction){
+  clearTimeout(waiting);
+  const left=movedAt+eraPause-performance.now();
+  if(left>0) waiting=setTimeout(turnEra,left,direction);
+  else followScroll?.(era+direction);
+}
+function wheelEra(event){
+  if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+  event.preventDefault();
+  const direction=gesture(event.deltaY*(event.deltaMode?16:1),event.timeStamp);
+  if(direction) turnEra(direction);
+}
 function career(){
   content.innerHTML='<h2 id="name" class="sr-only">이은빈 이력</h2>';
   const entries=milestones.map(({period,title,employment,tasks},i)=>{
@@ -227,14 +241,46 @@ function career(){
     });
   }
   const middle=el=>el.offsetTop+el.offsetHeight/2;
+  const stop=el=>middle(el)-content.clientHeight*.47;
+  let held;
   function goTo(i,immediate=false){
     const item=entries[i];
     if(!item) return;
-    content.scrollTo({top:middle(item)-content.clientHeight*.47,behavior:reduce.matches||immediate?'instant':'smooth'});
+    if(!immediate) movedAt=performance.now();
+    held=null;
+    content.scrollTo({top:stop(item),behavior:reduce.matches||immediate?'instant':'smooth'});
   }
   highlight(era);
   goTo(era,true);
+  // 길게 쓸어도 손을 댄 시기에서 한 칸까지만 이동. 스크롤을 잠시 막아 남은 관성도 함께 정지
+  let touching=false,unlocking;
+  const unlock=()=>{content.style.overflowY=''};
+  function unlockSoon(){
+    clearTimeout(unlocking);
+    unlocking=setTimeout(unlock,250);
+  }
+  content.ontouchstart=()=>{
+    clearTimeout(unlocking);
+    unlock();
+    touching=true;
+    held=entries[era];
+  };
+  content.ontouchend=content.ontouchcancel=()=>{
+    touching=false;
+    unlockSoon();
+  };
+  function limitSwipe(){
+    if(!held) return;
+    const direction=content.scrollTop>stop(held)?1:-1;
+    const next=entries[entries.indexOf(held)+direction];
+    if(!next||(content.scrollTop-stop(next))*direction<=1) return;
+    content.style.overflowY='hidden';
+    content.scrollTop=stop(next);
+    // 손을 뗀 뒤 관성으로 도착해도 잠금이 남지 않도록 해제
+    if(!touching) unlockSoon();
+  }
   content.onscroll=()=>{
+    limitSwipe();
     const y=content.scrollTop+content.clientHeight*.47;
     const distance=el=>Math.abs(middle(el)-y);
     const nearest=entries.reduce((a,b)=>distance(a)<distance(b)?a:b);
@@ -244,10 +290,6 @@ function career(){
   followScroll=goTo;
 }
 window.addEventListener('resize',()=>followScroll?.(era,true));
-root.addEventListener('wheel',event=>{
-  if(group!=='career'||event.ctrlKey||content.contains(event.target)) return;
-  content.scrollTop+=event.deltaY;
-},{passive:true});
 
 // 기존 작품별 주소와 본문 위치
 function restoreLegacyAddress(){
@@ -288,7 +330,11 @@ function show(){
   const expanded=Boolean(current)||historyView;
   const switching=before&&current&&!previousSection&&!section;
   followScroll=null;
-  content.onscroll=null;
+  content.onscroll=content.ontouchstart=content.ontouchend=content.ontouchcancel=null;
+  content.style.overflowY='';
+  clearTimeout(waiting);
+  // 본문을 읽는 화면의 스크롤은 브라우저가 바로 처리하도록 이력에서만 연결
+  root[historyView?'addEventListener':'removeEventListener']('wheel',wheelEra,{passive:false});
   hovered='';
   gallery.classList.remove('lit');
   pointer.angle=0;
@@ -428,7 +474,7 @@ window.addEventListener('keydown',e=>{
   if(e.key==='Escape') closePanel();
   if(followScroll && ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)){
     e.preventDefault();
-    followScroll(era+(['ArrowDown','ArrowRight'].includes(e.key)?1:-1));
+    if(!e.repeat) turnEra(['ArrowDown','ArrowRight'].includes(e.key)?1:-1);
     return;
   }
   if(e.key==='ArrowLeft') advance(-1);

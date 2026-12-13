@@ -1,10 +1,10 @@
-import { mountReelPlayback } from "../detail/reel_playback.js?v=c2f92502682569cb";
-import { mountSoftCatch } from "../detail/soft_catch.js?v=c2f92502682569cb";
-import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=c2f92502682569cb";
-import { applyFigureProgress } from "./figures.js?v=c2f92502682569cb";
-import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=c2f92502682569cb";
-import { nodes } from "./map_content.js?v=c2f92502682569cb";
-import { mountMapGlassStyle } from "./map_styles.js?v=c2f92502682569cb";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=192aef62cdc24075";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=192aef62cdc24075";
+import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=192aef62cdc24075";
+import { applyFigureProgress } from "./figures.js?v=192aef62cdc24075";
+import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=192aef62cdc24075";
+import { nodes } from "./map_content.js?v=192aef62cdc24075";
+import { mountMapGlassStyle } from "./map_styles.js?v=192aef62cdc24075";
 
 export function catChapterCopy() {
   return {
