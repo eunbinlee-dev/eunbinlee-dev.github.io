@@ -1,11 +1,11 @@
-import { playTheme } from './supernova_music.js?v=933c96d9fab9b37b';
-import { projects } from '../projects.js?v=933c96d9fab9b37b';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=933c96d9fab9b37b';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=933c96d9fab9b37b';
-import { makeMedia } from './work_previews.js?v=933c96d9fab9b37b';
-import { gameCover } from './game_covers.js?v=933c96d9fab9b37b';
-import { reviewAt, reviewCycle } from './work_screens.js?v=933c96d9fab9b37b';
-import { openReader, hideReader, clearSelection } from './reader.js?v=933c96d9fab9b37b';
+import { playTheme } from './supernova_music.js?v=c2f92502682569cb';
+import { projects } from '../projects.js?v=c2f92502682569cb';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=c2f92502682569cb';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=c2f92502682569cb';
+import { makeMedia, preparePoster } from './work_previews.js?v=c2f92502682569cb';
+import { gameCover, loadCovers } from './game_covers.js?v=c2f92502682569cb';
+import { reviewAt, reviewCycle } from './work_screens.js?v=c2f92502682569cb';
+import { openReader, hideReader, clearSelection } from './reader.js?v=c2f92502682569cb';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -456,6 +456,12 @@ createActor($('#character'),$('.actor')).then(result=>{
   actor=result;
   entered=performance.now()/1000;
   requestAnimationFrame(draw);
+  // 첫 화면이 움직이기 시작한 뒤 나머지 목록과 장면 준비
+  setTimeout(async()=>{
+    loadCovers();
+    await actor.prepare();
+    for(const work of works)if(work.group==='tools')await preparePoster(work.id);
+  },300);
 }).catch(err=>{
   console.error(err);
   root.classList.add('error');

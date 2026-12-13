@@ -1,7 +1,7 @@
-import { Vector3 } from './vendor/three.js?v=933c96d9fab9b37b';
-import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, cardAnchor } from './miniatures.js?v=933c96d9fab9b37b';
-import { box, surface, reachLocal } from './devices.js?v=933c96d9fab9b37b';
-import { shadowMap, shadow } from './workstation.js?v=933c96d9fab9b37b';
+import { Vector3 } from './vendor/three.js?v=c2f92502682569cb';
+import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, cardAnchor } from './miniatures.js?v=c2f92502682569cb';
+import { box, surface, reachLocal } from './devices.js?v=c2f92502682569cb';
+import { shadowMap, shadow } from './workstation.js?v=c2f92502682569cb';
 
 const pi=Math.PI;
 const clamp=x=>Math.max(0,Math.min(x,1));
@@ -247,16 +247,16 @@ export function createGameScene(world,joints){
   const shade=shadowMap(),cache={};
   let last='';
   const from=new Vector3(),hand=new Vector3();
-  return (actor,id,elapsed,age,entry,ponder,view,card,fade)=>{
+  function build(id){
+    if(cache[id])return cache[id];
+    const root=group(world);
+    root.visible=false;
+    return cache[id]={root,animate:models[id](root,shade)};
+  }
+  function update(actor,id,elapsed,age,entry,ponder,view,card,fade){
     if(last!==id){
       if(last)cache[last].root.visible=false;
-      if(id){
-        if(!cache[id]){
-          const root=group(world);
-          cache[id]={root,animate:models[id](root,shade)};
-        }
-        cache[id].root.visible=true;
-      }
+      if(id)build(id).root.visible=true;
       last=id;
     }
     if(id&&card){
@@ -277,5 +277,8 @@ export function createGameScene(world,joints){
       reachLocal(joints,actor,1,-.061,.911,.192,-1,.19,0,thought);
       reachLocal(joints,actor,-1,-.053,1.158+.012*Math.cos(age*4),.171,.16,1,.42,thought);
     }
-  };
+  }
+  return {update,*prepare(){
+    for(const id of Object.keys(models))yield build(id).root;
+  }};
 }

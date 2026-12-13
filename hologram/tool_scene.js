@@ -1,8 +1,8 @@
-import { box, surface } from './devices.js?v=933c96d9fab9b37b';
-import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor } from './miniatures.js?v=933c96d9fab9b37b';
-import { ease } from './work_art.js?v=933c96d9fab9b37b';
-import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=933c96d9fab9b37b';
-import { orderFrame } from './order_screen.js?v=933c96d9fab9b37b';
+import { box, surface } from './devices.js?v=c2f92502682569cb';
+import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor } from './miniatures.js?v=c2f92502682569cb';
+import { ease } from './work_art.js?v=c2f92502682569cb';
+import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=c2f92502682569cb';
+import { orderFrame } from './order_screen.js?v=c2f92502682569cb';
 
 const pi=Math.PI;
 const lime=luminous(0xc3f783),ruby=luminous(0xff453f);
@@ -134,16 +134,17 @@ export function activity(cards){
 }
 
 export function createToolScene(world){
-  const stand=group(world);
-  let parts;
-  return (view,cards,t,age,still)=>{
+  const stand=group(world),parts=[];
+  function build(i){
+    const [id,model,width]=machines[i];
+    const root=group(stand);
+    return parts[i]={id,root,width,move:model(root)};
+  }
+  function update(view,cards,t,age,still){
     stand.visible=!!cards;
     if(!cards)return;
-    parts??=machines.map(([id,model,width])=>{
-      const root=group(stand);
-      return {id,root,width,move:model(root)};
-    });
-    parts.forEach(({id,root,width,move},i)=>{
+    machines.forEach((_,i)=>{
+      const {id,root,width,move}=parts[i]||build(i);
       const card=cards.get(id);
       const grow=still?1:ease(age,.32+i*.08,.87+i*.08);
       const span=card.button.getBoundingClientRect().width;
@@ -152,5 +153,8 @@ export function createToolScene(world){
       root.rotation.y=i===0?.22:-.19;
       move(card.time,t);
     });
-  };
+  }
+  return {update,*prepare(){
+    for(let i=0;i<machines.length;i++)yield (parts[i]||build(i)).root;
+  }};
 }

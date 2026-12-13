@@ -1,7 +1,7 @@
-import { Scene, PerspectiveCamera, HemisphereLight, DirectionalLight } from './vendor/three.js?v=933c96d9fab9b37b';
-import { box, surface } from './devices.js?v=933c96d9fab9b37b';
-import { group, drum, ring, oval, ink, black, cream, gold, warm, luminous } from './miniatures.js?v=933c96d9fab9b37b';
-import { shadow, shadowMap } from './workstation.js?v=933c96d9fab9b37b';
+import { Scene, PerspectiveCamera, HemisphereLight, DirectionalLight } from './vendor/three.js?v=c2f92502682569cb';
+import { box, surface } from './devices.js?v=c2f92502682569cb';
+import { group, drum, ring, oval, ink, black, cream, gold, warm, luminous } from './miniatures.js?v=c2f92502682569cb';
+import { shadow, shadowMap } from './workstation.js?v=c2f92502682569cb';
 
 const pi=Math.PI;
 const smooth=x=>{
@@ -161,7 +161,7 @@ export function createStage(world){
     renderer.render(overlay,camera);
     renderer.autoClear=true;
   }
-  return (mode,time,still,mobile,w,h,frame)=>{
+  function update(mode,time,still,mobile,w,h,frame){
     if(mode!==previous){
       previous=mode;
       started=time;
@@ -203,5 +203,9 @@ export function createStage(world){
     camera.fov=360/pi*Math.atan(h/(width*5.9));
     camera.setViewOffset(w,h,w/2-cx,h/2-cy,w,h);
     return perform;
-  };
+  }
+  return {update,overlay,*prepare(){
+    animate??=build(rig,shade);
+    yield rig;
+  }};
 }

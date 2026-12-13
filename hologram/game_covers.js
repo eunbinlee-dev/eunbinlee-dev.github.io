@@ -79,6 +79,20 @@ const covers={
   'burn-my-nest':['두 사람이 마주 보는 밤길 원화에 달이 그려진 퍼즐 조각을 맞추는 장면',moon]
 };
 
+const pictures=[base+'previews/odie_wide.webp',base+'hologram/games/rooftop_sunset.jpg',
+  base+'hologram/games/note_rush_wide.png',base+'previews/burn_focus.webp',
+  ...['window_skyline','tabby','ginger','heart'].map(name=>'cat/art/'+name+'.png')];
+let loaded;
+// 게임 목록을 처음 열 때 표지가 늦게 나타나지 않도록 미리 받아 해독
+export function loadCovers(){
+  return loaded??=pictures.map(src=>{
+    const image=new Image();
+    image.src=src;
+    image.decode().catch(()=>{});
+    return image;
+  });
+}
+
 export function gameCover(id){
   const [description,render]=covers[id];
   const media=document.createElement('div');

@@ -1,8 +1,8 @@
 import {
   Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, RoundedBoxGeometry, PlaneGeometry,
-  Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, TextureLoader,
+  Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, CanvasTexture,
   LinearFilter, SRGBColorSpace
-} from './vendor/three.js?v=933c96d9fab9b37b';
+} from './vendor/three.js?v=c2f92502682569cb';
 
 const sources={
   odie:{type:'pc',still:'odie/combat-frame.webp',second:'odie/minigame-rail.webp'},
@@ -12,7 +12,31 @@ const sources={
   companion:{type:'portrait',still:'supernova/note-rush-title.webp',video:'supernova/note-rush-play.mp4'}
 };
 const asset=path=>'/assets/'+path;
-const loadImage=new TextureLoader();
+const files=new Map();
+function file(path){
+  if(!files.has(path)){
+    files.set(path,fetch(asset(path)).then(r=>r.ok?r.blob():Promise.reject(r.status)).catch(()=>{
+      files.delete(path);
+      return null;
+    }));
+  }
+  return files.get(path);
+}
+// 큰 사진의 해독으로 장면 전환이 멈추지 않도록 별도 스레드에서 해독. 위아래 방향은 좌표로 보정
+async function photo(path){
+  const blob=await file(path);
+  if(!blob) return null;
+  const map=new CanvasTexture(await createImageBitmap(blob));
+  map.colorSpace=SRGBColorSpace;
+  map.flipY=false;
+  map.repeat.y=-1;
+  map.offset.y=1;
+  return map;
+}
+function release(map){
+  map?.image?.close?.();
+  map?.dispose();
+}
 
 export function surface(color, roughness=.72,metalness=.05){
   return new MeshStandardMaterial({color,roughness,metalness});
@@ -149,18 +173,33 @@ export function createDevices(scene,joints){
   const gripOffset=new Vector3();
   const glow=new PointLight(0xc3dfff,0,.95);
   scene.add(glow);
-  let active,source,player,videoMap,poster,second,chosen,started;
+  const dot=document.createElement('canvas');
+  dot.width=dot.height=1;
+  const blank=new CanvasTexture(dot);
+  let active,source,player,videoMap,poster,second,chosen,started,loading;
+  function build(type){
+    if(!models.has(type)){
+      const model=type==='pc'?computer():phone(type==='portrait');
+      model.group.visible=false;
+      model.screen.material.map=blank;
+      models.set(type,model);
+      scene.add(model.group);
+    }
+    return models.get(type);
+  }
   function stop(){
     if(!active) return;
     active.group.visible=false;
-    active.screen.material.map=null;
-    active=null;
+    active.screen.material.map=blank;
+    active=loading=null;
     if(player){
       player.pause();
       player.removeAttribute('src');
       player.load();
     }
-    for(const tex of [videoMap,poster,second]) tex?.dispose();
+    videoMap?.dispose();
+    release(poster);
+    release(second);
     player=videoMap=poster=second=null;
     glow.intensity=0;
     chosen=null;
@@ -171,20 +210,13 @@ export function createDevices(scene,joints){
     source=sources[key];
     if(!source) return;
     chosen=key;
-    const type=source.type;
-    if(!models.has(type)){
-      const model=type==='pc'?computer():phone(type==='portrait');
-      models.set(type,model);
-      scene.add(model.group);
-    }
-    active=models.get(type);
+    active=build(source.type);
     active.group.visible=false;
-    poster=loadImage.load(asset(source.still));
-    poster.colorSpace=SRGBColorSpace;
-    if(!still&&source.second){
-      second=loadImage.load(asset(source.second));
-      second.colorSpace=SRGBColorSpace;
-    }
+    const request=loading={};
+    // 해독이 끝나기 전에 다른 작품으로 넘어가면 바로 정리
+    const load=(path,assign)=>photo(path).then(map=>request===loading?assign(map):release(map)).catch(()=>{});
+    load(source.still,map=>poster=map);
+    if(!still&&source.second) load(source.second,map=>second=map);
     if(!still&&source.video){
       player=document.createElement('video');
       player.muted=true;
@@ -214,7 +246,7 @@ export function createDevices(scene,joints){
       player?.play().catch(()=>{});
     }
     const material=screen.material;
-    const texture=player?.readyState>=2?videoMap:second&&second.image&&Math.floor((t-started)/4)%2?second:poster;
+    const texture=player?.readyState>=2?videoMap:second&&Math.floor((t-started)/4)%2?second:poster||blank;
     if(material.map!==texture){
       const image=texture.image;
       if(image?.videoWidth){
@@ -268,5 +300,16 @@ export function createDevices(scene,joints){
       }
     }
   }
-  return {select,pose,stop,get type(){return source?.type;}};
+  function *prepare(){
+    for(const {still,second} of Object.values(sources)){
+      file(still);
+      if(second) file(second);
+    }
+    for(const type of ['pc','landscape','portrait']) yield build(type).group;
+    // 영상 화면은 사진 화면과 다른 셰이더 사용
+    const map=new VideoTexture(document.createElement('video'));
+    map.colorSpace=SRGBColorSpace;
+    yield new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map}));
+  }
+  return {select,pose,stop,prepare,get type(){return source?.type;}};
 }

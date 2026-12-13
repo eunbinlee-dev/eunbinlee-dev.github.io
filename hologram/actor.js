@@ -1,14 +1,14 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, HemisphereLight,
-  Group, Quaternion, Vector3, GLTFLoader, Color
-} from './vendor/three.js?v=933c96d9fab9b37b';
-import { createGreeting } from './greeting.js?v=933c96d9fab9b37b';
-import { createDevices } from './devices.js?v=933c96d9fab9b37b';
-import { createWorkstation } from './workstation.js?v=933c96d9fab9b37b';
-import { createCareer } from './career_scene.js?v=933c96d9fab9b37b';
-import { createGameScene } from './game_scene.js?v=933c96d9fab9b37b';
-import { createToolScene, activity } from './tool_scene.js?v=933c96d9fab9b37b';
-import { createStage } from './supernova_stage.js?v=933c96d9fab9b37b';
+  Group, Quaternion, Vector3, GLTFLoader, Color, PointLight
+} from './vendor/three.js?v=c2f92502682569cb';
+import { createGreeting } from './greeting.js?v=c2f92502682569cb';
+import { createDevices } from './devices.js?v=c2f92502682569cb';
+import { createWorkstation } from './workstation.js?v=c2f92502682569cb';
+import { createCareer } from './career_scene.js?v=c2f92502682569cb';
+import { createGameScene } from './game_scene.js?v=c2f92502682569cb';
+import { createToolScene, activity } from './tool_scene.js?v=c2f92502682569cb';
+import { createStage } from './supernova_stage.js?v=c2f92502682569cb';
 
 const axisX = new Vector3(1, 0, 0);
 const axisY = new Vector3(0, 1, 0);
@@ -81,11 +81,14 @@ export async function createActor(canvas,anchor) {
     apply(axisY,y);
   }
 
-  const career=createCareer(actor,joints,pose),games=createGameScene(world,joints);
+  // 조명 개수가 바뀌면 모든 재질의 셰이더를 다시 만드므로 장면마다 켜고 끄지 않고 하나를 공유
+  const accent=new PointLight(0xffffff,0,1);
+  world.add(accent);
+  const career=createCareer(actor,joints,pose,accent),games=createGameScene(world,joints);
   const tools=createToolScene(world);
   const devices=createDevices(world,joints);
   const stage=createStage(world);
-  const workstation=createWorkstation(world,joints,pose);
+  const workstation=createWorkstation(world,joints,pose,accent);
   const resize = () => {
     const w=canvas.clientWidth, h=canvas.clientHeight;
     if (!w || !h) return;
@@ -262,6 +265,7 @@ export async function createActor(canvas,anchor) {
       devices.pose(time,progress);
     }
     if(coding)actor.rotation.y=spin;
+    accent.intensity=0;
     career(history?target.era:-1,time,Math.max(0,age),waveHand,still);
     let look;
     if(toolList){
@@ -338,15 +342,57 @@ export async function createActor(canvas,anchor) {
     camera.setViewOffset(w,h,w/2-frame.cx,h/2-frame.cy,w,h);
     const view={frame,camera,unit:frame.height/h};
     const fade=gameList&&!hovered?smooth(limit((5.9-moment)/.36)):1;
-    games(actor,gameList?sceneId:'',toyAge,lobbyAge,gameList?entry:0,thinking,view,target.cards.get(sceneId),fade);
-    tools(view,toolList?target.cards:null,time,lobbyAge,still);
-    const drawStage=stage(concert?'show':quartet?'desk':'',time,still,mobile,w,h,frame);
+    games.update(actor,gameList?sceneId:'',toyAge,lobbyAge,gameList?entry:0,thinking,view,target.cards.get(sceneId),fade);
+    tools.update(view,toolList?target.cards:null,time,lobbyAge,still);
+    const drawStage=stage.update(concert?'show':quartet?'desk':'',time,still,mobile,w,h,frame);
     hello.update(t,dt,still,camera);
+    if(fresh){
+      rehearse(fresh.part);
+      fresh.done();
+      fresh=null;
+    }
     renderer.render(world,camera);
     drawStage?.(renderer);
     return sceneId;
   }
-  return {draw,greet:hello.greet,resetGreeting:hello.reset};
+  // 첫 화면을 띄운 뒤 다른 장면의 모델과 셰이더를 쉬는 틈에 나눠 준비
+  let fresh=null;
+  // 처음 그릴 때 드는 전송과 파이프라인 생성을 미리 끝냄. 바로 뒤의 본 그리기가 화면을 지우고 다시 그림
+  function rehearse(part){
+    const changed=[];
+    part.traverse(obj=>{
+      changed.push([obj,obj.visible,obj.frustumCulled]);
+      obj.visible=true;
+      obj.frustumCulled=false;
+    });
+    part.traverseAncestors(obj=>{
+      changed.push([obj,obj.visible,obj.frustumCulled]);
+      obj.visible=true;
+    });
+    renderer.render(world,camera);
+    for(const [obj,visible,culled] of changed){
+      obj.visible=visible;
+      obj.frustumCulled=culled;
+    }
+  }
+  const drawOnce=part=>new Promise(done=>fresh={part,done});
+  const rest=()=>new Promise(done=>window.requestIdleCallback?requestIdleCallback(done,{timeout:400}):setTimeout(done,60));
+  async function prepare(){
+    for(const part of [games,tools,devices,workstation,stage]){
+      const steps=part.prepare();
+      for(;;){
+        await rest();
+        const {value,done}=steps.next();
+        if(done) break;
+        await renderer.compileAsync(value,camera,world);
+        if(part===stage) await renderer.compileAsync(value,camera,stage.overlay);
+        if(value.parent) await drawOnce(value);
+      }
+    }
+  }
+  await renderer.compileAsync(world,camera);
+  fresh={part:world,done(){}};
+  return {draw,prepare,greet:hello.greet,resetGreeting:hello.reset};
 }
 
 // 가까운 팔과 반대편 팔의 어깨 각도, 벌림, 팔꿈치, 손목 회전

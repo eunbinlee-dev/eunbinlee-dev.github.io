@@ -1,8 +1,8 @@
-import { SphereGeometry, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshBasicMaterial, InstancedMesh, RoundedBoxGeometry, Matrix4, PointLight } from './vendor/three.js?v=933c96d9fab9b37b';
-import { box, surface, reachLocal, controls } from './devices.js?v=933c96d9fab9b37b';
-import { group, mesh, drum, ring, oval, ink, cream, night, black, coral, gold, mint, luminous, kitten } from './miniatures.js?v=933c96d9fab9b37b';
-import { chair, legs, shadow, shadowMap } from './workstation.js?v=933c96d9fab9b37b';
-import { paper, ease } from './work_art.js?v=933c96d9fab9b37b';
+import { SphereGeometry, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshBasicMaterial, InstancedMesh, RoundedBoxGeometry, Matrix4 } from './vendor/three.js?v=c2f92502682569cb';
+import { box, surface, reachLocal, controls } from './devices.js?v=c2f92502682569cb';
+import { group, mesh, drum, ring, oval, ink, cream, night, black, coral, gold, mint, luminous, kitten } from './miniatures.js?v=c2f92502682569cb';
+import { chair, legs, shadow, shadowMap } from './workstation.js?v=c2f92502682569cb';
+import { paper, ease } from './work_art.js?v=c2f92502682569cb';
 
 const hoodieGray=0xadaeb1;
 
@@ -154,16 +154,13 @@ function deskAction(era,age,still){
     reach:during(cycle,start,1.93,6.19,end),pet:during(cycle,2.48,3.12,5.05,5.73)};
 }
 
-function testPhone(parent){
+function testPhone(parent,light){
   const phone=group(parent);
   const teal=surface(0x4e918f);
   box(phone,teal,[.189,.343,.032],[0,0,0],.016);
   box(phone,mint,[.084,.082,.012],[-.04,.117,.018],.006);
   const screen=luminous(0xc4efff);
   box(phone,screen,[.175,.318,.004],[0,0,-.017]);
-  const light=new PointLight(0x8ad9ff,0,.83);
-  light.position.set(0,.097,-.072);
-  phone.add(light);
   for(const i of [0,1]){
     const x=-.057+.034*i,y=.132-.035*i;
     drum(phone,ink,x,y,.027,.018,.011).rotation.x=Math.PI/2;
@@ -177,9 +174,12 @@ function testPhone(parent){
     const buzz=alert*Math.sin(49*cycle);
     const power=during(cycle,1.48,1.67,4.93,5.4);
     screen.color.setHex(0xc4efff).multiplyScalar(.028+power);
-    light.intensity=power*(.103+.018*lift+.054*alert);
     phone.position.set(-.32+.047*lift+.004*buzz,.196+.175*lift,.26+.032*lift);
     phone.rotation.set(-.152-.27*lift,-2.35+1.03*lift,.115*lift+.022*buzz,'YXZ');
+    light.color.setHex(0x8ad9ff);
+    light.distance=.83;
+    light.intensity=power*(.103+.018*lift+.054*alert);
+    phone.localToWorld(light.position.set(0,.097,-.072));
   }
   return {phone,notify};
 }
@@ -290,7 +290,7 @@ function deskKitten(table,shade){
   return {cat,footprint,move};
 }
 
-function deskModel(parent){
+function deskModel(parent,light){
   const desk=group(parent),shade=shadowMap(),wood=surface(0xaa6841);
   shadow(desk,shade,.085,.219,.316,2.25,1.56);
   const {seat}=chair(desk,shade),armchair=easyChair(desk,shade);
@@ -316,7 +316,7 @@ function deskModel(parent){
   box(lid,night,[.722,.457,.027],[0,0,-.022]);
   const code=editor(lid);
   const laptop=notebook(table);
-  const {phone,notify}=testPhone(table);
+  const {phone,notify}=testPhone(table,light);
   const dock=group(table,-.32,0,.26);
   dock.rotation.y=-2.35;
   shadow(dock,shade,0,.001,0,.362,.247);
@@ -347,9 +347,9 @@ function deskModel(parent){
   };
 }
 
-export function createCareer(actor,joints,pose){
+export function createCareer(actor,joints,pose,light){
   const dress=homeClothes(actor,joints);
-  const props=group(actor),workspace=group(props),update=deskModel(workspace);
+  const props=group(actor),workspace=group(props),update=deskModel(workspace,light);
   const {cap,diploma,tassel}=graduation(props);
   const head=joints['머리'].bone;
   head.attach(cap);

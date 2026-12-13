@@ -1,7 +1,7 @@
-import { paper, shortPreview } from './work_art.js?v=933c96d9fab9b37b';
-import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=933c96d9fab9b37b';
-import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=933c96d9fab9b37b';
-import { makePreview } from '../previews.js?v=933c96d9fab9b37b';
+import { paper, shortPreview } from './work_art.js?v=c2f92502682569cb';
+import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=c2f92502682569cb';
+import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=c2f92502682569cb';
+import { makePreview } from '../previews.js?v=c2f92502682569cb';
 
 const descriptions={
   polpoland:'작업 보드에서 리서치 AI가 트렌드를 조사하는 모습',
@@ -17,6 +17,17 @@ function drawPoster(p,id,t){
   else drawScreen(p,id,t);
 }
 
+// 글자가 많은 정지 화면은 글꼴과 그림이 준비된 뒤 한 번만 그려 계속 사용
+const posters=new Map(),requests=new Map();
+export function preparePoster(id){
+  if(!requests.has(id))requests.set(id,Promise.all([document.fonts.ready,loadArt(id)]).then(()=>{
+    const p=paper(960,540);
+    drawPoster(p,id,posterTime[id]);
+    posters.set(id,p.canvas);
+  }));
+  return requests.get(id);
+}
+
 export function makeMedia(work,demo=false,card){
   if(work.group!=='tools')return makePreview(work);
   const media=document.createElement('div');
@@ -30,7 +41,12 @@ export function makeMedia(work,demo=false,card){
     (demo?drawScreen:drawPoster)(p,work.id,t);
   };
   let start,request,last=0;
-  const rest=()=>draw(posterTime[work.id]);
+  const rest=()=>{
+    const poster=!demo&&posters.get(work.id);
+    if(!poster)return draw(posterTime[work.id]);
+    if(card)card.time=posterTime[work.id];
+    p.ctx.drawImage(poster,0,0);
+  };
   function frame(now){
     if(!media.isConnected)return;
     if(now-last>48){
@@ -52,7 +68,8 @@ export function makeMedia(work,demo=false,card){
     }else if(!demo)rest();
   }).observe(media,{attributes:true,attributeFilter:['class']});
   rest();
-  Promise.all([document.fonts.ready,loadArt(work.id)]).then(()=>{
+  const ready=demo?Promise.all([document.fonts.ready,loadArt(work.id)]):preparePoster(work.id);
+  ready.then(()=>{
     if(!media.classList.contains('is-previewing'))rest();
   });
   return media;

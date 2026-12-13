@@ -1,10 +1,10 @@
 import {
   Group, Mesh, MeshBasicMaterial, PlaneGeometry, CylinderGeometry, TorusGeometry, Vector3,
-  CanvasTexture, PointLight, SRGBColorSpace
-} from './vendor/three.js?v=933c96d9fab9b37b';
-import { surface, box, phone, controls, monitorStand, reach } from './devices.js?v=933c96d9fab9b37b';
-import { secondsPerItem } from './order_screen.js?v=933c96d9fab9b37b';
-import { workScreens, reviewAt, reviewCycle } from './work_screens.js?v=933c96d9fab9b37b';
+  CanvasTexture
+} from './vendor/three.js?v=c2f92502682569cb';
+import { surface, box, phone, controls, monitorStand, reach } from './devices.js?v=c2f92502682569cb';
+import { secondsPerItem } from './order_screen.js?v=c2f92502682569cb';
+import { workScreens, reviewAt, reviewCycle } from './work_screens.js?v=c2f92502682569cb';
 
 const pi=Math.PI;
 const blend=(a,b,t)=>a+(b-a)*t;
@@ -161,11 +161,8 @@ function buildStation(parent){
   const {files,cup,cupShadow}=accessories(desk,shade);
   const {seat,back}=chair(parent,shade);
   const screens=workScreens(main.screen,aux.screen,mobile.screen);
-  const glow=new PointLight(0xffbba3,.08,1.45);
-  parent.add(glow);
-  glow.position.set(-.16,1.06,.44);
   shadow(desk,shade,0,0,.672,2.23,1.49);
-  return {desk,input,main,aux,dock,cup,cupShadow,files,seat,back,glow,screens,heelShadow};
+  return {desk,input,main,aux,dock,cup,cupShadow,files,seat,back,screens,heelShadow};
 }
 
 // 종아리의 중립 자세에서 이미 꺾인 각도까지 반영한 무릎과 발목 회전
@@ -212,12 +209,11 @@ function hands(joints,side,chairZ,rest,clock,click,cup,offset,grip){
 
 // 목록에서는 의자와 찻잔만 남겨 작업 결과를 지켜보는 자세
 function lounge(model,actor,joints,pose,eyes,smiles,still,clock,sit,look){
-  const {desk,seat,back,cup,cupShadow,glow}=model;
+  const {desk,seat,back,cup,cupShadow}=model;
   const {focus,sip,yawn,stretch,doze,yaw,pitch,turn,nod}=look;
   const breath=still?0:Math.sin(clock*1.76);
   const rest=doze+.42*yawn;
   desk.visible=false;
-  glow.intensity=0;
   seat.visible=true;
   seat.rotation.y=actor.rotation.y=turn;
   seat.position.z=-.65*(1-ease(sit,0,.82));
@@ -268,7 +264,7 @@ function lounge(model,actor,joints,pose,eyes,smiles,still,clock,sit,look){
   }
 }
 
-export function createWorkstation(world,joints,pose){
+export function createWorkstation(world,joints,pose,light){
   const root=new Group();
   root.visible=false;
   world.add(root);
@@ -287,7 +283,7 @@ export function createWorkstation(world,joints,pose){
     }
     root.visible=true;
     model ||= buildStation(root);
-    const {desk,input,main,aux,dock,cup,cupShadow,files,seat,back,glow,screens}=model;
+    const {desk,input,main,aux,dock,cup,cupShadow,files,seat,back,screens}=model;
     if(look){
       root.position.z=0;
       lounge(model,actor,joints,pose,eyes,smiles,still,t,approach,look);
@@ -342,8 +338,10 @@ export function createWorkstation(world,joints,pose){
     main.pivot.position.set(team?-.023:.102,top,team?.941:order?.9:.815);
     main.pivot.rotation.y=team?.64:.87;
     main.pivot.scale.setScalar(team?.97:1.06);
-    glow.color.setHex(shorts?0xffb48a:team?0xc3b6ff:0xb3dbff);
-    glow.intensity=(shorts?.07:.11)*sit;
+    light.color.setHex(shorts?0xffb48a:team?0xc3b6ff:0xb3dbff);
+    light.distance=1.45;
+    light.intensity=(shorts?.07:.11)*sit;
+    light.position.set(-.16,1.06,root.position.z+.44);
     input.board.position.x=shorts?.139:.067;
     input.board.position.z=shorts?.466:.334;
     input.mouse.position.z=shorts?.409:.305;
@@ -398,5 +396,13 @@ export function createWorkstation(world,joints,pose){
       lift:shorts?.83:blend(.94-(team?.54:.65)*focus,.39,inspect)
     };
   }
-  return {update};
+  return {update,*prepare(){
+    model ||= buildStation(root);
+    yield root;
+    // 모니터 글자는 처음 그릴 때 가장 느려 미리 한 번 그림
+    for(const key of ['polpoland','shorts-pipeline','order-options']){
+      model.screens(key,0);
+      yield root;
+    }
+  }};
 }
