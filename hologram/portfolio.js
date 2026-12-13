@@ -1,7 +1,7 @@
 import { playTheme } from './supernova_music.js?v=c2f92502682569cb';
 import { projects } from '../projects.js?v=c2f92502682569cb';
 import { createWheelGesture } from '../wheel_gesture.js?v=9d235716d04ab273';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=c2f92502682569cb';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=f2d3ddc7b10ae6d6';
 import { previewPoster, playPreview, resetPreview } from '../previews.js?v=c2f92502682569cb';
 import { makeMedia, preparePoster } from './work_previews.js?v=c2f92502682569cb';
 import { gameCover, loadCovers } from './game_covers.js?v=c2f92502682569cb';
@@ -268,6 +268,7 @@ function restoreLegacyAddress(){
   history.replaceState(null,'',url);
 }
 function show(){
+  stopTurn();
   restoreLegacyAddress();
   const [tab,slug,subpage]=location.hash.slice(1).split('/');
   const before=current;
@@ -356,12 +357,54 @@ gallery.addEventListener('click',event=>{
   show();
   chime(true);
 });
-function advance(direction) {
-  if (!current || section) return;
-  const index=(list.indexOf(current)+direction+list.length)%list.length;
-  history.replaceState(history.state,'','#'+group+'/'+list[index].id);
+const character=$('#character');
+const exitTime=.12;
+let turn;
+function stopTurn(){
+  if(!turn) return;
+  turn=null;
+  character.style.opacity=content.style.opacity=content.style.transform='';
+}
+function switchWork(work){
+  history.replaceState(history.state,'','#'+group+'/'+work.id);
   show();
   chime(true);
+}
+function advance(direction) {
+  if(!current||section) return;
+  const index=list.indexOf(turn?.next||current);
+  const next=list[(index+direction+list.length)%list.length];
+  if(next===current) return stopTurn();
+  if(!actor||reduce.matches) return switchWork(next);
+  // 빠르게 다시 넘겨도 이미 시작한 동작은 처음부터 재생하지 않는다.
+  if(turn?.next) turn.next=next;
+  else turn={direction,next,start:performance.now()};
+}
+// 전환 초반에는 기존 장면을 밀어내고, 새 장면과 글은 조금씩 시차를 두고 감쇠한다.
+function spring(t){
+  return Math.exp(-8.6*t)*(Math.cos(17*t)+.13*Math.sin(17*t));
+}
+function turnFrame(ms){
+  if(!turn) return 0;
+  const {direction,next,start}=turn;
+  let t=Math.max(0,(ms-start)/1000);
+  if(next&&(t>=exitTime||reduce.matches)){
+    switchWork(next);
+    turn={direction,start:ms};
+    t=0;
+  }
+  if(reduce.matches||t>=.64){
+    stopTurn();
+    return 0;
+  }
+  const leaving=!!turn.next;
+  const push=(t/exitTime)**2;
+  const scene=leaving?-push:spring(t);
+  const text=leaving?-push:spring(Math.max(0,t-.032));
+  character.style.opacity=leaving?1-.88*push:.12+.88*Math.min(1,t/.125);
+  content.style.opacity=leaving?1-push:Math.min(1,Math.max(0,t-.032)/.115);
+  content.style.transform='translateY('+(direction*text*8)+'dvh) scale('+(1-.07*(leaving?push:text))+')';
+  return scene*direction;
 }
 function closePanel(all=false){
   if (!current) return;
@@ -456,6 +499,7 @@ function draw(ms){
   requestAnimationFrame(draw);
   if(ms-last<(reduce.matches?90:15)) return;
   last=ms;
+  const shift=turnFrame(ms);
   const key=selection();
   const elapsed=ms/1000-entered;
   if(section&&elapsed>1)return;
@@ -463,7 +507,7 @@ function draw(ms){
   if(review&&!lastNotice) chime(true);
   lastNotice=review;
   const active=actor.draw(ms/1000,{
-    still:reduce.matches,cards,
+    still:reduce.matches,cards,shift,
     key, section, era, playing, working:current?.group==='tools'&&!section, elapsed, hovered,
     x:pointer.x, y:pointer.y, angle:pointer.angle,
     mobile:vertical.matches, aspect:innerWidth/innerHeight
@@ -476,7 +520,7 @@ function draw(ms){
   }
 }
 show();
-createActor($('#character'),$('.actor')).then(result=>{
+createActor(character,$('.actor')).then(result=>{
   actor=result;
   entered=performance.now()/1000;
   requestAnimationFrame(draw);

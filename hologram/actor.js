@@ -335,6 +335,12 @@ export async function createActor(canvas,anchor) {
     frame.z+=.295*atDesk;
     frame.lift+=1.14*atDesk;
     frame.lift+=towards('parallax',inList?(toolList?.86:0)-.175*target.y:0,4);
+    // 캔버스 가장자리가 드러나지 않도록 카메라 안에서 시연 장면을 넘긴다.
+    if(target.shift){
+      frame.cy+=h*(mobile?.092:.18)*target.shift;
+      frame.height*=1+.16*target.shift**2;
+      frame.angle+=.075*target.shift;
+    }
     camera.position.set(frame.x+Math.sin(frame.angle)*frame.distance,frame.y+frame.lift,
       frame.z+Math.cos(frame.angle)*frame.distance);
     camera.lookAt(frame.x,frame.y,frame.z);
