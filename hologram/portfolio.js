@@ -405,6 +405,7 @@ gallery.addEventListener('click',event=>{
 });
 const character=$('#character');
 const exitTime=.12;
+const turnDurationScale=1.2;
 let turn;
 function stopTurn(){
   if(!turn) return;
@@ -433,7 +434,7 @@ function spring(t){
 function turnFrame(ms){
   if(!turn) return 0;
   const {direction,next,start}=turn;
-  let t=Math.max(0,(ms-start)/1000);
+  let t=Math.max(0,(ms-start)/(1000*turnDurationScale));
   if(next&&(t>=exitTime||reduce.matches)){
     switchWork(next);
     turn={direction,start:ms};
