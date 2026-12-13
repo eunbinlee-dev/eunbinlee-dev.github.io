@@ -1,5 +1,6 @@
 import { playTheme } from './supernova_music.js?v=c2f92502682569cb';
 import { projects } from '../projects.js?v=c2f92502682569cb';
+import { createWheelGesture } from '../wheel_gesture.js?v=9d235716d04ab273';
 import { createActor, shots, portraits, gameOrder } from './actor.js?v=c2f92502682569cb';
 import { previewPoster, playPreview, resetPreview } from '../previews.js?v=c2f92502682569cb';
 import { makeMedia, preparePoster } from './work_previews.js?v=c2f92502682569cb';
@@ -417,14 +418,37 @@ window.addEventListener('pointermove',e=>{
   root.style.setProperty('--x',pointer.x*6+'px');
   root.style.setProperty('--y',pointer.y*4+'px');
 },{passive:true});
-let swipe;
-panel.addEventListener('touchstart',event=>{
-  swipe=current&&event.touches.length===1?event.touches[0]:null;
+// 시연 장면과 소개 영역에서만 작품을 넘기고, 긴 설명은 직접 스크롤한다.
+function canScrollProjects(target){
+  return current&&!section&&!(content.contains(target)&&content.scrollHeight>content.clientHeight+1);
+}
+const projectWheel=createWheelGesture();
+root.addEventListener('wheel',event=>{
+  if(event.defaultPrevented||event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||
+     !canScrollProjects(event.target)) return;
+  const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
+  if(!event.deltaY||Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
+  const direction=projectWheel(event.deltaY*unit,event.timeStamp);
+  if(direction) advance(direction);
 },{passive:true});
-panel.addEventListener('touchend',event=>{
-  const end=event.changedTouches[0];
-  if(swipe&&Math.abs(end.clientX-swipe.clientX)>55&&Math.abs(end.clientY-swipe.clientY)<35) advance(end.clientX<swipe.clientX?1:-1);
+
+let swipe;
+root.addEventListener('touchstart',event=>{
+  swipe=current&&!section&&event.touches.length===1&&!greet.contains(event.target)
+    ?event.touches[0]:null;
+},{passive:true});
+root.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
+root.addEventListener('touchend',event=>{
+  const start=swipe;
   swipe=null;
+  if(!start||event.touches.length||window.visualViewport?.scale>1) return;
+  const end=event.changedTouches[0];
+  const dx=start.clientX-end.clientX, dy=start.clientY-end.clientY;
+  if(Math.abs(dy)>55&&Math.abs(dy)>Math.abs(dx)*1.4&&canScrollProjects(event.target)){
+    advance(Math.sign(dy));
+  }else if(panel.contains(event.target)&&Math.abs(dx)>55&&Math.abs(dy)<35){
+    advance(Math.sign(dx));
+  }
 },{passive:true});
 
 let last=0, lastNotice;

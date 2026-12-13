@@ -392,6 +392,7 @@ footer .round{width:44px;height:44px;font-size:14px;background:#14121588;border:
 }
 
 /* 작품을 넘겨도 제목과 조작부는 같은 위치 유지 */
+:root:has(#room.showcase){overscroll-behavior-y:none}
 #room.showcase.expanded:not(.reading){--center:32%}
 #room.showcase #panel{top:51%;left:80%;width:min(32vw,560px);padding:0}
 .showcase .headline{display:flex;min-height:2.4em;margin-bottom:1.2em}
