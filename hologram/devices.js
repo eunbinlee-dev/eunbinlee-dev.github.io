@@ -2,7 +2,7 @@ import {
   Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, RoundedBoxGeometry, PlaneGeometry,
   Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, TextureLoader,
   LinearFilter, SRGBColorSpace
-} from './vendor/three.js?v=2ae157c91929dd2a';
+} from './vendor/three.js?v=933c96d9fab9b37b';
 
 const sources={
   odie:{type:'pc',still:'odie/combat-frame.webp',second:'odie/minigame-rail.webp'},

@@ -1,9 +1,9 @@
-import { mountReelPlayback } from "../detail/reel_playback.js?v=2ae157c91929dd2a";
-import { mountSoftCatch } from "../detail/soft_catch.js?v=2ae157c91929dd2a";
-import { mountIsoMap } from "./iso_map.js?v=2ae157c91929dd2a";
-import { applyFigureProgress, createStoryFigures } from "./figures.js?v=2ae157c91929dd2a";
-import { nodes } from "./map_content.js?v=2ae157c91929dd2a";
-import { mountMapGlassStyle } from "./map_styles.js?v=2ae157c91929dd2a";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=933c96d9fab9b37b";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=933c96d9fab9b37b";
+import { mountIsoMap } from "./iso_map.js?v=933c96d9fab9b37b";
+import { applyFigureProgress, createStoryFigures } from "./figures.js?v=933c96d9fab9b37b";
+import { nodes } from "./map_content.js?v=933c96d9fab9b37b";
+import { mountMapGlassStyle } from "./map_styles.js?v=933c96d9fab9b37b";
 
 const PLAY_MEDIA = {
   video: "",
