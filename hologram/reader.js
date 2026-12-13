@@ -1,0 +1,392 @@
+import { mountStructure, mountDrawing } from './structure.js?v=2ae157c91929dd2a';
+import { loadArt } from './work_screens.js?v=2ae157c91929dd2a';
+import { makeMedia, programStill } from './work_previews.js?v=2ae157c91929dd2a';
+import { playPreview, resetPreview } from '../previews.js?v=2ae157c91929dd2a';
+// 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
+const host=document.querySelector('#reader');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const file=path=>path.startsWith('data:')?path:'/assets/'+path;
+const icon=id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const directories={
+  odie:'odie', centient:'centient', 'happy-cat':'cat', 'burn-my-nest':'burn',
+  companion:'companion', polpoland:'polpoland', 'order-options':'order', 'shorts-pipeline':'shorts'
+};
+const tabs={overview:'소개',map:'전체 구성',build:'핵심 구현'};
+const synopsis={
+  odie:['숲속 철로를 달리며 몬스터와 맞서는 2D 액션 게임','플레이어와 몬스터가 같은 이동과 전투 규칙을 씁니다. 맵을 옮겨도 체크포인트에서 모험을 이어갑니다.'],
+  centient:['1980년대 서울을 배경으로 한 3D 게임과 멀티플레이 웹 데모','Unity로 만든 동네를 웹에서도 엽니다. 같은 방의 시간과 축구 경기 판정은 서버에서 맞춥니다.'],
+  'burn-my-nest':['기억을 맞추고 잔을 채우며 이어가는 이야기','원화를 조작 가능한 레이어로 나누고, 손동작이 끝나는 순간 다음 장면으로 이어집니다.'],
+  'happy-cat':['아픈 고양이를 돌보고 새 가족을 찾아주는 육성 게임','고양이가 쉴 곳을 고르고 가구를 사용합니다. 게임을 꺼 둔 동안의 변화도 다음 접속 때 반영합니다.'],
+  companion:['AI 캐릭터와 통화하고 리듬 게임을 즐기는 모바일 앱','앱에서 게임을 실행하고 점수를 랭킹에 반영합니다. 통화할 때는 Unity가 캐릭터의 표정과 동작을 맡습니다.'],
+  polpoland:['사람과 AI가 같은 보드에서 일하는 협업 도구','보드에서 AI에 조사를 맡기면 작업 PC가 실행합니다. 결과가 올라오면 웹과 휴대폰에서 검토할 수 있습니다.'],
+  'shorts-pipeline':['대본부터 예약 게시까지 이어지는 쇼츠 제작 도구','장면과 음성을 합쳐 영상을 만듭니다. 수정할 장면만 다시 만들고 사람이 승인한 영상만 게시합니다.'],
+  'order-options':['발주서에 맞는 최저가 상품을 쇼핑몰별로 장바구니에 담는 앱','품번과 옵션으로 재고를 찾고 배송비와 할인을 반영해 비교합니다. 조건이 불분명한 상품은 검토 대상으로 남깁니다.']
+};
+const topics={
+  odie:{state:'입력 순서와 행동 우선순위',hit:'공격 한 번에 한 번만 타격',monster:'몬스터의 탐지와 추격',travel:'Tiled 맵과 장면 전환',save:'체크포인트에서 이어하기'},
+  centient:{export:'Unity 장면을 웹으로 옮기기',resume:'이야기 중단 지점 복구',borrow:'연출 중 캐릭터 제어',save:'저장 데이터와 복귀 위치',authority:'실시간 경기 판정과 복구',hosting:'서버 배치와 지연 시간 개선'},
+  'burn-my-nest':{layout:'원화 레이어 자동 배치',boundary:'AI 원화 제작과 검수',tools:'장면 조립과 챕터 테스트',rotate:'손잡이 회전 보정',drop:'퍼즐 조각의 위치 판정',progress:'진행 기록과 이어하기'},
+  'happy-cat':{palette:'고양이 외형 조합',ai:'자율 행동과 가구 선택',save:'저장과 오프라인 시간 계산',reward:'광고 보상과 스토어 연동'},
+  companion:{contract:'앱과 게임 간 메시지 전달',roundtrip:'점수 중복 전송 방지',lifecycle:'Unity 통화 화면 재사용',version:'이전 통화의 이벤트 분리'},
+  polpoland:{hub:'사람과 AI의 접근 권한',conflict:'같은 카드의 동시 수정',sync:'바뀐 보드만 실시간 동기화',failover:'작업 PC 장애 시 자동 인계',evidence:'AI 조사 결과의 근거 검증'},
+  'shorts-pipeline':{ledger:'제작 단계별 상태 관리',comfy:'GPU 작업 배정과 복구',regen:'수정할 장면만 다시 생성',timing:'음성 길이와 장면 동기화',approve:'최종 검수와 원본 백업',publish:'중복 없는 예약 업로드'},
+  'order-options':{intake:'중복 발주 방지와 작업 저장',collect:'판매처 검색과 가격 필터',evidence:'AI 옵션 판독과 재확인',cart:'중복 담기 방지와 금액 확인',settlement:'출고 연동과 매출 정산'}
+};
+const textBlock = text => text.map(line=>'<p>'+line+'</p>').join('');
+let session,clearBlock;
+const cache=new Map();
+
+async function contentFor(work){
+  const folder=directories[work.id];
+  const module=name=>import('../'+folder+'/'+name+'.js'+new URL(import.meta.url).search);
+  if(folder==='odie' || folder==='cat'){
+    const cat=folder==='cat';
+    const [page,diagram,anim,map]=await Promise.all([
+      module(cat?'jacket':'page'),module(cat?'jacket_figures':'figures'),module('figures'),module('map_content')
+    ]);
+    const {intro,chapters}=cat ? {
+      intro:{
+        summary:[work.summary,'기획, Unity 개발, 픽셀 아트, 사운드를 혼자 맡고 두 앱 스토어에 출시했습니다.'],
+        facts:[['기간',work.period.replace('–','～')],['출시','Google Play, App Store'],['역할','기획부터 출시와 업데이트까지 단독 제작']],
+        stack:['Unity 2D','C#','URP 2D Shader','Easy Save 3','Unity Ads','Aseprite']
+      },
+      chapters:Object.entries(page.catChapterCopy()).map(([id,copy])=>({id,copy}))
+    } : page.odieContent();
+    return {overview:intro,map,chapters,draw(ch){
+      const figs=diagram.createStoryFigures(ch.id);
+      return figs.map((figure,i)=>({figure,text:figs.length>1?[ch.copy[i]]:ch.copy}));
+    },paint(figure,t){
+      anim.applyFigureProgress(figure,t);
+      diagram.applyDeepFigureExtras?.(figure,t);
+    }};
+  }
+  if(folder==='burn'){
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=2ae157c91929dd2a')]);
+    const data=page.burnContent();
+    return {overview:data,map:data.map.content,chapters:data.chapters,
+      draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
+  }
+  const [data,art]=await Promise.all([module('content'),module('figures')]);
+  return {overview:data.overview,map:data,chapters:data.chapters,
+    draw:ch=>ch.blocks.map(b=>({text:b.text,figure:art.createFigure(b.fig)})),paint:art.applyFigureProgress};
+}
+function stop(){
+  session?.abort();
+  clearBlock=null;
+  host.querySelectorAll('video').forEach(v=>v.pause());
+  host.querySelectorAll('.work-media').forEach(resetPreview);
+}
+export function hideReader(){
+  if(host.hidden) return;
+  stop();
+  host.hidden=true;
+  host.replaceChildren();
+}
+export function clearSelection(){
+  return clearBlock?.();
+}
+
+function overview(work,data,area,play){
+  const {facts,stack,summary}=data.overview;
+  area.innerHTML=`<div class="overview">
+    <div class="spec">
+      <h2 id="book-title">${work.title}</h2>
+      <p>${synopsis[work.id][0]}</p>
+      <dl>${facts.map(([k,v])=>'<dt>'+k+'</dt><dd>'+v.replaceAll(/ *· */g,', ')+'</dd>').join('')}
+      <dt>기술</dt><dd class="technologies">${stack.map(t=>'<span>'+t+'</span>').join('')}</dd></dl>
+    </div>
+    <div class="showreel"></div>
+  </div>`;
+  const extra=summary.slice(1).join(' ');
+  if(work.ai||extra){
+    const note=document.createElement('section');
+    note.className='credit';
+    note.innerHTML='<h3>'+(work.ai?'담당 작업과 AI 활용':'담당 작업')+'</h3>';
+    if(extra)note.innerHTML+='<p>'+extra+'</p>';
+    if(work.ai)note.innerHTML+='<dl><dt>AI 활용</dt><dd>'+work.ai.tool.join(', ')+'</dd><dt>직접 담당</dt><dd>'+work.ai.self.join('. ')+'</dd></dl>';
+    area.querySelector('.spec').append(note);
+  }
+  demo(work,area.querySelector('.showreel'),play);
+}
+
+function demo(work,area,play){
+  const scenes=[...work.parts];
+  const cat=work.id==='happy-cat';
+  const order=work.id==='order-options';
+  if(cat || order) scenes.unshift(cat?
+    {title:'고양이 돌보기',image:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4',text:work.summary}:
+    {title:'발주 옵션 비교와 출고 관리 시안',image:'automation/order_console.webp',video:'automation/order_console.mp4',text:work.summary+' 주문 관리와 송장 등록은 가상 데이터를 사용한 확장 시안입니다.'});
+  if(work.id==='odie') scenes.splice(1,0,{
+    title:'철로 미니게임',image:work.scene.play.image,alt:work.scene.play.caption,text:work.scene.play.caption
+  });
+  if(work.id==='burn-my-nest') scenes.push({title:'잔 채우기',image:'film/pour.webp',text:'화면을 누르고 있는 시간으로 잔에 담기는 양을 조절합니다.'});
+  const motion={
+    odie:'오디와 기차',polpoland:'AI 담당자 배정과 검토 요청', 'shorts-pipeline':'쇼츠 제작과 예약 업로드',
+    'order-options':'쇼핑몰별 장바구니 자동 담기'
+  };
+  if(motion[work.id]) scenes.unshift({title:motion[work.id],image:work.poster,preview:true,text:work.summary});
+  const gallery=document.createElement('div');
+  gallery.className='demo-gallery';
+  area.append(gallery);
+  const controls=document.createElement('div');
+  controls.className='stills';
+  controls.setAttribute('aria-label','시연 장면');
+  const stage=document.createElement('div');
+  gallery.append(stage,controls);
+  stage.className='screen';
+  const copy=document.createElement('div');
+  copy.className='demo-copy';
+  area.append(copy);
+  const show=i=>{
+    const scene=scenes[i];
+    stage.querySelector('video')?.pause();
+    stage.querySelectorAll('.work-media').forEach(resetPreview);
+    stage.replaceChildren();
+    gallery.classList.toggle('tall',Boolean(scene.portrait||scene.video==='seoul/soccer-play.mp4'));
+    stage.style.setProperty('--art','url("'+file(scene.image)+'")');
+    if(scene.preview){
+      const preview=makeMedia(work,true);
+      preview.dataset.id=work.id;
+      const toggle=document.createElement('button');
+      toggle.className='round demo-motion';
+      const run=playing=>{
+        (playing?playPreview:resetPreview)(preview);
+        toggle.ariaLabel=toggle.title=playing?'미리보기 정지':'미리보기 재생';
+        toggle.innerHTML=icon(playing?'pause':'play');
+      };
+      toggle.onclick=()=>run(!preview.classList.contains('is-previewing'));
+      stage.append(preview,toggle);
+      run(!reduced.matches);
+    }else if(scene.video){
+      const art=document.createElement('video');
+      art.loop=art.playsInline=art.controls=art.muted=true;
+      art.src=file(scene.video);
+      art.poster=file(scene.image);
+      art.setAttribute('aria-label',scene.title);
+      stage.append(art);
+      if (!reduced.matches) art.play().catch(()=>{});
+    }else{
+      const art=document.createElement('img');
+      art.src=file(scene.image);
+      art.alt=scene.alt||scene.title;
+      stage.append(art);
+    }
+    controls.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',+button.dataset.index===i));
+    const parts=i===scenes.findLastIndex(s=>s.image)?[scene,...scenes.filter(s=>!s.image)]:[scene];
+    copy.innerHTML=parts.map(part=>'<h3>'+part.title+'</h3><p>'+part.text+'</p>'+
+      (part.steps?'<p class="step-line">'+part.steps.join(' → ')+'</p>':'')).join('');
+  };
+  scenes.forEach((scene,i)=>{
+    if(!scene.image) return;
+    const button=document.createElement('button');
+    button.dataset.index=i;
+    if(work.id==='shorts-pipeline'&&scene.portrait)button.className='short-frame';
+    button.ariaLabel=button.title=scene.title;
+    button.innerHTML='<img src="'+file(scene.image)+'" alt="">';
+    button.onclick=()=>show(i);
+    controls.append(button);
+  });
+  show(play&&order?1:0);
+}
+
+function zoomControl(frame,label){
+  const zoom=document.createElement('button');
+  zoom.type='button';
+  zoom.className='round zoom-map';
+  zoom.innerHTML='<svg aria-hidden="true"><circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6M7 10h6"/><path class="vertical" d="M10 7v6"/></svg>';
+  const set=large=>{
+    frame.classList.toggle('magnified',large);
+    zoom.setAttribute('aria-pressed',large);
+    zoom.title=zoom.ariaLabel=label+(large?' 축소':' 확대');
+    if(large){
+      frame.scrollLeft=(frame.scrollWidth-frame.clientWidth)*.5;
+      frame.scrollTop=(frame.scrollHeight-frame.clientHeight)*.5;
+    }
+  };
+  zoom.onclick=()=>set(!frame.classList.contains('magnified'));
+  frame.after(zoom);
+  set(false);
+}
+
+async function structure(work,data,area,signal){
+  area.innerHTML=`<div class="structure-intro"><h3>전체 구성</h3>
+      <p>${synopsis[work.id][1]}</p></div>
+    <div class="drawing">
+      <div class="map-window"><div class="architecture"></div></div>
+    </div>
+    <div class="node-note" aria-live="polite"></div>`;
+  const note=area.querySelector('.node-note');
+  const frame=area.querySelector('.map-window');
+  zoomControl(frame,'구성도');
+  const clear=await mountStructure(frame.firstElementChild,directories[work.id],data,signal,node=>{
+    note.replaceChildren();
+    if(!node)return;
+    const title=document.createElement('h4');
+    title.textContent=node.label;
+    const close=document.createElement('button');
+    close.className='round';
+    close.title=close.ariaLabel='설명 닫기';
+    close.innerHTML=icon('cross');
+    close.onclick=clearSelection;
+    const body=document.createElement('p');
+    body.textContent=node.text;
+    note.append(title,close,body);
+    const shot=data.map.shots?.[node.id];
+    if(shot){
+      const image=document.createElement('img');
+      image.alt=shot.alt;
+      image.src=new URL(shot.src,new URL('../',import.meta.url)).href;
+      note.append(image);
+    }
+    if(node.code){
+      const sub=document.createElement('small');
+      sub.textContent=node.code;
+      note.append(sub);
+    }
+  });
+  if(!signal.aborted)clearBlock=clear;
+}
+
+function implementations(work,data,area,signal){
+  area.innerHTML='<h3>핵심 구현</h3><div class="chapters"></div>';
+  const chapters=area.lastElementChild;
+  // 본문은 한 번에 배치하고 도식의 움직임만 화면에 들어올 때 시작
+  const figures=new WeakMap();
+  const observer=new IntersectionObserver(entries=>{
+    for(const {target,isIntersecting} of entries){
+      if(!isIntersecting||signal.aborted)continue;
+      observer.unobserve(target);
+      const figure=figures.get(target);
+      let start;
+      function tick(now){
+        if(signal.aborted)return;
+        start??=now;
+        const p=reduced.matches?1:Math.min(1,(now-start)/1250);
+        data.paint(figure,p);
+        if(p<1)requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  },{root:area.parentElement});
+  signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+  const draw=async(ch,el)=>{
+    for(const {figure,text} of data.draw(ch)){
+      const scroll=document.createElement('div');
+      scroll.className='diagram';
+      scroll.tabIndex=0;
+      const drawing=document.createElement('div');
+      scroll.append(drawing);
+      const wrap=document.createElement('div');
+      wrap.className='figure-wrap';
+      wrap.append(scroll);
+      el.append(wrap);
+      zoomControl(scroll,'도식');
+      el.insertAdjacentHTML('beforeend',textBlock(text));
+      await mountDrawing(drawing,directories[work.id],figure);
+      if(signal.aborted)return;
+      data.paint(figure,reduced.matches?1:0);
+      if(!reduced.matches){
+        figures.set(scroll,figure);
+        observer.observe(scroll);
+      }
+    }
+  };
+  data.chapters.forEach((ch,i)=>{
+    const row=document.createElement('section');
+    row.dataset.chapter=ch.id;
+    const title=topics[work.id]?.[ch.id]||ch.title;
+    row.innerHTML='<h4><span>'+String(i+1).padStart(2,'0')+'</span>'+title+'</h4>';
+    chapters.append(row);
+    draw(ch,row).catch(error=>{
+      if(signal.aborted)return;
+      console.error(error);
+      row.insertAdjacentHTML('beforeend','<p>구현 도식을 불러오지 못했습니다.</p>');
+    });
+  });
+}
+
+function navigate(area,section,change){
+  const sections=[...area.children];
+  const buttons=[...host.querySelectorAll('[data-section]')];
+  let selected='';
+  const activate=key=>{
+    if(selected===key)return;
+    selected=key;
+    host.classList.toggle('past-intro',key!=='overview');
+    buttons.forEach(button=>{
+      if(button.dataset.section===key)button.setAttribute('aria-current','location');
+      else button.removeAttribute('aria-current');
+    });
+    if(section!=='play'||key!=='overview')change(key);
+    section=key;
+  };
+  const scrollTo=(key,smooth)=>{
+    const item=sections.find(s=>s.dataset.part===key)||sections[0];
+    const chapter=location.hash.split('/')[3];
+    const target=key==='play'?area.querySelector('.showreel'):
+      key==='build'&&chapter?[...item.querySelectorAll('[data-chapter]')].find(el=>el.dataset.chapter===chapter):null;
+    const top=target?target.getBoundingClientRect().top-area.getBoundingClientRect().top+area.scrollTop:item.offsetTop;
+    area.scrollTo({top,behavior:smooth&&!reduced.matches?'smooth':'instant'});
+    activate(item.dataset.part);
+  };
+  buttons.forEach(button=>button.onclick=()=>scrollTo(button.dataset.section,true));
+  area.onscroll=()=>{
+    if(!area.isConnected)return;
+    const end=area.scrollHeight-area.scrollTop-area.clientHeight<3;
+    const shown=sections.findLast(s=>s.offsetTop<=area.scrollTop+area.clientHeight*.25);
+    activate(end?'build':shown?.dataset.part||'overview');
+  };
+  scrollTo(section,false);
+}
+
+export async function openReader(work,section,change,exit,close){
+  stop();
+  session=new AbortController();
+  const {signal}=session;
+  host.classList.remove('past-intro');
+  host.hidden=false;
+  host.innerHTML=`<div class="book-head"><div>
+    <button class="round return" title="소개 창으로 돌아가기" aria-label="소개 창으로 돌아가기">${icon('arrow')}</button>
+    <span class="running-title" aria-hidden="true">${work.title}</span>
+    <div class="book-tabs">${Object.entries(tabs).map(([t,name])=>'<button data-section="'+t+'">'+name+'</button>').join('')}</div>
+    <button class="round dismiss" title="작품 닫기" aria-label="작품 닫기">${icon('cross')}</button>
+  </div></div><div class="page-body" tabindex="0" aria-label="${work.title} 상세 내용" aria-busy="true"></div>`;
+  host.querySelector('.return').onclick=exit;
+  host.querySelector('.dismiss').onclick=close;
+  const area=host.querySelector('.page-body');
+  host.focus({preventScroll:true});
+  try{
+    if(!cache.has(work.id)) cache.set(work.id,contentFor(work));
+    const setup=work.group==='tools'?loadArt(work.id):null;
+    const [data]=await Promise.all([cache.get(work.id),document.fonts.ready,setup]);
+    if(signal.aborted)return;
+    if(work.group==='tools'){
+      work={...work,poster:programStill(work.id)};
+      if(work.id==='shorts-pipeline'){
+        work.parts=work.parts.map((part,i)=>({...part,image:programStill(work.id,i?1:.2),
+          alt:i?'제목과 자막을 합성한 지구 쇼츠 표지':'지구를 주제로 한 쇼츠 예시 장면'}));
+      }
+    }
+    area.innerHTML=Object.keys(tabs).map(key=>'<section data-part="'+key+'"></section>').join('');
+    const [intro,plan,build]=area.children;
+    overview(work,data,intro,section==='play');
+    implementations(work,data,build,signal);
+    try{
+      await structure(work,data,plan,signal);
+    }catch(error){
+      if(signal.aborted)return;
+      console.error(error);
+      plan.querySelector('.drawing').innerHTML='<p>구성도를 불러오지 못했습니다.</p>';
+    }
+    if(signal.aborted)return;
+    navigate(area,section,change);
+  }catch(error){
+    if(signal.aborted)return;
+    cache.delete(work.id);
+    console.error(error);
+    area.innerHTML='<p>내용을 불러오지 못했습니다.</p><button class="more">다시 불러오기</button>';
+    area.querySelector('button').onclick=()=>openReader(work,section,change,exit,close);
+  }finally{
+    area.removeAttribute('aria-busy');
+  }
+}

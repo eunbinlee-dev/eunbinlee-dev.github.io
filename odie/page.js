@@ -1,9 +1,9 @@
-import { mountReelPlayback } from "../detail/reel_playback.js?v=0c2268aab95deed4";
-import { mountSoftCatch } from "../detail/soft_catch.js?v=0c2268aab95deed4";
-import { mountIsoMap } from "./iso_map.js?v=0c2268aab95deed4";
-import { applyFigureProgress, createStoryFigures } from "./figures.js?v=0c2268aab95deed4";
-import { nodes } from "./map_content.js?v=0c2268aab95deed4";
-import { mountMapGlassStyle } from "./map_styles.js?v=0c2268aab95deed4";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=2ae157c91929dd2a";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=2ae157c91929dd2a";
+import { mountIsoMap } from "./iso_map.js?v=2ae157c91929dd2a";
+import { applyFigureProgress, createStoryFigures } from "./figures.js?v=2ae157c91929dd2a";
+import { nodes } from "./map_content.js?v=2ae157c91929dd2a";
+import { mountMapGlassStyle } from "./map_styles.js?v=2ae157c91929dd2a";
 
 const PLAY_MEDIA = {
   video: "",
@@ -11,23 +11,7 @@ const PLAY_MEDIA = {
 };
 const COVER = { src: "/assets/odie/cover-train-012.jpg", width: 1920, height: 1080, focusX: .5, focusY: .8 };
 
-export function mount(view) {
-  const host = document.querySelector("#odie-arch");
-  const sheet = host.closest(".odie-page");
-  const bar = sheet.querySelector(".sheet-bar");
-  const hasPlay = Boolean(PLAY_MEDIA.video);
-  if (!hasPlay) {
-    sheet.classList.add("no-play");
-    bar.querySelector('nav a[href="#play"]')?.remove();
-  }
-  const nav = [...bar.querySelectorAll("nav a")];
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const wide = matchMedia("(min-width: 1080px) and (min-height: 580px)");
-  const mapWide = matchMedia("(min-width: 1080px)");
-  const clamp = n => Math.max(0, Math.min(1, n));
-  const mix = (a, b, t) => a + (b - a) * t;
-  const ease = t => t * t * (3 - 2 * t);
-  const element = (tag, className) => Object.assign(document.createElement(tag), { className });
+export function odieContent() {
   const code = s => `<code class="hc-code">${s}</code>`;
   const nowrap = s => `<span class="hc-nowrap">${s}</span>`;
 
@@ -79,6 +63,27 @@ export function mount(view) {
       ]
     }
   ];
+  return { intro, chapters };
+}
+
+export function mount(view) {
+  const host = document.querySelector("#odie-arch");
+  const sheet = host.closest(".odie-page");
+  const bar = sheet.querySelector(".sheet-bar");
+  const hasPlay = Boolean(PLAY_MEDIA.video);
+  if (!hasPlay) {
+    sheet.classList.add("no-play");
+    bar.querySelector('nav a[href="#play"]')?.remove();
+  }
+  const nav = [...bar.querySelectorAll("nav a")];
+  const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const wide = matchMedia("(min-width: 1080px) and (min-height: 580px)");
+  const mapWide = matchMedia("(min-width: 1080px)");
+  const clamp = n => Math.max(0, Math.min(1, n));
+  const mix = (a, b, t) => a + (b - a) * t;
+  const ease = t => t * t * (3 - 2 * t);
+  const element = (tag, className) => Object.assign(document.createElement(tag), { className });
+  const { intro, chapters } = odieContent();
   const figureDurations = { state: 1500, buffer: 1350, hit: 1400, monster: 1500, travel: 1650, checkpoint: 1400 };
 
   /* ── 문서 골격 ───────────────────────────────────────────────────────────── */

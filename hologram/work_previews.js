@@ -1,0 +1,72 @@
+import { paper, shortPreview } from './work_art.js?v=2ae157c91929dd2a';
+import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=2ae157c91929dd2a';
+import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=2ae157c91929dd2a';
+import { makePreview } from '../previews.js?v=2ae157c91929dd2a';
+
+const descriptions={
+  polpoland:'작업 보드에서 리서치 AI가 트렌드를 조사하는 모습',
+  'shorts-pipeline':'지구를 주제로 만든 쇼츠의 예약 업로드',
+  'order-options':'발주표를 따라 여러 쇼핑몰에서 상품을 찾아 장바구니에 담는 모습'
+};
+const posterTime={polpoland:3.84,'shorts-pipeline':5.05,'order-options':7.82*secondsPerItem};
+
+// 작은 카드와 소개 표지는 핵심 작업만, 기기와 상세 시연은 전체 화면
+function drawPoster(p,id,t){
+  if(id==='polpoland')drawBoardPoster(p,t);
+  else if(id==='order-options')drawOrderPoster(p,t);
+  else drawScreen(p,id,t);
+}
+
+export function makeMedia(work,demo=false,card){
+  if(work.group!=='tools')return makePreview(work);
+  const media=document.createElement('div');
+  media.className='work-media'+(demo?' program-demo':'');
+  media.setAttribute('role','img');
+  media.ariaLabel=demo?work.summary:descriptions[work.id];
+  const p=paper(960,540);
+  media.append(p.canvas);
+  const draw=t=>{
+    if(card)card.time=t;
+    (demo?drawScreen:drawPoster)(p,work.id,t);
+  };
+  let start,request,last=0;
+  const rest=()=>draw(posterTime[work.id]);
+  function frame(now){
+    if(!media.isConnected)return;
+    if(now-last>48){
+      // 첫 프레임의 시각은 재생 요청보다 앞설 수 있음
+      start??=now;
+      const t=(now-start)/1000;
+      const offset=!demo&&work.id!=='shorts-pipeline'?posterTime[work.id]:0;
+      draw(work.id==='polpoland'?(t+offset)%9:t+offset);
+      last=now;
+    }
+    request=requestAnimationFrame(frame);
+  }
+  // 3D 장면과 별도로 재생되는 미리보기는 선택된 카드와 열린 시연만 갱신
+  new MutationObserver(()=>{
+    cancelAnimationFrame(request);
+    if(media.classList.contains('is-previewing')){
+      start=null;
+      request=requestAnimationFrame(frame);
+    }else if(!demo)rest();
+  }).observe(media,{attributes:true,attributeFilter:['class']});
+  rest();
+  Promise.all([document.fonts.ready,loadArt(work.id)]).then(()=>{
+    if(!media.classList.contains('is-previewing'))rest();
+  });
+  return media;
+}
+
+// 상세 소개, 시연 목록, 장면 원화에도 같은 시안 사용
+const stills=new Map();
+export function programStill(id,progress){
+  const key=id+':'+progress;
+  if(stills.has(key))return stills.get(key);
+  const p=progress===undefined?paper(960,540):paper(552,984);
+  if(progress===undefined)drawPoster(p,id,posterTime[id]);
+  else p.local(0,0,2,0,()=>shortPreview(p,0,progress));
+  const url=p.canvas.toDataURL('image/webp',.94);
+  stills.set(key,url);
+  return url;
+}

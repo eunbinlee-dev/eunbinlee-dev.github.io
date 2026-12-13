@@ -1,0 +1,463 @@
+import { playTheme } from './supernova_music.js?v=2ae157c91929dd2a';
+import { projects } from '../projects.js?v=2ae157c91929dd2a';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=2ae157c91929dd2a';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=2ae157c91929dd2a';
+import { makeMedia } from './work_previews.js?v=2ae157c91929dd2a';
+import { gameCover } from './game_covers.js?v=2ae157c91929dd2a';
+import { reviewAt, reviewCycle } from './work_screens.js?v=2ae157c91929dd2a';
+import { openReader, hideReader, clearSelection } from './reader.js?v=2ae157c91929dd2a';
+
+const $ = selector => document.querySelector(selector);
+const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
+const root = $('#room');
+const cards=new Map();
+const originalCovers=new URLSearchParams(location.search).get('covers')==='original';
+let featured='';
+const order=[...gameOrder,'polpoland','shorts-pipeline','order-options'];
+const works=order.map(id=>{
+  const data=projects.find(p=>p.id===id);
+  const work={...data,poster:previewPoster(data)};
+  if(id==='order-options'){
+    work.title='쇼핑몰 발주 자동화 시스템';
+    work.summary='엑셀 발주서와 일치하는 상품 중 재고가 있는 최저가를 찾아 장바구니에 담고 수량과 금액을 다시 확인합니다.';
+  }
+  return work;
+});
+const icon = id=>'<svg aria-hidden="true"><use href="#'+id+'"/></svg>';
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const vertical=matchMedia('(max-aspect-ratio: 4/5), (max-width:659px) and (orientation:portrait)');
+const pointer={x:0,y:0,angle:0};
+let group, current, list, actor, drag, sound;
+let enabled=false;
+let section;
+let playing=false;
+let poseKey='', entered=0, hovered='', era=0;
+const selection=()=>current?.id || group;
+function showCamera(){
+  const key=selection();
+  const shot=key==='career'?portraits[era]:shots[key];
+  root.classList.toggle('timeline',key==='career');
+  root.classList.toggle('coding',key==='career'&&era<3);
+  root.dataset.scene=key;
+  root.dataset.lighting=shot?.lighting||'';
+  root.classList.toggle('closer',Boolean(shot && shot.zoom>1.2 && !section));
+  root.style.setProperty('--glow',shot?.color||'#68efff');
+  const name=key+section+(key==='career'?era:'');
+  if(poseKey!==name){
+    actor?.resetGreeting();
+    poseKey=name;
+    entered=performance.now()/1000;
+  }
+}
+function syncPreviews(){
+  // 기존 표지 두 개는 휴대폰 시연으로 바뀌어 직접 선택할 때만 재생
+  const auto=originalCovers&&(featured==='companion'||featured==='burn-my-nest')?'':featured;
+  const visible=!reduce.matches&&!document.hidden;
+  for(const [id,{media}] of cards){
+    const active=visible&&(group==='tools'||id===(hovered||auto));
+    if(active!==media.classList.contains('is-previewing'))(active?playPreview:resetPreview)(media);
+  }
+}
+document.addEventListener('visibilitychange',syncPreviews);
+reduce.addEventListener('change',syncPreviews);
+
+const snd=$('#audio');
+let stopTheme;
+function syncMusic(){
+  if(enabled && current?.id==='companion' && !section && !document.hidden){
+    stopTheme??=playTheme(sound);
+  }else{
+    stopTheme?.();
+    stopTheme=null;
+  }
+}
+document.addEventListener('visibilitychange',syncMusic);
+function chime(high=false) {
+  if(!enabled||stopTheme) return;
+  const now=sound.currentTime;
+  [high?622:392,high?932:587].forEach((freq,i)=>{
+    const source=sound.createOscillator(), gain=sound.createGain();
+    const t=now+i*.055;
+    source.frequency.value=freq;
+    gain.gain.setValueAtTime(.0001,t);
+    gain.gain.exponentialRampToValueAtTime(.04,t+.012);
+    gain.gain.exponentialRampToValueAtTime(.0001,t+.5);
+    source.connect(gain).connect(sound.destination);
+    source.start(t);
+    source.stop(t+.53);
+  });
+}
+snd.onclick=()=>{
+  sound ||= new AudioContext();
+  sound.resume();
+  enabled=!enabled;
+  snd.innerHTML=icon(enabled?'sound':'muted');
+  snd.ariaLabel=snd.title=enabled?'소리 끄기':'소리 켜기';
+  syncMusic();
+  chime(true);
+};
+
+function exhibit(work,i) {
+  const button=document.createElement('a');
+  button.href='#'+group+'/'+work.id;
+  button.className='exhibit work-item enter';
+  button.dataset.id=work.id;
+  button.setAttribute('aria-label',work.title);
+  button.style.setProperty('--i',i);
+  button.style.setProperty('--tint',shots[work.id].color);
+  button.innerHTML='<div class="frame"><div class="media"></div>'+
+    '<i class="pin" aria-hidden="true"></i><span class="caption">'+work.title+'</span></div>';
+  const card={button,pin:button.querySelector('.pin'),time:0};
+  cards.set(work.id,card);
+  const media=work.group==='games'&&!originalCovers?gameCover(work.id):makeMedia(work,false,card);
+  card.media=media;
+  media.dataset.id=work.id;
+  button.querySelector('.media').append(media);
+  button.addEventListener('animationend',e=>{
+    if(e.animationName==='boot') button.classList.remove('enter');
+  });
+  const indicate=()=>{
+    if(current) return;
+    cards.get(hovered)?.button.classList.remove('selected');
+    hovered=work.id;
+    syncPreviews();
+    gallery.style.setProperty('--reflection',shots[work.id].color);
+    gallery.style.setProperty('--light-x',button.offsetLeft+'px');
+    gallery.classList.add('lit');
+    button.classList.add('selected');
+  };
+  button.onpointerenter=e=>{if(e.pointerType!=='touch')indicate()};
+  button.onfocus=()=>{if(button.matches(':focus-visible'))indicate()};
+  button.onpointerleave=button.onblur=()=>{
+    button.classList.remove('selected');
+    if(hovered===work.id){
+      hovered='';
+      syncPreviews();
+      gallery.classList.remove('lit');
+    }
+  };
+  return button;
+}
+const two=n=>String(n).padStart(2,'0');
+function count(index, total) {
+  footer.hidden=false;
+  $('#counter').innerHTML='<strong>'+two(index+1)+'</strong><i></i>'+two(total);
+  $('#counter').style.setProperty('--progress',100*(index+1)/total+'%');
+}
+const notes={
+  odie:'철로를 달리는 2D 액션 게임의 전투와 맵 전환을 만들었습니다.',
+  centient:'1980년대 서울을 웹에 옮기고 멀티플레이 서버를 만들었습니다.',
+  'burn-my-nest':'터치와 드래그로 이야기를 이어가는 게임을 개발했습니다.',
+  'happy-cat':'픽셀 아트부터 출시까지 혼자 만든 고양이 돌보기 게임입니다.',
+  companion:'앱 안에서 즐기는 리듬 게임과 3D 캐릭터 영상 통화를 만들었습니다.',
+  polpoland:'팀원이 AI에 일을 맡기고 같은 보드에서 결과를 검토합니다.',
+  'shorts-pipeline':'쇼츠의 장면 생성부터 검수 후 예약 게시까지 자동화했습니다.',
+  'order-options':'발주서 순서대로 최저가를 찾아 각 쇼핑몰의 장바구니에 담습니다.'
+};
+function showcase(work){
+  content.innerHTML='<div class="headline"><h2 id="name">'+work.title+'</h2></div>'+
+    '<p class="description">'+notes[work.id]+'</p>'+
+    '<div class="project-actions">'+
+    '<button class="more" id="expand">자세히 보기'+icon('arrow')+'</button></div>';
+  $('#expand').onclick=()=>navigateSection('overview',true);
+}
+function detail(work){
+  content.innerHTML='<div class="headline"><h2 id="name">'+work.title+'</h2></div>'+
+    '<div class="reel"></div><div class="info"><p class="description">'+notes[work.id]+'</p>'+
+    '<button class="more" id="expand">자세히 보기'+icon('arrow')+'</button></div>';
+  $('#expand').onclick=()=>navigateSection('overview',true);
+  const reel=$('.reel');
+  const media=makeMedia(work);
+  media.dataset.id=work.id;
+  reel.append(media);
+  if(!reduce.matches) playPreview(media);
+}
+function navigateSection(tab,push=false){
+  const hash='#'+group+'/'+current.id;
+  if(section&&tab===section)return;
+  const state=push?{...history.state,summary:hash}:history.state;
+  history[push?'pushState':'replaceState'](state,'',hash+(tab?'/'+tab:''));
+  if(section&&tab){section=tab;return;}
+  show();
+  chime(true);
+}
+function exitReader(){
+  if(history.state?.summary==='#'+group+'/'+current.id) history.back();
+  else navigateSection('');
+}
+
+const milestones=[
+  {
+    period:'2025.04 ～ 2026.12',title:'청담미디어',
+    employment:['정규직 ～ 2026.07','프로젝트 협업 ～ 2026.12'],
+    tasks:['Unity 클라이언트 전담과 AI 원화 조립 도구 개발','Supernova 미니게임과 3D 영상 통화 연동','Unity 장면 웹 변환과 멀티플레이 방 서버 구축']
+  },
+  {
+    period:'2023.06 ～ 2025.01',title:'프리랜서',
+    tasks:['쇼핑몰 발주서와 옵션 자동 대조 앱 납품(크몽)','연세대 예방의학교실 연구 앱 호환성 검증과 오류 재현','앱 심사 거절 사유 분석과 양대 스토어 등록 지원']
+  },
+  {
+    period:'2022.12 ～ 2025.01',title:'우리집 행복한 고양이',
+    tasks:['Unity 게임 기획부터 픽셀 아트와 사운드까지 1인 제작','가구 예약과 저장 병합, 광고 보상 복구 구현','Google Play와 App Store 출시 및 업데이트']
+  },
+  {
+    period:'2020.03 졸업',title:'단국대학교',
+    tasks:['소프트웨어학과 학사','정보처리기사']
+  }
+];
+let followScroll;
+function career(){
+  content.innerHTML='<h2 id="name" class="sr-only">이은빈 이력</h2>';
+  const entries=milestones.map(({period,title,employment,tasks},i)=>{
+    const item=document.createElement('section');
+    item.innerHTML='<h3><button><small>'+period+'</small>'+title+'</button></h3>'+
+      (employment?'<p class="employment">'+employment.map(label=>'<span>'+label+'</span>').join('')+'</p>':'')+
+      '<ul>'+tasks.map(task=>'<li>'+task+'</li>').join('')+'</ul>';
+    item.querySelector('button').onclick=()=>goTo(i);
+    content.append(item);
+    return item;
+  });
+  function highlight(i){
+    era=i;
+    showCamera();
+    entries.forEach((el,j)=>{
+      el.classList.toggle('present',i===j);
+      el.querySelector('button').setAttribute('aria-pressed',i===j);
+    });
+  }
+  const middle=el=>el.offsetTop+el.offsetHeight/2;
+  function goTo(i,immediate=false){
+    const item=entries[i];
+    if(!item) return;
+    content.scrollTo({top:middle(item)-content.clientHeight*.47,behavior:reduce.matches||immediate?'instant':'smooth'});
+  }
+  highlight(era);
+  goTo(era,true);
+  content.onscroll=()=>{
+    const y=content.scrollTop+content.clientHeight*.47;
+    const distance=el=>Math.abs(middle(el)-y);
+    const nearest=entries.reduce((a,b)=>distance(a)<distance(b)?a:b);
+    const index=entries.indexOf(nearest);
+    if(index!==era) highlight(index);
+  };
+  followScroll=goTo;
+}
+window.addEventListener('resize',()=>followScroll?.(era,true));
+root.addEventListener('wheel',event=>{
+  if(group!=='career'||event.ctrlKey||content.contains(event.target)) return;
+  content.scrollTop+=event.deltaY;
+},{passive:true});
+
+// 기존 작품별 주소와 본문 위치
+function restoreLegacyAddress(){
+  const url=new URL(location.href);
+  const work=works.find(w=>w.id===url.searchParams.get('project'));
+  if(work){
+    const part=location.hash.slice(1);
+    let target='overview';
+    if(['map','plan','hc-sec-map'].includes(part))target='map';
+    else if(['build','notes','hc-highlights-title','highlights'].includes(part))target='build';
+    else if(/^play($|-)/.test(part))target='play';
+    else if(/^hc-sec-[a-z0-9-]+$/.test(part)&&part!=='hc-sec-overview')target='build/'+part.slice(7);
+    url.searchParams.delete('project');
+    url.hash=work.group+'/'+work.id+'/'+target;
+  }else if(url.hash==='#programs')url.hash='tools';
+  else if(['#history','#intro'].includes(url.hash))url.hash='career';
+  else return;
+  history.replaceState(null,'',url);
+}
+function show(){
+  restoreLegacyAddress();
+  const [tab,slug,subpage]=location.hash.slice(1).split('/');
+  const before=current;
+  const previousSection=section;
+  // 기존 전체 목록의 공유 주소도 각 작품의 분류로 연결
+  const legacyGroup=tab==='all'?works.find(w=>w.id===slug)?.group:null;
+  group=legacyGroup||(['games','tools'].includes(tab)?tab:'career');
+  const historyView=group==='career';
+  list=works.filter(w=>w.group===group);
+  current=list.find(work=>work.id===slug);
+  section=current&&['overview','play','map','build'].includes(subpage)?subpage:'';
+  if(tab==='all'||(slug&&!current)){
+    const path='#'+group+(current?'/'+current.id+(section?'/'+section:''):'');
+    history.replaceState(null,'',path);
+  }
+  syncMusic();
+  const expanded=Boolean(current)||historyView;
+  const switching=before&&current&&!previousSection&&!section;
+  followScroll=null;
+  content.onscroll=null;
+  hovered='';
+  gallery.classList.remove('lit');
+  pointer.angle=0;
+  const presenting=Boolean(current&&!section&&!root.classList.contains('error'));
+  playing=presenting&&group==='games';
+  root.classList.toggle('playing',playing);
+  root.classList.toggle('showcase',presenting);
+  root.classList.toggle('working',presenting&&group==='tools');
+  root.classList.toggle('reading',!!section);
+  root.classList.toggle('expanded',expanded);
+  showCamera();
+  for (const a of document.querySelectorAll('nav a')){
+    if(a.hash==='#'+group) a.setAttribute('aria-current','page');
+    else a.removeAttribute('aria-current');
+  }
+  cards.clear();
+  featured='';
+  document.querySelectorAll('.work-media').forEach(resetPreview);
+  gallery.hidden=expanded;
+  gallery.setAttribute('aria-hidden',String(expanded));
+  if(historyView) gallery.replaceChildren();
+  if(!section) hideReader();
+  else {
+    panel.hidden=true;
+    footer.hidden=true;
+    content.replaceChildren();
+    openReader(current,section,navigateSection,exitReader,()=>closePanel(true));
+    return;
+  }
+  panel.hidden=!expanded;
+  $('#close').hidden=historyView;
+  panel.classList.toggle('career',historyView);
+  if (expanded) {
+    content.scrollTop=0;
+    if(current){
+      if(presenting) showcase(current);
+      else detail(current);
+      count(list.indexOf(current),list.length);
+    } else {
+      career();
+      footer.hidden=true;
+    }
+    if(!switching){
+      panel.classList.remove('appear');
+      void panel.offsetHeight;
+      panel.classList.add('appear');
+      panel.focus({preventScroll:true});
+    }
+  } else {
+    footer.hidden=true;
+    content.replaceChildren();
+    gallery.dataset.count=list.length;
+    gallery.replaceChildren(...list.map(exhibit));
+    syncPreviews();
+    if(before && document.activeElement===document.body) {
+      gallery.querySelector('a[href$="/'+before.id+'"]')?.focus({preventScroll:true});
+    }
+  }
+}
+// 작품을 넘길 때도 오른쪽 조작부 유지
+gallery.addEventListener('click',event=>{
+  const entry=event.target.closest('a');
+  if(!entry?.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
+  event.preventDefault();
+  history.pushState({fromGallery:'#'+group},'',entry.hash);
+  show();
+  chime(true);
+});
+function advance(direction) {
+  if (!current || section) return;
+  const index=(list.indexOf(current)+direction+list.length)%list.length;
+  history.replaceState(history.state,'','#'+group+'/'+list[index].id);
+  show();
+  chime(true);
+}
+function closePanel(all=false){
+  if (!current) return;
+  if (section&&!all) return exitReader();
+  if (history.state?.fromGallery==='#'+group){
+    return history.go(section&&history.state.summary?-2:-1);
+  }
+  history.replaceState(null,'','#'+group);
+  show();
+  chime();
+}
+$('#close').onclick=()=>closePanel();
+$('#prev').onclick=()=>advance(-1);
+$('#nextPage').onclick=()=>advance(1);
+window.addEventListener('keydown',e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey) return;
+  if(section){
+    if(e.key==='Escape'&&!document.fullscreenElement&&!clearSelection()) exitReader();
+    return;
+  }
+  if(e.key==='Escape') closePanel();
+  if(followScroll && ['ArrowDown','ArrowUp','ArrowLeft','ArrowRight'].includes(e.key)){
+    e.preventDefault();
+    followScroll(era+(['ArrowDown','ArrowRight'].includes(e.key)?1:-1));
+    return;
+  }
+  if(e.key==='ArrowLeft') advance(-1);
+  if(e.key==='ArrowRight') advance(1);
+});
+window.addEventListener('hashchange',()=>{show();chime(!!current)});
+const greet=$('#greet');
+greet.onpointerdown=e=>{
+  greet.setPointerCapture(e.pointerId);
+  drag={x:e.clientX,initial:pointer.angle,moved:false};
+};
+greet.onlostpointercapture=()=>{
+  if(!drag?.moved) return;
+  const turns=Math.round(pointer.angle/(Math.PI*2));
+  pointer.angle=turns*Math.PI*2;
+};
+greet.onclick=e=>{
+  if(e.detail && drag?.moved) return;
+  chime(actor?.greet(performance.now()/1000));
+};
+window.addEventListener('pointermove',e=>{
+  if (greet.hasPointerCapture(e.pointerId)&&drag){
+    pointer.angle=drag.initial+(e.clientX-drag.x)*.018;
+    if(Math.abs(pointer.angle-drag.initial)>.08) drag.moved=true;
+    return;
+  }
+  if (e.pointerType==='touch' || reduce.matches) return;
+  pointer.x=2*e.clientX/innerWidth-1;
+  pointer.y=2*e.clientY/innerHeight-1;
+  root.style.setProperty('--x',pointer.x*6+'px');
+  root.style.setProperty('--y',pointer.y*4+'px');
+},{passive:true});
+let swipe;
+panel.addEventListener('touchstart',event=>{
+  swipe=current&&event.touches.length===1?event.touches[0]:null;
+},{passive:true});
+panel.addEventListener('touchend',event=>{
+  const end=event.changedTouches[0];
+  if(swipe&&Math.abs(end.clientX-swipe.clientX)>55&&Math.abs(end.clientY-swipe.clientY)<35) advance(end.clientX<swipe.clientX?1:-1);
+  swipe=null;
+},{passive:true});
+
+let last=0, lastNotice;
+function draw(ms){
+  requestAnimationFrame(draw);
+  if(ms-last<(reduce.matches?90:15)) return;
+  last=ms;
+  const key=selection();
+  const elapsed=ms/1000-entered;
+  if(section&&elapsed>1)return;
+  const review=key==='polpoland'&&!section&&!reduce.matches&&elapsed%reviewCycle>=reviewAt;
+  if(review&&!lastNotice) chime(true);
+  lastNotice=review;
+  const active=actor.draw(ms/1000,{
+    still:reduce.matches,cards,
+    key, section, era, playing, working:current?.group==='tools'&&!section, elapsed, hovered,
+    x:pointer.x, y:pointer.y, angle:pointer.angle,
+    mobile:vertical.matches, aspect:innerWidth/innerHeight
+  });
+  if(active!==featured){
+    cards.get(featured)?.button.classList.remove('featured');
+    cards.get(active)?.button.classList.add('featured');
+    featured=active;
+    if(key==='games')syncPreviews();
+  }
+}
+show();
+createActor($('#character'),$('.actor')).then(result=>{
+  actor=result;
+  entered=performance.now()/1000;
+  requestAnimationFrame(draw);
+}).catch(err=>{
+  console.error(err);
+  root.classList.add('error');
+  if(root.classList.contains('showcase')) show();
+});

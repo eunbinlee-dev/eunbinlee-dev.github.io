@@ -1,7 +1,7 @@
 // Burn My Nest 상세 페이지 설정: 소개·플레이·전체 구성·핵심 구현 내용만 정의하고 동작은 공통 엔진(detail/page.js)이 담당
-import { mountDetailPage } from "../detail/page.js?v=0c2268aab95deed4";
-import * as mapContent from "./map_content.js?v=0c2268aab95deed4";
-import { figures } from "./figures.js?v=0c2268aab95deed4";
+import { mountDetailPage } from "../detail/page.js?v=2ae157c91929dd2a";
+import * as mapContent from "./map_content.js?v=2ae157c91929dd2a";
+import { figures } from "./figures.js?v=2ae157c91929dd2a";
 
 // 통합 플레이 영상: 무음 16:9 MP4와 첫 프레임 포스터 경로만 채우면 픽셀 전환·재생·처음으로 되감기가 그대로 동작
 const PLAY_MEDIA = {
@@ -191,8 +191,8 @@ const chapters = [
   }
 ];
 
-export function mount(view) {
-  mountDetailPage(view, {
+export function burnContent() {
+  return {
     title: "Burn My Nest",
     icon: { src: "/assets/film/title.webp" },
     summary: [
@@ -224,5 +224,9 @@ export function mount(view) {
     nowrapTerms: ["없으면"],
     keepPairs: ["Unity 클라이언트", "세로형 터치", "챕터 디버깅", "에디터 도구를", "장면 빌더", "챕터 디버거", "모바일 터치"],
     chapters
-  });
+  };
+}
+
+export function mount(view) {
+  mountDetailPage(view, burnContent());
 }

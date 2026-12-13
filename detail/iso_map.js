@@ -1,5 +1,5 @@
 // 작품 상세 공통 등각 구성 지도: 작품별 지도 데이터(content)를 받아 구역·블록·간선·연결 강조를 그림
-import { toolIconsSvg } from "./tool_icons.js?v=0c2268aab95deed4";
+import { toolIconsSvg } from "./tool_icons.js?v=2ae157c91929dd2a";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);

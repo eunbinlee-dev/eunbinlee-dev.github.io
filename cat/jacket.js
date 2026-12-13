@@ -1,10 +1,31 @@
-import { mountReelPlayback } from "../detail/reel_playback.js?v=0c2268aab95deed4";
-import { mountSoftCatch } from "../detail/soft_catch.js?v=0c2268aab95deed4";
-import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=0c2268aab95deed4";
-import { applyFigureProgress } from "./figures.js?v=0c2268aab95deed4";
-import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=0c2268aab95deed4";
-import { nodes } from "./map_content.js?v=0c2268aab95deed4";
-import { mountMapGlassStyle } from "./map_styles.js?v=0c2268aab95deed4";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=2ae157c91929dd2a";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=2ae157c91929dd2a";
+import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=2ae157c91929dd2a";
+import { applyFigureProgress } from "./figures.js?v=2ae157c91929dd2a";
+import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=2ae157c91929dd2a";
+import { nodes } from "./map_content.js?v=2ae157c91929dd2a";
+import { mountMapGlassStyle } from "./map_styles.js?v=2ae157c91929dd2a";
+
+export function catChapterCopy() {
+  return {
+    palette: [
+      '품종·의상 조합마다 스프라이트를 따로 만들면 리소스가 곱셈으로 늘어나고, 품종별 머티리얼을 복제하면 배칭이 깨집니다. 회색 명암 원본 한 장에 모든 품종 색상을 행 단위로 담은 2D 팔레트 LUT 텍스처를 공유하고, <code class="hc-code">SpriteRenderer</code> 정점 색 채널로 행 인덱스만 넘겨 <code class="hc-code">URP 2D Shader</code>에서 단일 머티리얼로 품종 외형을 치환했습니다.',
+      '의상 레이어는 본체 <code class="hc-code">Animator</code>의 정규화 시간(<code class="hc-code">normalizedTime</code>)과 Aseprite 태그 클립을 공유해 동작 어긋남을 막았고, 캐릭터·의상·UI 시트를 <code class="hc-code">SpriteAtlas</code>로 묶어 여러 마리가 한 방에 모여도 드로우콜이 늘어나지 않게 유지했습니다.'
+    ],
+    ai: [
+      '상태 머신(<code class="hc-code">FSM</code>)은 치료·긴급 허기처럼 우선순위가 높은 상태를 일반 놀이보다 먼저 선점합니다. 여러 마리가 같은 가구에 몰리지 않도록 이동 전 예약 테이블에서 빈 자리를 선잠금하고, 이동 중 가구 재배치·방 이탈이 일어나면 취소 콜백으로 잠금을 즉시 회수해 점유 고착을 막았습니다.',
+      '모든 가구가 점유 중이면 대기 상태로 전환하고, 품종·가구·증상·입양 조건은 <code class="hc-code">ScriptableObject</code> 기준표로 분리해 새 콘텐츠를 추가해도 행동 코드를 고치지 않게 설계했습니다.'
+    ],
+    save: [
+      '사료·물·호감도가 바뀔 때마다 디스크에 쓰면 저사양 기기에서 프레임 끊김이 생깁니다. 일반 변화는 더티 플래그(<code class="hc-code">isDirty</code>)로 모아 <code class="hc-code">1.0s</code> 주기로 한 번만 직렬화하되, 입양·보상 지급이나 앱 백그라운드 전환(<code class="hc-code">OnApplicationPause</code>) 시에는 남은 변경분을 즉시 기록해 마지막 1초 유실을 막았습니다.',
+      '앱 재실행 시 마지막 저장 시각과의 차이로 비운 시간만큼 포만감·수분을 일괄 정산합니다. 기기 시각이 과거로 돌아간 시간 역행(<code class="hc-code">&lt; 0h</code>)은 정산을 보류하고, 장기간 미접속으로 수치가 음수로 내려가지 않도록 하한 클램프를 적용했습니다.'
+    ],
+    reward: [
+      '서버가 없는 클라이언트 게임에서는 광고 완료 직후 앱이 강제 종료되면 보상이 유실되기 쉽습니다. SDK 콜백 즉시 고유 ID(<code class="hc-code">rewardId</code>)를 로컬 <code class="hc-code">pending_rewards</code> 큐에 선저장하고, 재화 반영과 큐 제거를 하나의 저장 단위로 묶어 크래시 복구 시 누락과 중복 지급을 함께 막았습니다.',
+      '광고·로그인·업데이트·결제 SDK는 공통 어댑터 인터페이스 뒤에 격리했습니다. Google Play 심사 중 광고 정책·연령 분기 수정이나 출시본 인앱 결제(<code class="hc-code">Unity IAP</code>) 비활성화 전환에도 화면·진행 코드를 건드리지 않고 어댑터 계층에서만 대응했습니다.'
+    ]
+  };
+}
 
 export function mount(view) {
   const host = document.querySelector("#cat-arch");
@@ -216,24 +237,7 @@ export function mount(view) {
     reward: 1300, adapter: 1200
   };
   // 시니어·실무 기준에 맞춰 원리·예외 대응·실제 심사 변동까지 드러나는 핵심 구현 본문
-  const chapterCopy = {
-    palette: [
-      '품종·의상 조합마다 스프라이트를 따로 만들면 리소스가 곱셈으로 늘어나고, 품종별 머티리얼을 복제하면 배칭이 깨집니다. 회색 명암 원본 한 장에 모든 품종 색상을 행 단위로 담은 2D 팔레트 LUT 텍스처를 공유하고, <code class="hc-code">SpriteRenderer</code> 정점 색 채널로 행 인덱스만 넘겨 <code class="hc-code">URP 2D Shader</code>에서 단일 머티리얼로 품종 외형을 치환했습니다.',
-      '의상 레이어는 본체 <code class="hc-code">Animator</code>의 정규화 시간(<code class="hc-code">normalizedTime</code>)과 Aseprite 태그 클립을 공유해 동작 어긋남을 막았고, 캐릭터·의상·UI 시트를 <code class="hc-code">SpriteAtlas</code>로 묶어 여러 마리가 한 방에 모여도 드로우콜이 늘어나지 않게 유지했습니다.'
-    ],
-    ai: [
-      '상태 머신(<code class="hc-code">FSM</code>)은 치료·긴급 허기처럼 우선순위가 높은 상태를 일반 놀이보다 먼저 선점합니다. 여러 마리가 같은 가구에 몰리지 않도록 이동 전 예약 테이블에서 빈 자리를 선잠금하고, 이동 중 가구 재배치·방 이탈이 일어나면 취소 콜백으로 잠금을 즉시 회수해 점유 고착을 막았습니다.',
-      '모든 가구가 점유 중이면 대기 상태로 전환하고, 품종·가구·증상·입양 조건은 <code class="hc-code">ScriptableObject</code> 기준표로 분리해 새 콘텐츠를 추가해도 행동 코드를 고치지 않게 설계했습니다.'
-    ],
-    save: [
-      '사료·물·호감도가 바뀔 때마다 디스크에 쓰면 저사양 기기에서 프레임 끊김이 생깁니다. 일반 변화는 더티 플래그(<code class="hc-code">isDirty</code>)로 모아 <code class="hc-code">1.0s</code> 주기로 한 번만 직렬화하되, 입양·보상 지급이나 앱 백그라운드 전환(<code class="hc-code">OnApplicationPause</code>) 시에는 남은 변경분을 즉시 기록해 마지막 1초 유실을 막았습니다.',
-      '앱 재실행 시 마지막 저장 시각과의 차이로 비운 시간만큼 포만감·수분을 일괄 정산합니다. 기기 시각이 과거로 돌아간 시간 역행(<code class="hc-code">&lt; 0h</code>)은 정산을 보류하고, 장기간 미접속으로 수치가 음수로 내려가지 않도록 하한 클램프를 적용했습니다.'
-    ],
-    reward: [
-      '서버가 없는 클라이언트 게임에서는 광고 완료 직후 앱이 강제 종료되면 보상이 유실되기 쉽습니다. SDK 콜백 즉시 고유 ID(<code class="hc-code">rewardId</code>)를 로컬 <code class="hc-code">pending_rewards</code> 큐에 선저장하고, 재화 반영과 큐 제거를 하나의 저장 단위로 묶어 크래시 복구 시 누락과 중복 지급을 함께 막았습니다.',
-      '광고·로그인·업데이트·결제 SDK는 공통 어댑터 인터페이스 뒤에 격리했습니다. Google Play 심사 중 광고 정책·연령 분기 수정이나 출시본 인앱 결제(<code class="hc-code">Unity IAP</code>) 비활성화 전환에도 화면·진행 코드를 건드리지 않고 어댑터 계층에서만 대응했습니다.'
-    ]
-  };
+  const chapterCopy = catChapterCopy();
 
   // 핵심 구현 구간: 상단 탭 강조와 흰 배경 전환으로 구분하고 1장부터 동일한 1화면 레이아웃으로 시작
   essay.setAttribute("role", "region");

@@ -1,5 +1,5 @@
 // 썸네일 전용 장면. 상세 페이지의 원본 미디어와 독립적으로 재생.
-const assets = "/assets/";
+const assets = new URL("/assets/", import.meta.url).href;
 const playbackStarts = new WeakMap();
 let pointerX, pointerY;
 document.addEventListener("pointermove", event => {
@@ -51,7 +51,7 @@ function board() {
     return `M50 0 V50 H${x} V100`;
   });
   return `<div class="board-ui">
-    <div class="board-nav"><b><img src="polpoland/app_icon.svg" alt="">polpoLAND</b>
+    <div class="board-nav"><b><img src="${new URL("polpoland/app_icon.svg", import.meta.url).href}" alt="">polpoLAND</b>
       <div class="board-tabs"><span>작업</span><span>AI 팀</span><span>리서치</span></div>
     </div>
     <div class="board-pages">
@@ -115,6 +115,11 @@ function artwork(id, scene) {
     case "order-options": return monitor(orders(), "order-monitor");
     default: return "";
   }
+}
+
+export function previewPoster(project) {
+  const scene = scenes[project.id];
+  return scene?.poster || (scene?.clip ? `previews/${scene.clip}.webp` : project.thumb);
 }
 
 export function makePreview(project) {
