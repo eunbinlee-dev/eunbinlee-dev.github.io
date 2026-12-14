@@ -177,13 +177,14 @@
 .has-gallery .demo-copy{
   margin-top:1.15em;font-size:.96em;line-height:1.7;text-wrap:balance
 }
-[data-work="happy-cat"] .credit{grid-area:credit;margin:0;padding:0;border:0}
-.cat-story{grid-area:story}
-.has-gallery :is(.cat-story,.credit){font-size:.96em;line-height:1.85}
-.has-gallery :is(.cat-story,.credit) h3{
+:is([data-work="happy-cat"],[data-work="centient"]) .credit{grid-area:credit;margin:0;padding:0;border:0}
+.project-story{grid-area:story}
+.has-gallery :is(.project-story,.credit){font-size:.96em;line-height:1.85}
+.has-gallery :is(.project-story,.credit) h3{
   font-size:1.12em;line-height:1.5;font-weight:580;letter-spacing:-.025em;margin:0 0 .65em
 }
-.cat-story .step-line{color:var(--accent);margin-top:1em;font-size:.95em}
+.has-gallery .project-story p+h3{margin-top:1.65em}
+.project-story .step-line{color:var(--accent);margin-top:1em;font-size:.95em}
 .has-gallery .structure-intro p,.has-gallery .node-note p{line-height:1.9}
 .has-gallery .chapters h4{font-size:1.3em;gap:.85em;padding-right:0}
 .has-gallery .chapters h4 span{font-size:.72em}
@@ -207,7 +208,7 @@
   .has-gallery #book-title{grid-area:title}
   .has-gallery .spec>p{grid-area:subtitle;margin:.8em 0 2em;text-wrap:pretty}
   .has-gallery .spec>dl{grid-area:details;gap:.8em 1.6em}
-  .has-gallery :is(.spec>dl,.credit,.cat-story){margin-top:2.4em}
+  .has-gallery :is(.spec>dl,.credit,.project-story){margin-top:2.4em}
   .has-gallery .demo-gallery{gap:18px}
   .has-gallery .diagram{cursor:pointer;touch-action:pan-x pan-y pinch-zoom}
   .has-gallery .chapters h4{font-size:1.18em}

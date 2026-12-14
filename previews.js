@@ -11,7 +11,7 @@ document.addEventListener("pointermove", event => {
 const scenes = {
   "happy-cat": { clip: "cats", poster: "cat/cat-title.webp", alt: "살짝 위아래로 움직이는 타이틀 아래 나란히 앉은 여덟 고양이가 눈을 깜빡이고 꼬리를 흔들며 말풍선으로 반응하는 장면" },
   odie: { clip: "odie_idle", poster: "previews/odie_wide.webp", alt: "기관차가 가볍게 들썩이며 연기를 내뿜고, 위에서는 용과 매달린 새장이 천천히 흔들리는 오디 오디세이 포스터" },
-  centient: { clip: "rooftop", alt: "카메라가 옥상을 돌며 보여 주는 서울 골목" },
+  centient: { video: "hologram/games/rooftop_sunset.mp4", poster: "hologram/games/rooftop_sunset.jpg", alt: "해 질 무렵 옥상에서 서울 골목을 내려다보는 아이" },
   "burn-my-nest": { clip: "burn_focus", alt: "달 뜬 골목에서 마주 보는 두 인물이 휴대폰 화면 안으로 모인다. 뒤쪽 골목이 흐려지고 화면 안에서 퍼즐, 상자, 손잡이, 술잔 플레이가 이어진다." },
   companion: { clip: "companion_focus", touchAutoplay: false, alt: "Note Rush의 가로 원화가 미호의 세로 원화로 이어지고 두 휴대폰에서 캐릭터 홈, 커뮤니티, 영상 통화가 Note Rush와 On the Run 플레이 사이에 번갈아 나타난다." },
   polpoland: { alt: "팀장AI가 쇼츠AI, 인스타AI, 리서치AI, 그림AI에게 업무를 배정한다. 팀원들의 회신에 이어 작업 보드와 채널 리서치 노트가 나타난다." },
@@ -23,9 +23,8 @@ function picture(path, className = "") {
   return `<img class="${className}" src="${assets}${path}" alt="" loading="lazy" decoding="async" draggable="false">`;
 }
 
-function clip(name, poster = `previews/${name}.webp`) {
-  const src = `${assets}previews/${name}`;
-  return `<video class="preview-clip" data-src="${src}.mp4" muted playsinline loop preload="none" tabindex="-1"></video>
+function clip(src, poster) {
+  return `<video class="preview-clip" data-src="${assets}${src}" muted playsinline loop preload="none" tabindex="-1"></video>
     ${picture(poster, "clip-poster")}`;
 }
 
@@ -107,7 +106,8 @@ function orders() {
 }
 
 function artwork(id, scene) {
-  if (scene.clip) return clip(scene.clip, scene.poster);
+  if (scene.video) return clip(scene.video, scene.poster);
+  if (scene.clip) return clip(`previews/${scene.clip}.mp4`, scene.poster || `previews/${scene.clip}.webp`);
   if (scene.poster) return picture(scene.poster, "work-poster");
   switch (id) {
     case "polpoland": return monitor(board(), "board-monitor");

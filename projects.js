@@ -19,7 +19,7 @@ export const projects = [
     ]
   },
   {
-    id: "centient", color: "#e9be5a", group: "games", title: "Cent!ent Metaverse", type: "멀티플레이 웹 게임",
+    id: "centient", color: "#e9be5a", group: "games", title: "Cent!ent Metaverse", type: "3D 마을 탐험 게임",
     scene: {
       play: { image: "seoul/rooftop-dawn.webp", caption: "옥상에서 내려다본 서울 골목" },
       build: { image: "seoul/neighborhood-map.svg", caption: "도로와 건물의 배치를 나타낸 월드 지도" }
@@ -28,7 +28,7 @@ export const projects = [
     role: "웹 월드 개발 · 멀티플레이 서버 구현", stack: ["Three.js", "WebSocket", "Node.js", "Cloudflare Workers"],
     cover: { lettering: "Cent!ent", subtitle: "Metaverse" },
     thumb: "seoul/rooftop-dawn.webp", alt: "1980년대 서울을 재현한 3D 동네의 옥상 전경",
-    summary: "1980년대 서울 골목에서 만나 축구하고 오락실에 들르는 멀티플레이 월드입니다.",
+    summary: "1980년대 서울 골목에서 친구를 만나고 하루를 그림일기로 남기는 3D 게임입니다.",
     lead: "브라우저에 1980년대 서울 골목을 만들었습니다. 옥상에서는 동네의 하루를 내려다보고, 운동장에서는 같은 방에 접속한 플레이어들과 5 대 5 축구를 합니다.",
     ai: {
       tool: ["원화를 바탕으로 Blender MCP로 3D 건물과 소품 초안 제작"],
@@ -36,8 +36,8 @@ export const projects = [
       impact: "소규모 인원으로 3D 제작, 기획 협업, Unity 본편, 웹 데모, 멀티플레이 서버까지 한 파이프라인으로 단기간에 동시 구축"
     },
     parts: [
-      { title: "같은 골목에서 같은 하루를 보도록", text: "Three.js로 동네를 그리고 모든 클라이언트가 같은 기준 시각으로 24분짜리 하루를 계산하게 했습니다. 해가 지는 시각과 시간대별 주민의 움직임이 함께 맞춰집니다.", image: "seoul/rooftop-360-still.webp", video: "seoul/rooftop-360.mp4", alt: "카메라가 옥상을 한 바퀴 돌며 보여 주는 서울 골목", caption: "옥상에서 바라본 서울 · 월드 플레이" },
-      { title: "운동장의 판정은 방 서버에서", text: "브라우저가 이동과 패스 입력을 보내면 방 서버가 충돌과 경기 결과를 판정합니다. 클라이언트와 서버가 같은 충돌 지도를 쓰고, 확인된 위치와 경기 상태를 같은 방에 전송합니다.", steps: ["이동·패스 입력", "서버 판정", "방 안에 상태 전송"], image: "seoul/soccer-play-still.webp", video: "seoul/soccer-play.mp4", alt: "학교 운동장에서 진행되는 5 대 5 축구", caption: "운동장 · 5 대 5 축구" },
+      { title: "같은 골목에서 같은 하루를 보도록", text: "Three.js로 동네를 그리고 모든 클라이언트가 같은 기준 시각으로 24분짜리 하루를 계산하게 했습니다. 해가 지는 시각과 시간대별 주민의 움직임이 함께 맞춰집니다.", image: "seoul/village_poster.webp", video: "seoul/village_play.mp4", alt: "도마와 등교하고 운동장에서 축구한 뒤 소독차를 따라 달리고 그림일기를 펼치는 모습", caption: "도마와 함께 보낸 하루" },
+      { title: "운동장의 판정은 방 서버에서", text: "브라우저가 이동과 패스 입력을 보내면 방 서버가 충돌과 경기 결과를 판정합니다. 클라이언트와 서버가 같은 충돌 지도를 쓰고, 확인된 위치와 경기 상태를 같은 방에 전송합니다.", steps: ["이동·패스 입력", "서버 판정", "방 안에 상태 전송"] },
       { title: "분기 대사와 UI를 통합한 전용 웹 기획 도구", text: "흩어지기 쉬운 시나리오 분기 선택지, 인물 21명 대사, 모바일과 태블릿 UI 시안 95장을 한 웹 앱에서 검색하고 편집하도록 구축해 기획과 클라이언트 구현 사이 어긋남을 줄였습니다.", steps: ["분기 대본 관리", "인물과 UI 95장 연동", "전체 검색과 편집"], image: "seoul/planning-tool.webp", alt: "분기 선택지 표와 장별 대본을 관리하는 CENT!ENT 기획 웹 도구 화면", caption: "협업 도구 · 전용 웹 기획 앱" }
     ]
   },

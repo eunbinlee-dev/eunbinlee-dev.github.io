@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=636a06a351437d64';
-import { loadArt } from './work_screens.js?v=636a06a351437d64';
-import { makeMedia, programStill } from './work_previews.js?v=636a06a351437d64';
-import { playPreview, resetPreview } from '../previews.js?v=636a06a351437d64';
+import { mountStructure, mountDrawing } from './structure.js?v=65035c1f509e30fb';
+import { loadArt } from './work_screens.js?v=65035c1f509e30fb';
+import { makeMedia, programStill } from './work_previews.js?v=65035c1f509e30fb';
+import { playPreview, resetPreview } from '../previews.js?v=65035c1f509e30fb';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,7 +14,7 @@ const directories={
 const tabs={overview:'소개',map:'전체 구성',build:'핵심 구현'};
 const synopsis={
   odie:['숲속 철로와 광산을 탐험하며 몬스터와 맞서는 2D 픽셀 액션 어드벤처','플레이어와 몬스터가 공통 이동과 전투 규칙을 공유하고, 맵을 이동해도 체크포인트 기준으로 진행을 이어 갑니다.'],
-  centient:['1980년대 골목을 배경으로 Unity 본편과 설치 없는 웹 데모를 함께 만든 3D 게임','Unity 원본 씬을 웹 데모로 추출하고, 방 서버에서 실시간 위치와 미니게임 판정을 동기화합니다.'],
+  centient:['1980년대 서울 골목에서 친구를 만나고 하루를 그림일기로 남기는 3D 게임','Unity 원본 씬을 웹 데모로 추출하고, 방 서버에서 실시간 위치와 미니게임 판정을 동기화합니다.'],
   'burn-my-nest':['흩어진 기억을 퍼즐로 맞추며 두 사람의 이야기를 따라가는 세로형 터치 게임','AI 원화를 조작 레이어로 분리해 장면을 조립하고, 터치 인터랙션 흐름을 Unity 클라이언트와 에디터 도구로 묶었습니다.'],
   'happy-cat':['아픈 고양이를 돌보고 치료해 새 가족을 찾아 주는 모바일 육성 게임','고양이 자율 행동 AI와 가구 상호작용, 앱 종료 중 경과 시간 반영까지 로컬 저장 구조로 연결했습니다.'],
   companion:['AI 캐릭터와 통화하고 미니게임과 랭킹을 함께 즐기는 모바일 앱','React Native 앱 안에서 WebGL 미니게임과 랭킹을 연동하고, 통화 시 UaaL 3D 런타임이 캐릭터 동작을 담당합니다.'],
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=636a06a351437d64')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=65035c1f509e30fb')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
@@ -109,17 +109,22 @@ function overview(work,data,area,play){
     area.querySelector('.spec').append(note);
   }
   demo(work,area.querySelector('.showreel'),play);
-  if(work.id==='happy-cat'){
-    const [story]=work.parts;
+  if(work.id==='happy-cat'||work.id==='centient'){
+    const stories=work.id==='centient'?work.parts.slice(0,2):work.parts.slice(0,1);
     const info=area.querySelector('.overview');
     const details=document.createElement('div');
-    details.className='cat-story';
-    details.innerHTML='<h3>'+story.title+'</h3><p>'+story.text+'</p><p class="step-line">'+story.steps.join(' → ')+'</p>';
+    details.className='project-story';
+    details.innerHTML=stories.map(story=>'<h3>'+story.title+'</h3><p>'+story.text+'</p>'+
+      (story.steps?'<p class="step-line">'+story.steps.join(' → ')+'</p>':'')).join('');
     info.append(details,info.querySelector('.credit'));
   }
 }
 
 const galleries={
+  centient:work=>[
+    {...work.parts[0],title:'플레이',text:'도마와 등교해 축구하고 소독차를 따라 달린 하루'},
+    {...work.parts[2],title:'웹 기획 도구',text:'인물 21명의 대사와 분기 선택지, 화면 시안 95장을 한 곳에서 관리'}
+  ],
   'happy-cat':work=>[
     {title:'플레이',thumbnail:'cat/cat-care.webp',image:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4',
       alt:'고양이 돌보기',text:'고양이를 구조하고 치료해 새 가족을 찾아주는 과정'},
@@ -169,7 +174,7 @@ function demo(work,area,play){
     stage.querySelector('video')?.pause();
     stage.querySelectorAll('.work-media').forEach(resetPreview);
     stage.replaceChildren();
-    gallery.classList.toggle('tall',Boolean(scene.portrait||scene.video==='seoul/soccer-play.mp4'));
+    gallery.classList.toggle('tall',Boolean(scene.portrait));
     const background=new URL(file(scene.image),document.baseURI).href;
     stage.style.setProperty('--art','url("'+background+'")');
     if(scene.preview){
