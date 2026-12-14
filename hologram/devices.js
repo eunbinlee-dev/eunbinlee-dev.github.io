@@ -2,15 +2,16 @@ import {
   Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, RoundedBoxGeometry, PlaneGeometry,
   Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, CanvasTexture,
   LinearFilter, SRGBColorSpace
-} from './vendor/three.js?v=35c6f0c6016f1ef8';
+} from './vendor/three.js?v=636a06a351437d64';
 
 const sources={
   odie:{type:'pc',still:'odie/combat-frame.webp',second:'odie/minigame-rail.webp'},
   centient:{type:'pc',still:'seoul/rooftop-360-still.webp',video:'seoul/rooftop-360.mp4'},
   'burn-my-nest':{type:'portrait',still:'film/burn_poster.webp',video:'film/burn_play.mp4'},
   'happy-cat':{type:'landscape',still:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4'},
-  companion:{type:'portrait',still:'supernova/note-rush-title.webp',video:'supernova/note-rush-play.mp4'}
+  companion:{type:'portrait',still:'supernova/supernova_poster.webp',video:'supernova/supernova_play.mp4'}
 };
+const companionTouches=[5.55,7.07,8.53,14.78];
 const asset=path=>'/assets/'+path;
 const files=new Map();
 function file(path){
@@ -280,11 +281,21 @@ export function createDevices(scene,joints){
       for(const sign of [1,-1]){
         const tapping=tall&&sign===-1;
         const tap=(.5+.5*Math.sin(t*(tapping?6:4)+sign))**3;
-        if(tapping){
+        if(tapping&&chosen==='companion'){
+          // 통화 자막이 보이도록 모서리를 잡고 실제 선택 장면에 맞춰 터치
+          const time=player?.currentTime||0;
+          let distance=Infinity;
+          for(const at of companionTouches)distance=Math.min(distance,Math.abs(at-time));
+          const press=Math.max(0,1-distance/.27)**2;
+          const playing=(time>8.7&&time<13.83)||time>=15;
+          goal.set(.184-.066*press,-.17+.008*Math.sin(t*2)+.015*press,.057-.014*press+(playing?.014*tap:0));
+          to.set(-.88,.2,-.38);
+        }else if(tapping){
           goal.set(.143,-.094+.023*Math.sin(t*2),.071+.018*tap);
           to.set(-.84,.27,-.44);
         }else{
           goal.set(-sign*(tall?.126:.216),tall?-.136:-.078,.024);
+          if(chosen==='companion')goal.y-=.024;
           to.set(sign*(tall?.28:.22+.19*tap),.95,.28-.2*tap);
         }
         group.localToWorld(goal);

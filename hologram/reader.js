@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=35c6f0c6016f1ef8';
-import { loadArt } from './work_screens.js?v=35c6f0c6016f1ef8';
-import { makeMedia, programStill } from './work_previews.js?v=35c6f0c6016f1ef8';
-import { playPreview, resetPreview } from '../previews.js?v=35c6f0c6016f1ef8';
+import { mountStructure, mountDrawing } from './structure.js?v=636a06a351437d64';
+import { loadArt } from './work_screens.js?v=636a06a351437d64';
+import { makeMedia, programStill } from './work_previews.js?v=636a06a351437d64';
+import { playPreview, resetPreview } from '../previews.js?v=636a06a351437d64';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=35c6f0c6016f1ef8')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=636a06a351437d64')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
@@ -97,7 +97,9 @@ function overview(work,data,area,play){
     </div>
     <div class="showreel"></div>
   </div>`;
-  const extra=summary.slice(1).join(' ');
+  const extra=work.id==='companion'
+    ? '미호가 상대의 말을 듣고, 생각하고, 대답하는 동작을 통화 상태에 맞춰 전환했습니다. 미니게임 두 종을 WebGL로 만들고 게임이 끝나면 앱에 점수를 보내 랭킹에 반영하도록 연결했습니다.'
+    : summary.slice(1).join(' ');
   if(work.ai||extra){
     const note=document.createElement('section');
     note.className='credit';
@@ -124,6 +126,10 @@ const galleries={
     {...work.parts[1],title:'Aseprite',text:'눈, 코, 입, 몸을 레이어로 분리해 다양한 외형과 표정 제작'},
     {title:'GarageBand',image:'cat/garageband.webp',alt:'GarageBand에서 여러 트랙으로 작업한 게임 음악',
       text:'여러 악기 트랙을 조합해 게임 배경음악과 효과음 제작'}
+  ],
+  companion:()=>[
+    {title:'플레이',image:'supernova/supernova_poster.webp',video:'supernova/supernova_play.mp4',portrait:true,
+      alt:'미호와 영상 통화를 하고 앱에서 Note Rush와 On The Run을 선택해 플레이하는 시연 영상'}
   ],
   'burn-my-nest':()=>[
     {title:'플레이',image:'film/burn_poster.webp',video:'film/burn_play.mp4',portrait:true,
@@ -418,6 +424,7 @@ export async function openReader(work,section,change,exit,close){
   const area=host.querySelector('.page-body');
   area.dataset.work=work.id;
   area.classList.toggle('has-gallery',Boolean(galleries[work.id]));
+  area.classList.toggle('portrait-reel',work.id==='burn-my-nest'||work.id==='companion');
   host.focus({preventScroll:true});
   try{
     if(!cache.has(work.id)) cache.set(work.id,contentFor(work));

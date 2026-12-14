@@ -1,5 +1,5 @@
 // 전체 구성 지도: 왼쪽 모바일 앱 단말(React Native 앱) → 중앙 앱 연동 계층 → 오른쪽 두 Unity 런타임(WebGL · UaaL)
-import { toolIconsSvg } from "../detail/tool_icons.js?v=35c6f0c6016f1ef8";
+import { toolIconsSvg } from "../detail/tool_icons.js?v=636a06a351437d64";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);
