@@ -1,12 +1,12 @@
-import { playTheme } from './supernova_music.js?v=0df3c08cd473cb60';
-import { projects } from '../projects.js?v=0df3c08cd473cb60';
-import { createWheelGesture } from '../wheel_gesture.js?v=0df3c08cd473cb60';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=0df3c08cd473cb60';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=0df3c08cd473cb60';
-import { makeMedia, preparePoster } from './work_previews.js?v=0df3c08cd473cb60';
-import { gameCover, loadCovers } from './game_covers.js?v=0df3c08cd473cb60';
-import { reviewAt, reviewCycle } from './work_screens.js?v=0df3c08cd473cb60';
-import { openReader, hideReader, clearSelection } from './reader.js?v=0df3c08cd473cb60';
+import { playTheme } from './supernova_music.js?v=a0bf0b870c09142a';
+import { projects } from '../projects.js?v=a0bf0b870c09142a';
+import { createWheelGesture } from '../wheel_gesture.js?v=a0bf0b870c09142a';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=a0bf0b870c09142a';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=a0bf0b870c09142a';
+import { makeMedia, preparePoster } from './work_previews.js?v=a0bf0b870c09142a';
+import { gameCover, loadCovers } from './game_covers.js?v=a0bf0b870c09142a';
+import { reviewAt, reviewCycle } from './work_screens.js?v=a0bf0b870c09142a';
+import { openReader, hideReader, clearSelection } from './reader.js?v=a0bf0b870c09142a';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -155,16 +155,29 @@ const notes={
   'shorts-pipeline':'주제 수집과 AI 장면·음성 생성부터 사람 검토, YouTube 예약 게시까지 잇는 자동화 시스템입니다.',
   'order-options':'쇼핑몰별 매입가 비교와 AI 옵션 확인, 자동 장바구니부터 주문·정산까지 잇는 데스크톱 시스템입니다.'
 };
+const showcaseTags={
+  centient:['Unity 6','Blender MCP','Three.js','멀티플레이 서버'],
+  'happy-cat':['1인 출시','URP 2D Shader','자율 AI','오프라인 저장'],
+  companion:['WebGL 미니게임','UaaL 3D 통화','React Native'],
+  odie:['상태 우선순위','입력 버퍼','Addressables','FMOD'],
+  'burn-my-nest':['AI 원화 조립','Unity 에디터 툴','WebGL'],
+  polpoland:['Cloudflare','Durable Objects','React','SwiftUI'],
+  'shorts-pipeline':['Durable Objects','ComfyUI','FFmpeg','YouTube API'],
+  'order-options':['Electron','Python','SQLite','Vision OCR']
+};
+const tagsHtml=id=>'<div class="showcase-tags">'+(showcaseTags[id]||[]).map(t=>'<span>'+t+'</span>').join('')+'</div>';
 function showcase(work){
   content.innerHTML='<div class="headline"><h2 id="name">'+work.title+'</h2></div>'+
     '<p class="description">'+notes[work.id]+'</p>'+
+    tagsHtml(work.id)+
     '<div class="project-actions">'+
     '<button class="more" id="expand">자세히 보기'+icon('arrow')+'</button></div>';
   $('#expand').onclick=()=>navigateSection('overview',true);
 }
 function detail(work){
   content.innerHTML='<div class="headline"><h2 id="name">'+work.title+'</h2></div>'+
-    '<div class="reel"></div><div class="info"><p class="description">'+notes[work.id]+'</p>'+
+    '<div class="reel"></div><div class="info"><div><p class="description">'+notes[work.id]+'</p>'+
+    tagsHtml(work.id)+'</div>'+
     '<button class="more" id="expand">자세히 보기'+icon('arrow')+'</button></div>';
   $('#expand').onclick=()=>navigateSection('overview',true);
   const reel=$('.reel');

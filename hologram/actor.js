@@ -1,14 +1,14 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, HemisphereLight,
   Group, Quaternion, Vector3, GLTFLoader, Color, PointLight
-} from './vendor/three.js?v=0df3c08cd473cb60';
-import { createGreeting } from './greeting.js?v=0df3c08cd473cb60';
-import { createDevices } from './devices.js?v=0df3c08cd473cb60';
-import { createWorkstation } from './workstation.js?v=0df3c08cd473cb60';
-import { createCareer } from './career_scene.js?v=0df3c08cd473cb60';
-import { createGameScene } from './game_scene.js?v=0df3c08cd473cb60';
-import { createToolScene, activity } from './tool_scene.js?v=0df3c08cd473cb60';
-import { createStage } from './supernova_stage.js?v=0df3c08cd473cb60';
+} from './vendor/three.js?v=a0bf0b870c09142a';
+import { createGreeting } from './greeting.js?v=a0bf0b870c09142a';
+import { createDevices } from './devices.js?v=a0bf0b870c09142a';
+import { createWorkstation } from './workstation.js?v=a0bf0b870c09142a';
+import { createCareer } from './career_scene.js?v=a0bf0b870c09142a';
+import { createGameScene } from './game_scene.js?v=a0bf0b870c09142a';
+import { createToolScene, activity } from './tool_scene.js?v=a0bf0b870c09142a';
+import { createStage } from './supernova_stage.js?v=a0bf0b870c09142a';
 
 const axisX = new Vector3(1, 0, 0);
 const axisY = new Vector3(0, 1, 0);
@@ -421,10 +421,10 @@ export const shots={
     near:[-.09,.64,1.13,-.25],far:[-.08,.17,1.07,0]},
 };
 
-export const gameOrder=['odie','happy-cat','centient','companion','burn-my-nest'];
+export const gameOrder=['centient','happy-cat','companion','odie','burn-my-nest'];
 const gallerySide={polpoland:-1,'shorts-pipeline':1,'order-options':1,
   ...Object.fromEntries(gameOrder.map((id,i)=>[id,i%2?1:-1]))};
-const gazeHeight={odie:1.55,centient:1.22,'burn-my-nest':-.12,'happy-cat':1.72,companion:1.78,
+const gazeHeight={centient:1.55,'happy-cat':1.72,companion:1.22,odie:1.78,'burn-my-nest':-.12,
   polpoland:.24,'shorts-pipeline':-.62,'order-options':.93};
 
 const homePortrait={side:1,zoom:1.625,gaze:.64,pitch:.22,turn:.28,orbit:-1.187,lean:-.05};

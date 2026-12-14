@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=0df3c08cd473cb60';
-import { loadArt } from './work_screens.js?v=0df3c08cd473cb60';
-import { makeMedia, programStill } from './work_previews.js?v=0df3c08cd473cb60';
-import { playPreview, resetPreview } from '../previews.js?v=0df3c08cd473cb60';
+import { mountStructure, mountDrawing } from './structure.js?v=a0bf0b870c09142a';
+import { loadArt } from './work_screens.js?v=a0bf0b870c09142a';
+import { makeMedia, programStill } from './work_previews.js?v=a0bf0b870c09142a';
+import { playPreview, resetPreview } from '../previews.js?v=a0bf0b870c09142a';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=0df3c08cd473cb60')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=a0bf0b870c09142a')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};

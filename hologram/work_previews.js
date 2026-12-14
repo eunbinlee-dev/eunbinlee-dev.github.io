@@ -1,7 +1,7 @@
-import { paper, shortPreview } from './work_art.js?v=0df3c08cd473cb60';
-import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=0df3c08cd473cb60';
-import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=0df3c08cd473cb60';
-import { makePreview } from '../previews.js?v=0df3c08cd473cb60';
+import { paper, shortPreview } from './work_art.js?v=a0bf0b870c09142a';
+import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=a0bf0b870c09142a';
+import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=a0bf0b870c09142a';
+import { makePreview } from '../previews.js?v=a0bf0b870c09142a';
 
 const descriptions={
   polpoland:'작업 보드에서 리서치 AI가 트렌드를 조사하는 모습',
