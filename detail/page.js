@@ -1,10 +1,10 @@
 // 작품 상세 공통 실행: 소개 벤토 → 플레이 16:9 픽셀 전환 → 전체 구성 지도 조립 → 핵심 구현 도식 1회 재생
 // 기준 완성본(우리집 행복한 고양이)의 동작을 작품별 설정(cfg)으로 받도록 일반화
-import { mountReelPlayback } from "./reel_playback.js?v=db1beeffc5518add";
-import { mountIsoMap } from "./iso_map.js?v=db1beeffc5518add";
-import { mountMapGlassStyle } from "./map_glass.js?v=db1beeffc5518add";
-import { applyFigureProgress } from "./figure_kit.js?v=db1beeffc5518add";
-import { mountSoftCatch } from "./soft_catch.js?v=db1beeffc5518add";
+import { mountReelPlayback } from "./reel_playback.js?v=35c6f0c6016f1ef8";
+import { mountIsoMap } from "./iso_map.js?v=35c6f0c6016f1ef8";
+import { mountMapGlassStyle } from "./map_glass.js?v=35c6f0c6016f1ef8";
+import { applyFigureProgress } from "./figure_kit.js?v=35c6f0c6016f1ef8";
+import { mountSoftCatch } from "./soft_catch.js?v=35c6f0c6016f1ef8";
 
 const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const wide = matchMedia("(min-width: 1080px) and (min-height: 580px)");

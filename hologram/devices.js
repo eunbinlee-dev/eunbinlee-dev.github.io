@@ -2,12 +2,12 @@ import {
   Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, RoundedBoxGeometry, PlaneGeometry,
   Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, CanvasTexture,
   LinearFilter, SRGBColorSpace
-} from './vendor/three.js?v=db1beeffc5518add';
+} from './vendor/three.js?v=35c6f0c6016f1ef8';
 
 const sources={
   odie:{type:'pc',still:'odie/combat-frame.webp',second:'odie/minigame-rail.webp'},
   centient:{type:'pc',still:'seoul/rooftop-360-still.webp',video:'seoul/rooftop-360.mp4'},
-  'burn-my-nest':{type:'portrait',still:'film/puzzle.webp',video:'film/puzzle-play.mp4'},
+  'burn-my-nest':{type:'portrait',still:'film/burn_poster.webp',video:'film/burn_play.mp4'},
   'happy-cat':{type:'landscape',still:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4'},
   companion:{type:'portrait',still:'supernova/note-rush-title.webp',video:'supernova/note-rush-play.mp4'}
 };

@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=db1beeffc5518add';
-import { loadArt } from './work_screens.js?v=db1beeffc5518add';
-import { makeMedia, programStill } from './work_previews.js?v=db1beeffc5518add';
-import { playPreview, resetPreview } from '../previews.js?v=db1beeffc5518add';
+import { mountStructure, mountDrawing } from './structure.js?v=35c6f0c6016f1ef8';
+import { loadArt } from './work_screens.js?v=35c6f0c6016f1ef8';
+import { makeMedia, programStill } from './work_previews.js?v=35c6f0c6016f1ef8';
+import { playPreview, resetPreview } from '../previews.js?v=35c6f0c6016f1ef8';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -15,7 +15,7 @@ const tabs={overview:'소개',map:'전체 구성',build:'핵심 구현'};
 const synopsis={
   odie:['숲속 철로와 광산을 탐험하며 몬스터와 맞서는 2D 픽셀 액션 어드벤처','플레이어와 몬스터가 공통 이동과 전투 규칙을 공유하고, 맵을 이동해도 체크포인트 기준으로 진행을 이어 갑니다.'],
   centient:['1980년대 골목을 배경으로 Unity 본편과 설치 없는 웹 데모를 함께 만든 3D 게임','Unity 원본 씬을 웹 데모로 추출하고, 방 서버에서 실시간 위치와 미니게임 판정을 동기화합니다.'],
-  'burn-my-nest':['기억을 맞추고 잔을 채우는 터치 연출로 감정을 따라가는 세로형 인터랙티브 게임','AI 원화를 조작 레이어로 분리해 장면을 조립하고, 터치 인터랙션 흐름을 Unity 클라이언트와 에디터 도구로 묶었습니다.'],
+  'burn-my-nest':['흩어진 기억을 퍼즐로 맞추며 두 사람의 이야기를 따라가는 세로형 터치 게임','AI 원화를 조작 레이어로 분리해 장면을 조립하고, 터치 인터랙션 흐름을 Unity 클라이언트와 에디터 도구로 묶었습니다.'],
   'happy-cat':['아픈 고양이를 돌보고 치료해 새 가족을 찾아 주는 모바일 육성 게임','고양이 자율 행동 AI와 가구 상호작용, 앱 종료 중 경과 시간 반영까지 로컬 저장 구조로 연결했습니다.'],
   companion:['AI 캐릭터와 통화하고 미니게임과 랭킹을 함께 즐기는 모바일 앱','React Native 앱 안에서 WebGL 미니게임과 랭킹을 연동하고, 통화 시 UaaL 3D 런타임이 캐릭터 동작을 담당합니다.'],
   polpoland:['일정 보드, AI 리서치, 멀티 PC 작업 배정을 하나로 묶은 팀 운영 허브','Cloudflare 서버를 중심으로 PC 웹, iPhone 앱, 멀티 PC 실행기가 실시간으로 상태를 동기화합니다.'],
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=db1beeffc5518add')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=35c6f0c6016f1ef8')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
@@ -117,22 +117,29 @@ function overview(work,data,area,play){
   }
 }
 
-function demo(work,area,play){
-  const cat=work.id==='happy-cat';
-  const scenes=cat?[
+const galleries={
+  'happy-cat':work=>[
     {title:'플레이',thumbnail:'cat/cat-care.webp',image:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4',
       alt:'고양이 돌보기',text:'고양이를 구조하고 치료해 새 가족을 찾아주는 과정'},
     {...work.parts[1],title:'Aseprite',text:'눈, 코, 입, 몸을 레이어로 분리해 다양한 외형과 표정 제작'},
     {title:'GarageBand',image:'cat/garageband.webp',alt:'GarageBand에서 여러 트랙으로 작업한 게임 음악',
       text:'여러 악기 트랙을 조합해 게임 배경음악과 효과음 제작'}
-  ]:[...work.parts];
+  ],
+  'burn-my-nest':()=>[
+    {title:'플레이',image:'film/burn_poster.webp',video:'film/burn_play.mp4',portrait:true,
+      alt:'손잡이를 돌려 손목시계를 뽑고, 말풍선과 기억 퍼즐을 맞춘 뒤 두 잔을 채우는 플레이 영상'}
+  ]
+};
+
+function demo(work,area,play){
+  const galleryFor=galleries[work.id];
+  const scenes=galleryFor?galleryFor(work):[...work.parts];
   const order=work.id==='order-options';
   if(order) scenes.unshift(
     {title:'쇼핑몰 발주 자동화와 출고 관리 시안',image:'automation/order_console.webp',video:'automation/order_console.mp4',text:work.summary+' 주문 관리와 송장 등록은 가상 데이터를 사용한 확장 시안입니다.'});
   if(work.id==='odie') scenes.splice(1,0,{
     title:'철로 미니게임',image:work.scene.play.image,alt:work.scene.play.caption,text:work.scene.play.caption
   });
-  if(work.id==='burn-my-nest') scenes.push({title:'잔 채우기',image:'film/pour.webp',text:'화면을 누르고 있는 시간으로 잔에 담기는 양을 조절합니다.'});
   const motion={
     odie:'오디와 기차',polpoland:'AI 담당자 배정과 검토 요청', 'shorts-pipeline':'쇼츠 제작과 예약 업로드',
     'order-options':'쇼핑몰별 장바구니 자동 담기'
@@ -145,12 +152,12 @@ function demo(work,area,play){
   controls.className='stills';
   controls.setAttribute('aria-label','시연 장면');
   const stage=document.createElement('div');
-  gallery.append(stage,controls);
+  gallery.append(stage);
   stage.className='screen';
-  const copy=document.createElement(cat?'p':'div');
+  const copy=document.createElement(galleryFor?'p':'div');
   copy.className='demo-copy';
-  if(cat)copy.setAttribute('aria-live','polite');
-  area.append(copy);
+  if(galleryFor)copy.setAttribute('aria-live','polite');
+  if(!galleryFor||scenes.some(scene=>scene.text))area.append(copy);
   const show=i=>{
     const scene=scenes[i];
     stage.querySelector('video')?.pause();
@@ -177,7 +184,7 @@ function demo(work,area,play){
       art.loop=art.playsInline=art.controls=art.muted=true;
       art.src=file(scene.video);
       art.poster=file(scene.image);
-      art.setAttribute('aria-label',cat?scene.alt:scene.title);
+      art.setAttribute('aria-label',galleryFor?scene.alt:scene.title);
       stage.append(art);
       if (!reduced.matches) art.play().catch(()=>{});
     }else{
@@ -187,7 +194,7 @@ function demo(work,area,play){
       stage.append(art);
     }
     controls.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',+button.dataset.index===i));
-    if(cat){
+    if(galleryFor){
       copy.textContent=scene.text;
       return;
     }
@@ -195,18 +202,19 @@ function demo(work,area,play){
     copy.innerHTML=parts.map(part=>'<h3>'+part.title+'</h3><p>'+part.text+'</p>'+
       (part.steps?'<p class="step-line">'+part.steps.join(' → ')+'</p>':'')).join('');
   };
-  scenes.forEach((scene,i)=>{
+  if(scenes.length>1)scenes.forEach((scene,i)=>{
     if(!scene.image) return;
     const button=document.createElement('button');
     button.dataset.index=i;
     if(work.id==='shorts-pipeline'&&scene.portrait)button.className='short-frame';
     button.ariaLabel=scene.title;
     button.innerHTML='<img src="'+file(scene.thumbnail||scene.image)+'" alt="">';
-    if(cat)button.append(scene.title);
+    if(galleryFor)button.append(scene.title);
     else button.title=scene.title;
     button.onclick=()=>show(i);
     controls.append(button);
   });
+  if(controls.childElementCount)gallery.append(controls);
   show(play&&order?1:0);
 }
 
@@ -333,7 +341,7 @@ function implementations(work,data,area,signal){
       wrap.className='figure-wrap';
       wrap.append(scroll);
       el.append(wrap);
-      if(work.id==='happy-cat')bindFigureZoom(scroll,figure,signal);
+      if(galleries[work.id])bindFigureZoom(scroll,figure,signal);
       else zoomControl(scroll,'도식');
       el.insertAdjacentHTML('beforeend',textBlock(text));
       await mountDrawing(drawing,directories[work.id],figure);
@@ -409,6 +417,7 @@ export async function openReader(work,section,change,exit,close){
   host.querySelector('.dismiss').onclick=close;
   const area=host.querySelector('.page-body');
   area.dataset.work=work.id;
+  area.classList.toggle('has-gallery',Boolean(galleries[work.id]));
   host.focus({preventScroll:true});
   try{
     if(!cache.has(work.id)) cache.set(work.id,contentFor(work));

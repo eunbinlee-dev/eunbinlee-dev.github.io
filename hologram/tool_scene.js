@@ -1,8 +1,8 @@
-import { box, surface } from './devices.js?v=db1beeffc5518add';
-import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor } from './miniatures.js?v=db1beeffc5518add';
-import { ease } from './work_art.js?v=db1beeffc5518add';
-import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=db1beeffc5518add';
-import { orderFrame } from './order_screen.js?v=db1beeffc5518add';
+import { box, surface } from './devices.js?v=35c6f0c6016f1ef8';
+import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor } from './miniatures.js?v=35c6f0c6016f1ef8';
+import { ease } from './work_art.js?v=35c6f0c6016f1ef8';
+import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=35c6f0c6016f1ef8';
+import { orderFrame } from './order_screen.js?v=35c6f0c6016f1ef8';
 
 const pi=Math.PI;
 const lime=luminous(0xc3f783),ruby=luminous(0xff453f);

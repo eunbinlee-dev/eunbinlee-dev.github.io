@@ -1,14 +1,14 @@
 import {
   WebGLRenderer, Scene, PerspectiveCamera, DirectionalLight, HemisphereLight,
   Group, Quaternion, Vector3, GLTFLoader, Color, PointLight
-} from './vendor/three.js?v=db1beeffc5518add';
-import { createGreeting } from './greeting.js?v=db1beeffc5518add';
-import { createDevices } from './devices.js?v=db1beeffc5518add';
-import { createWorkstation } from './workstation.js?v=db1beeffc5518add';
-import { createCareer } from './career_scene.js?v=db1beeffc5518add';
-import { createGameScene } from './game_scene.js?v=db1beeffc5518add';
-import { createToolScene, activity } from './tool_scene.js?v=db1beeffc5518add';
-import { createStage } from './supernova_stage.js?v=db1beeffc5518add';
+} from './vendor/three.js?v=35c6f0c6016f1ef8';
+import { createGreeting } from './greeting.js?v=35c6f0c6016f1ef8';
+import { createDevices } from './devices.js?v=35c6f0c6016f1ef8';
+import { createWorkstation } from './workstation.js?v=35c6f0c6016f1ef8';
+import { createCareer } from './career_scene.js?v=35c6f0c6016f1ef8';
+import { createGameScene } from './game_scene.js?v=35c6f0c6016f1ef8';
+import { createToolScene, activity } from './tool_scene.js?v=35c6f0c6016f1ef8';
+import { createStage } from './supernova_stage.js?v=35c6f0c6016f1ef8';
 
 const axisX = new Vector3(1, 0, 0);
 const axisY = new Vector3(0, 1, 0);
