@@ -39,7 +39,7 @@ export const nodes = [
     text: "새 게임, 이어하기, 에디터 디버그 요청을 받아 묶음 장면 안의 정확한 중간 챕터 화면과 상태로 바로 진입시킵니다. 진입 요청은 읽는 즉시 비웁니다." },
 
   // 앞 단: 진행 상태 · 데이터 (3개)
-  { id: "progress", plate: "records", ...box(-6.2, RUN_Y, 3.8, 2.6, .82), kind: "rack", tone: "state", label: "진행 추적 · 보호", code: "단조 증가 체크포인트",
+  { id: "progress", plate: "records", ...box(-6.2, RUN_Y, 3.8, 2.6, .82), kind: "rack", tone: "state", label: "진행 추적 · 보호", code: "최신 진행도 덮어쓰기 방지",
     text: "전역 추적기가 현재 챕터를 자동 감지해 기존 기록보다 더 뒤 챕터일 때만 저장합니다. 앞 챕터를 다시 플레이해도 최신 기록을 덮어쓰지 않습니다." },
   { id: "prefs", plate: "records", ...box(0, RUN_Y, 2.8, 2.8, 1.0), kind: "drum", tone: "file", sub: "PlayerPrefs", label: "로컬 저장소", code: "최종 도달 챕터 영구 보존",
     text: "기기에 마지막 도달 챕터를 저장합니다. 유효한 저장 기록이 있을 때만 타이틀의 이어하기 카드를 활성화합니다." },

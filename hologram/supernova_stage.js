@@ -1,7 +1,7 @@
-import { Scene, PerspectiveCamera, HemisphereLight, DirectionalLight } from './vendor/three.js?v=87d3d95a8b8ea8bd';
-import { box, surface } from './devices.js?v=87d3d95a8b8ea8bd';
-import { group, drum, ring, oval, ink, black, cream, gold, warm, luminous } from './miniatures.js?v=87d3d95a8b8ea8bd';
-import { shadow, shadowMap } from './workstation.js?v=87d3d95a8b8ea8bd';
+import { Scene, PerspectiveCamera, HemisphereLight, DirectionalLight } from './vendor/three.js?v=eedb29e473457160';
+import { box, surface } from './devices.js?v=eedb29e473457160';
+import { group, drum, ring, oval, ink, black, cream, gold, warm, luminous } from './miniatures.js?v=eedb29e473457160';
+import { shadow, shadowMap } from './workstation.js?v=eedb29e473457160';
 
 const pi=Math.PI;
 const smooth=x=>{

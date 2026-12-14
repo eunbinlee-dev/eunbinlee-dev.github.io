@@ -1,12 +1,12 @@
-import { playTheme } from './supernova_music.js?v=87d3d95a8b8ea8bd';
-import { projects } from '../projects.js?v=87d3d95a8b8ea8bd';
-import { createWheelGesture } from '../wheel_gesture.js?v=87d3d95a8b8ea8bd';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=87d3d95a8b8ea8bd';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=87d3d95a8b8ea8bd';
-import { makeMedia, preparePoster } from './work_previews.js?v=87d3d95a8b8ea8bd';
-import { gameCover, loadCovers } from './game_covers.js?v=87d3d95a8b8ea8bd';
-import { reviewAt, reviewCycle } from './work_screens.js?v=87d3d95a8b8ea8bd';
-import { openReader, hideReader, clearSelection } from './reader.js?v=87d3d95a8b8ea8bd';
+import { playTheme } from './supernova_music.js?v=eedb29e473457160';
+import { projects } from '../projects.js?v=eedb29e473457160';
+import { createWheelGesture } from '../wheel_gesture.js?v=eedb29e473457160';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=eedb29e473457160';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=eedb29e473457160';
+import { makeMedia, preparePoster } from './work_previews.js?v=eedb29e473457160';
+import { gameCover, loadCovers } from './game_covers.js?v=eedb29e473457160';
+import { reviewAt, reviewCycle } from './work_screens.js?v=eedb29e473457160';
+import { openReader, hideReader, clearSelection } from './reader.js?v=eedb29e473457160';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -20,7 +20,7 @@ const works=order.map(id=>{
   const work={...data,poster:previewPoster(data)};
   if(id==='order-options'){
     work.title='쇼핑몰 발주 자동화 시스템';
-    work.summary='쇼핑몰별 매입가와 재고를 비교하고 AI로 옵션을 재확인한 뒤 장바구니 담기부터 주문·정산까지 처리합니다.';
+    work.summary='쇼핑몰별 매입가와 재고를 비교하고 AI로 옵션을 재확인한 뒤 장바구니 담기부터 주문과 정산까지 처리합니다.';
   }
   return work;
 });
@@ -152,8 +152,8 @@ const notes={
   'happy-cat':'아픈 고양이를 돌보고 새 가족을 찾아 주는 모바일 육성 게임을 기획부터 출시까지 1인 제작했습니다.',
   companion:'모바일 앱 안에서 즐기는 WebGL 미니게임과 3D AI 캐릭터 통화 런타임을 Unity로 연동했습니다.',
   polpoland:'팀 일정 보드에 AI 리서치와 멀티 PC 작업 배정을 묶어 PC 웹과 iPhone 앱으로 연동한 운영 허브입니다.',
-  'shorts-pipeline':'주제 수집과 AI 장면·음성 생성부터 사람 검토, YouTube 예약 게시까지 잇는 자동화 시스템입니다.',
-  'order-options':'쇼핑몰별 매입가 비교와 AI 옵션 확인, 자동 장바구니부터 주문·정산까지 잇는 데스크톱 시스템입니다.'
+  'shorts-pipeline':'주제 수집과 AI 장면, 음성 생성부터 사람 검토, YouTube 예약 게시까지 잇는 자동화 시스템입니다.',
+  'order-options':'쇼핑몰별 매입가 비교와 AI 옵션 확인, 자동 장바구니부터 주문과 정산까지 잇는 데스크톱 시스템입니다.'
 };
 const showcaseTags={
   centient:['Unity 6','Blender MCP','Three.js','웹 기획 도구'],
@@ -204,15 +204,15 @@ const milestones=[
   {
     period:'2025.04 ～ 2026.12',title:'청담미디어',
     employment:['정규직 ～ 2026.07','프로젝트 협업 ～ 2026.12'],
-    tasks:['Unity 게임 클라이언트 전담 개발, 장면·챕터 에디터 도구 제작','Supernova 앱용 WebGL 미니게임과 3D 캐릭터 통화 연동','Unity 3D 월드의 웹 데모 변환 파이프라인과 멀티플레이 서버 구축']
+    tasks:['Unity 게임 클라이언트 전담 개발, 장면과 챕터 에디터 도구 제작','Supernova 앱용 WebGL 미니게임과 3D 캐릭터 통화 연동','Unity 3D 월드의 웹 데모 변환 파이프라인과 멀티플레이 서버 구축']
   },
   {
     period:'2023.06 ～ 2025.01',title:'프리랜서',
-    tasks:['크몽 외주로 쇼핑몰 발주·옵션 자동 대조 데스크톱 앱 납품','연세대 예방의학교실 연구 앱 호환성 검증 및 오류 재현','모바일 앱 심사 거절 원인 분석 및 Google Play·App Store 출시 지원']
+    tasks:['크몽 외주로 쇼핑몰 발주와 옵션 자동 대조 데스크톱 앱 납품','연세대 예방의학교실 연구 앱 호환성 검증 및 오류 재현','모바일 앱 심사 거절 원인 분석 및 Google Play, App Store 출시 지원']
   },
   {
     period:'2022.12 ～ 2025.01',title:'우리집 행복한 고양이',
-    tasks:['기획, Unity 개발, 픽셀 아트, 사운드까지 모바일 게임 1인 제작','2D 팔레트 셰이더, 고양이 자율 행동 AI, 오프라인 저장·보상 구조 구현','Google Play·App Store 정식 출시 및 운영']
+    tasks:['기획, Unity 개발, 픽셀 아트, 사운드까지 모바일 게임 1인 제작','2D 팔레트 셰이더, 고양이 자율 행동 AI, 오프라인 저장과 보상 구조 구현','Google Play와 App Store 정식 출시 및 운영']
   },
   {
     period:'2020.03 졸업',title:'단국대학교',

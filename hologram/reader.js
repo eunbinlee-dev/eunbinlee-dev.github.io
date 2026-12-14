@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=87d3d95a8b8ea8bd';
-import { loadArt } from './work_screens.js?v=87d3d95a8b8ea8bd';
-import { makeMedia, programStill } from './work_previews.js?v=87d3d95a8b8ea8bd';
-import { playPreview, resetPreview } from '../previews.js?v=87d3d95a8b8ea8bd';
+import { mountStructure, mountDrawing } from './structure.js?v=eedb29e473457160';
+import { loadArt } from './work_screens.js?v=eedb29e473457160';
+import { makeMedia, programStill } from './work_previews.js?v=eedb29e473457160';
+import { playPreview, resetPreview } from '../previews.js?v=eedb29e473457160';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -13,19 +13,19 @@ const directories={
 };
 const tabs={overview:'소개',map:'전체 구성',build:'핵심 구현'};
 const synopsis={
-  odie:['숲속 철로와 광산을 탐험하며 몬스터와 맞서는 2D 픽셀 액션 어드벤처','플레이어와 몬스터가 공통 이동·전투 규칙을 공유하고, 맵을 이동해도 체크포인트 기준으로 진행을 이어 갑니다.'],
+  odie:['숲속 철로와 광산을 탐험하며 몬스터와 맞서는 2D 픽셀 액션 어드벤처','플레이어와 몬스터가 공통 이동과 전투 규칙을 공유하고, 맵을 이동해도 체크포인트 기준으로 진행을 이어 갑니다.'],
   centient:['1980년대 골목을 배경으로 Unity 본편과 설치 없는 웹 데모를 함께 만든 3D 게임','Unity 원본 씬을 웹 데모로 추출하고, 방 서버에서 실시간 위치와 미니게임 판정을 동기화합니다.'],
   'burn-my-nest':['기억을 맞추고 잔을 채우는 터치 연출로 감정을 따라가는 세로형 인터랙티브 게임','AI 원화를 조작 레이어로 분리해 장면을 조립하고, 터치 인터랙션 흐름을 Unity 클라이언트와 에디터 도구로 묶었습니다.'],
   'happy-cat':['아픈 고양이를 돌보고 치료해 새 가족을 찾아 주는 모바일 육성 게임','고양이 자율 행동 AI와 가구 상호작용, 앱 종료 중 경과 시간 반영까지 로컬 저장 구조로 연결했습니다.'],
-  companion:['AI 캐릭터와 통화하고 미니게임·랭킹을 함께 즐기는 모바일 앱','React Native 앱 안에서 WebGL 미니게임과 랭킹을 연동하고, 통화 시 UaaL 3D 런타임이 캐릭터 동작을 담당합니다.'],
-  polpoland:['일정 보드, AI 리서치, 멀티 PC 작업 배정을 하나로 묶은 팀 운영 허브','Cloudflare 서버를 중심으로 PC 웹·iPhone 앱·멀티 PC 실행기가 실시간으로 상태를 동기화합니다.'],
-  'shorts-pipeline':['주제 수집부터 AI 영상 생성, 검토, YouTube 예약 게시까지 잇는 자동화 시스템','승인 기반 상태 서버와 주기 스케줄러가 장면·음성·영상 합성을 순차 실행하고, 확정된 결과물만 예약 업로드합니다.'],
-  'order-options':['쇼핑몰별 매입가 비교와 AI 옵션 확인, 주문·정산까지 잇는 데스크톱 자동화 시스템','주문·발주 수집부터 판매처 최저가 비교, AI 옵션 재확인, 장바구니·출고·매출 정산까지 한 흐름으로 연결합니다.']
+  companion:['AI 캐릭터와 통화하고 미니게임과 랭킹을 함께 즐기는 모바일 앱','React Native 앱 안에서 WebGL 미니게임과 랭킹을 연동하고, 통화 시 UaaL 3D 런타임이 캐릭터 동작을 담당합니다.'],
+  polpoland:['일정 보드, AI 리서치, 멀티 PC 작업 배정을 하나로 묶은 팀 운영 허브','Cloudflare 서버를 중심으로 PC 웹, iPhone 앱, 멀티 PC 실행기가 실시간으로 상태를 동기화합니다.'],
+  'shorts-pipeline':['주제 수집부터 AI 영상 생성, 검토, YouTube 예약 게시까지 잇는 자동화 시스템','승인 기반 상태 서버와 주기 스케줄러가 장면과 음성, 영상 합성을 순차 실행하고, 확정된 결과물만 예약 업로드합니다.'],
+  'order-options':['쇼핑몰별 매입가 비교와 AI 옵션 확인, 주문과 정산까지 잇는 데스크톱 자동화 시스템','주문과 발주 수집부터 판매처 최저가 비교, AI 옵션 재확인, 장바구니와 출고, 매출 정산까지 한 흐름으로 연결합니다.']
 };
 const topics={
   odie:{state:'입력 순서와 행동 우선순위',hit:'공격 한 번에 한 번만 타격',monster:'몬스터의 탐지와 추격',travel:'Tiled 맵과 장면 전환',save:'체크포인트에서 이어하기'},
   centient:{export:'Unity 장면을 웹으로 옮기기',resume:'이야기 중단 지점 복구',borrow:'연출 중 캐릭터 제어',save:'저장 데이터와 복귀 위치',authority:'실시간 경기 판정과 복구',hosting:'서버 배치와 지연 시간 개선'},
-  'burn-my-nest':{layout:'원화 레이어 자동 배치',boundary:'AI 원화 제작과 검수',tools:'장면 조립과 챕터 테스트',rotate:'손잡이 회전 보정',drop:'퍼즐 조각의 위치 판정',progress:'진행 기록과 이어하기'},
+  'burn-my-nest':{layout:'원화 레이어 자동 배치',boundary:'AI 원화 제작과 검수',tools:'장면 조립과 챕터 테스트',rotate:'손잡이 회전 보정'},
   'happy-cat':{palette:'고양이 외형 조합',ai:'자율 행동과 가구 선택',save:'저장과 오프라인 시간 계산',reward:'광고 보상과 스토어 연동'},
   companion:{contract:'앱과 게임 간 메시지 전달',roundtrip:'점수 중복 전송 방지',lifecycle:'Unity 통화 화면 재사용',version:'이전 통화의 이벤트 분리'},
   polpoland:{hub:'사람과 AI의 접근 권한',conflict:'같은 카드의 동시 수정',sync:'바뀐 보드만 실시간 동기화',failover:'작업 PC 장애 시 자동 인계',evidence:'AI 조사 결과의 근거 검증'},
@@ -46,7 +46,7 @@ async function contentFor(work){
     ]);
     const {intro,chapters}=cat ? {
       intro:{
-        summary:[work.summary,'기획, Unity 개발, 픽셀 아트, 사운드부터 Google Play·App Store 출시와 운영까지 단독으로 진행했습니다.'],
+        summary:[work.summary,'기획, Unity 개발, 픽셀 아트, 사운드부터 Google Play와 App Store 출시와 운영까지 단독으로 진행했습니다.'],
         facts:[['기간',work.period.replace('–','～')],['출시','Google Play, App Store'],['역할','기획부터 출시와 운영까지 단독 제작']],
         stack:['Unity 2D','C#','URP 2D Shader','Easy Save 3','Unity Ads','Aseprite']
       },
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=87d3d95a8b8ea8bd')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=eedb29e473457160')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
@@ -115,7 +115,7 @@ function demo(work,area,play){
   const order=work.id==='order-options';
   if(cat || order) scenes.unshift(cat?
     {title:'고양이 돌보기',image:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4',text:work.summary}:
-    {title:'발주 옵션 비교와 출고 관리 시안',image:'automation/order_console.webp',video:'automation/order_console.mp4',text:work.summary+' 주문 관리와 송장 등록은 가상 데이터를 사용한 확장 시안입니다.'});
+    {title:'쇼핑몰 발주 자동화와 출고 관리 시안',image:'automation/order_console.webp',video:'automation/order_console.mp4',text:work.summary+' 주문 관리와 송장 등록은 가상 데이터를 사용한 확장 시안입니다.'});
   if(work.id==='odie') scenes.splice(1,0,{
     title:'철로 미니게임',image:work.scene.play.image,alt:work.scene.play.caption,text:work.scene.play.caption
   });

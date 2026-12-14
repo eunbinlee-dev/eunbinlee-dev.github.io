@@ -93,8 +93,8 @@ export const projects = [
       impact: "기획부터 렌더링, 예약 게시까지의 수작업을 사람의 최종 승인 1단계로 압축하고, 실패한 컷만 골라 복구하는 안정성 확보"
     },
     parts: [
-      { title: "ComfyUI 장면 생성과 수정·복구", text: "프롬프트와 워크플로 템플릿을 파라미터화해 쇼츠 장면을 자동 생성하고, 실패하거나 수정이 필요한 컷만 선택적으로 재생성할 수 있게 구성했습니다.", image: "automation/shorts-art.webp", alt: "ComfyUI 워크플로로 생성한 쇼츠 장면 이미지", caption: "ComfyUI · 장면 이미지 생성", portrait: true },
-      { title: "검수 후 썸네일 합성과 예약 업로드", text: "생성된 장면과 자막·음성을 쇼츠 규격으로 합성하고, polpoLAND에서 사람이 최종 확정한 편만 메타데이터와 함께 YouTube에 예약 업로드합니다.", image: "automation/shorts-cover.webp", alt: "자동 합성된 YouTube 쇼츠 대표 화면", caption: "쇼츠 완성 · 예약 업로드", portrait: true }
+      { title: "ComfyUI 장면 생성과 선택 복구", text: "프롬프트와 워크플로 템플릿을 파라미터화해 쇼츠 장면을 자동 생성하고, 실패하거나 수정이 필요한 컷만 선택적으로 재생성할 수 있게 구성했습니다.", image: "automation/shorts-art.webp", alt: "ComfyUI 워크플로로 생성한 쇼츠 장면 이미지", caption: "ComfyUI · 장면 이미지 생성", portrait: true },
+      { title: "검수 후 썸네일 합성과 예약 업로드", text: "생성된 장면과 자막, 음성을 쇼츠 규격으로 합성하고, 사람이 최종 확정한 편만 메타데이터와 함께 YouTube에 예약 업로드합니다.", image: "automation/shorts-cover.webp", alt: "자동 합성된 YouTube 쇼츠 대표 화면", caption: "쇼츠 완성 · 예약 업로드", portrait: true }
     ]
   },
   {
@@ -124,7 +124,7 @@ export const projects = [
     lead: "기획부터 픽셀 아트와 사운드, 스토어 출시까지 혼자 맡은 게임입니다. 먹이를 주고 치료한 시간이 한 마리의 입양으로 이어지도록 돌봄의 흐름을 설계했습니다.",
     parts: [
       { title: "한 마리의 고양이가 입양되기까지", text: "방에서 먹이와 호감도를 관리하고, 병원에서는 증상을 확인해 약을 고릅니다. 건강을 회복하면 메신저에서 조건에 맞는 가족을 찾아 입양을 진행할 수 있게 연결했습니다.", steps: ["돌보기", "검진·치료", "가족 찾기", "입양"], image: "cat/cat-adopt.webp", alt: "치료한 고양이에게 새 가족을 찾아주는 입양 화면", caption: "모바일 플레이 · 입양" },
-      { title: "캐릭터의 픽셀부터 출시까지", text: "Aseprite에서 눈·코·입·몸을 레이어로 분리해 고양이의 외형을 만들고, GarageBand에서 사운드를 제작했습니다. 완성한 게임을 Google Play에 출시한 뒤 업데이트를 운영했습니다.", image: "cat/cat-aseprite.webp", alt: "Aseprite에서 픽셀 고양이의 외형을 편집하는 화면", caption: "Aseprite · 고양이 픽셀 아트 제작" }
+      { title: "캐릭터의 픽셀부터 출시까지", text: "Aseprite에서 눈과 코, 입, 몸을 레이어로 분리해 고양이의 외형을 만들고, GarageBand에서 사운드를 제작했습니다. 완성한 게임을 Google Play와 App Store에 출시한 뒤 운영했습니다.", image: "cat/cat-aseprite.webp", alt: "Aseprite에서 픽셀 고양이의 외형을 편집하는 화면", caption: "Aseprite · 고양이 픽셀 아트 제작" }
     ]
   },
   {

@@ -99,7 +99,7 @@ export const nodes = [
   node("controls", "web", W[1], R.a, "block", "state", "조작·카메라", "input · locomotion",
     "PC 키보드·마우스와 모바일 터치 조이스틱 입력을 통합해 보행과 3인칭 시점을 제어하고, 런타임과 지도 안내로 연결합니다."),
   node("sync", "web", W[0], R.b, "rack", "state", "실시간 동기화", "village-room · 예측·오프라인",
-    "75 ms마다 바뀐 이동을 보내고 물리 예측을 보정합니다. 단절 시 혼자 걷기로 즉시 전환해 지수 백오프로 재접속합니다."),
+    "75 ms마다 바뀐 이동을 보내고 물리 예측을 보정합니다. 단절 시 혼자 걷기로 즉시 전환해 재시도 간격을 넓히며 재접속합니다."),
   node("outing", "web", W[1], R.b, "block", "state", "본편 안내", "school-preview · storeLinks",
     "본편 미리보기에서 OS별 App Store·Google Play·PC 링크와 QR을 검증해 표시하고 본편 설치로 연결합니다."),
 
