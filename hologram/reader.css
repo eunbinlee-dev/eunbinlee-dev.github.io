@@ -157,6 +157,7 @@
   display:grid;grid-template-columns:repeat(3,minmax(0,132px));
   gap:clamp(12px,2vw,22px);margin-inline:3px
 }
+[data-work="odie"] .stills{grid-template-columns:repeat(4,minmax(0,132px))}
 .has-gallery .stills button{
   display:grid;gap:10px;width:100%;aspect-ratio:auto;overflow:visible;
   background:none;color:#bab8b8;opacity:1;
@@ -177,7 +178,7 @@
 .has-gallery .demo-copy{
   margin-top:1.15em;font-size:.96em;line-height:1.7;text-wrap:balance
 }
-:is([data-work="happy-cat"],[data-work="centient"]) .credit{grid-area:credit;margin:0;padding:0;border:0}
+:is([data-work="happy-cat"],[data-work="centient"],[data-work="odie"]) .credit{grid-area:credit;margin:0;padding:0;border:0}
 .project-story{grid-area:story}
 .has-gallery :is(.project-story,.credit){font-size:.96em;line-height:1.85}
 .has-gallery :is(.project-story,.credit) h3{

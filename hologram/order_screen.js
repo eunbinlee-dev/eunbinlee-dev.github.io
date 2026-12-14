@@ -1,4 +1,4 @@
-import { clamp, ease, runner } from './work_art.js?v=65035c1f509e30fb';
+import { clamp, ease, runner } from './work_art.js?v=35cee75f4714c8e1';
 
 // 공개 시연 전용 상품과 금액. 발주표와 브라우저가 같은 행의 상태를 읽음
 const stores=[

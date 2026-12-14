@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=65035c1f509e30fb';
-import { loadArt } from './work_screens.js?v=65035c1f509e30fb';
-import { makeMedia, programStill } from './work_previews.js?v=65035c1f509e30fb';
-import { playPreview, resetPreview } from '../previews.js?v=65035c1f509e30fb';
+import { mountStructure, mountDrawing } from './structure.js?v=35cee75f4714c8e1';
+import { loadArt } from './work_screens.js?v=35cee75f4714c8e1';
+import { makeMedia, programStill } from './work_previews.js?v=35cee75f4714c8e1';
+import { playPreview, resetPreview } from '../previews.js?v=35cee75f4714c8e1';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=65035c1f509e30fb')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=35cee75f4714c8e1')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
@@ -109,8 +109,8 @@ function overview(work,data,area,play){
     area.querySelector('.spec').append(note);
   }
   demo(work,area.querySelector('.showreel'),play);
-  if(work.id==='happy-cat'||work.id==='centient'){
-    const stories=work.id==='centient'?work.parts.slice(0,2):work.parts.slice(0,1);
+  if(work.id==='happy-cat'||work.id==='centient'||work.id==='odie'){
+    const stories=work.parts.slice(0,work.id==='happy-cat'?1:2);
     const info=area.querySelector('.overview');
     const details=document.createElement('div');
     details.className='project-story';
@@ -121,6 +121,14 @@ function overview(work,data,area,play){
 }
 
 const galleries={
+  odie:work=>[
+    {title:'플레이',image:'odie/odie_poster.webp',video:'odie/odie_play.mp4',
+      alt:'충전소를 떠난 오디가 몬스터와 싸우고 기차에서 부탁을 받아 광산을 탐험하는 시연 영상',
+      text:'광산에서 석탄을 구해 멈춰 있던 기차를 다시 움직이는 여정'},
+    {...work.parts[0],title:'전투',text:'숲속 철로에서 몬스터와 맞서는 오디'},
+    {title:'미니게임',image:work.scene.play.image,alt:work.scene.play.caption,text:work.scene.play.caption},
+    {...work.parts[1],title:'Tiled',text:work.scene.build.caption}
+  ],
   centient:work=>[
     {...work.parts[0],title:'플레이',text:'도마와 등교해 축구하고 소독차를 따라 달린 하루'},
     {...work.parts[2],title:'웹 기획 도구',text:'인물 21명의 대사와 분기 선택지, 화면 시안 95장을 한 곳에서 관리'}
@@ -148,11 +156,8 @@ function demo(work,area,play){
   const order=work.id==='order-options';
   if(order) scenes.unshift(
     {title:'쇼핑몰 발주 자동화와 출고 관리 시안',image:'automation/order_console.webp',video:'automation/order_console.mp4',text:work.summary+' 주문 관리와 송장 등록은 가상 데이터를 사용한 확장 시안입니다.'});
-  if(work.id==='odie') scenes.splice(1,0,{
-    title:'철로 미니게임',image:work.scene.play.image,alt:work.scene.play.caption,text:work.scene.play.caption
-  });
   const motion={
-    odie:'오디와 기차',polpoland:'AI 담당자 배정과 검토 요청', 'shorts-pipeline':'쇼츠 제작과 예약 업로드',
+    polpoland:'AI 담당자 배정과 검토 요청', 'shorts-pipeline':'쇼츠 제작과 예약 업로드',
     'order-options':'쇼핑몰별 장바구니 자동 담기'
   };
   if(motion[work.id]) scenes.unshift({title:motion[work.id],image:work.poster,preview:true,text:work.summary});

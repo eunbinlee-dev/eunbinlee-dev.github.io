@@ -45,8 +45,8 @@ export async function mountStructure(host,folder,data,signal,onPick){
   const {frame,ready}=themed(host,folder);
   const [{mountIsoMap},glass,{routeD}]=await Promise.all([
     import('../'+(burn?'detail':folder)+'/iso_map.js'+version),
-    legacy?import('../'+folder+'/map_styles.js'+version):burn?import('../detail/map_glass.js?v=65035c1f509e30fb'):null,
-    import('../detail/iso_map.js?v=65035c1f509e30fb'),ready
+    legacy?import('../'+folder+'/map_styles.js'+version):burn?import('../detail/map_glass.js?v=35cee75f4714c8e1'):null,
+    import('../detail/iso_map.js?v=35cee75f4714c8e1'),ready
   ]);
   if(signal.aborted)return;
   const map=document.createElement('div');

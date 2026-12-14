@@ -2,10 +2,10 @@ import {
   Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, RoundedBoxGeometry, PlaneGeometry,
   Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, CanvasTexture,
   LinearFilter, SRGBColorSpace
-} from './vendor/three.js?v=65035c1f509e30fb';
+} from './vendor/three.js?v=35cee75f4714c8e1';
 
 const sources={
-  odie:{type:'pc',still:'odie/combat-frame.webp',second:'odie/minigame-rail.webp'},
+  odie:{type:'pc',still:'odie/odie_poster.webp',video:'odie/odie_play.mp4'},
   centient:{type:'pc',still:'seoul/village_poster.webp',video:'seoul/village_play.mp4'},
   'burn-my-nest':{type:'portrait',still:'film/burn_poster.webp',video:'film/burn_play.mp4'},
   'happy-cat':{type:'landscape',still:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4'},
