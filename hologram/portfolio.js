@@ -1,12 +1,12 @@
-import { playTheme } from './supernova_music.js?v=a0bf0b870c09142a';
-import { projects } from '../projects.js?v=a0bf0b870c09142a';
-import { createWheelGesture } from '../wheel_gesture.js?v=a0bf0b870c09142a';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=a0bf0b870c09142a';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=a0bf0b870c09142a';
-import { makeMedia, preparePoster } from './work_previews.js?v=a0bf0b870c09142a';
-import { gameCover, loadCovers } from './game_covers.js?v=a0bf0b870c09142a';
-import { reviewAt, reviewCycle } from './work_screens.js?v=a0bf0b870c09142a';
-import { openReader, hideReader, clearSelection } from './reader.js?v=a0bf0b870c09142a';
+import { playTheme } from './supernova_music.js?v=fc6ca9051d225e95';
+import { projects } from '../projects.js?v=fc6ca9051d225e95';
+import { createWheelGesture } from '../wheel_gesture.js?v=fc6ca9051d225e95';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=fc6ca9051d225e95';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=fc6ca9051d225e95';
+import { makeMedia, preparePoster } from './work_previews.js?v=fc6ca9051d225e95';
+import { gameCover, loadCovers } from './game_covers.js?v=fc6ca9051d225e95';
+import { reviewAt, reviewCycle } from './work_screens.js?v=fc6ca9051d225e95';
+import { openReader, hideReader, clearSelection } from './reader.js?v=fc6ca9051d225e95';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -219,20 +219,46 @@ const milestones=[
     tasks:['소프트웨어학과 학사','정보처리기사']
   }
 ];
-// 한 번 밀 때 한 시기만 이동. 장면이 바뀌는 동안 또 밀면 끝난 뒤 이어서 이동
+// 한 번 밀 때 한 시기·한 탭만 이동. 탭 경계에서는 관성으로 건너뛰지 않도록 쿨다운 중 예약을 쌓지 않음
+const tabOrder=['career','games','tools'];
 const eraPause=700,gesture=createWheelGesture();
 let followScroll,movedAt=-eraPause,waiting;
+function switchTab(target){
+  if(!target||target===group) return;
+  clearTimeout(waiting);
+  movedAt=performance.now();
+  if(target==='career'&&group==='games') era=milestones.length-1;
+  history.pushState(null,'','#'+target);
+  show();
+  chime();
+}
+function stepTab(direction){
+  const left=movedAt+eraPause-performance.now();
+  if(left>0) return;
+  const next=tabOrder[tabOrder.indexOf(group)+direction];
+  if(next) switchTab(next);
+}
 function turnEra(direction){
   clearTimeout(waiting);
   const left=movedAt+eraPause-performance.now();
-  if(left>0) waiting=setTimeout(turnEra,left,direction);
-  else followScroll?.(era+direction);
+  if(left>0){
+    if(era+direction>=0&&era+direction<milestones.length){
+      waiting=setTimeout(turnEra,left,direction);
+    }
+    return;
+  }
+  const next=era+direction;
+  if(next>=milestones.length) return switchTab('games');
+  if(next>=0) followScroll?.(next);
 }
-function wheelEra(event){
+function wheelPage(event){
   if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
   event.preventDefault();
-  const direction=gesture(event.deltaY*(event.deltaMode?16:1),event.timeStamp);
-  if(direction) turnEra(direction);
+  const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
+  const direction=gesture(event.deltaY*unit,event.timeStamp);
+  if(!direction) return;
+  if(group==='career') turnEra(direction);
+  else stepTab(direction);
 }
 function career(){
   content.innerHTML='<h2 id="name" class="sr-only">이은빈 이력</h2>';
@@ -266,20 +292,33 @@ function career(){
   highlight(era);
   goTo(era,true);
   // 길게 쓸어도 손을 댄 시기에서 한 칸까지만 이동. 스크롤을 잠시 막아 남은 관성도 함께 정지
-  let touching=false,unlocking;
+  let touching=false,unlocking,touchStart;
   const unlock=()=>{content.style.overflowY=''};
   function unlockSoon(){
     clearTimeout(unlocking);
     unlocking=setTimeout(unlock,250);
   }
-  content.ontouchstart=()=>{
+  content.ontouchstart=event=>{
     clearTimeout(unlocking);
     unlock();
     touching=true;
     held=entries[era];
+    touchStart=event.touches.length===1?{x:event.touches[0].clientX,y:event.touches[0].clientY}:null;
   };
-  content.ontouchend=content.ontouchcancel=()=>{
+  content.ontouchend=event=>{
     touching=false;
+    const start=touchStart,atEnd=held===entries[entries.length-1];
+    touchStart=null;
+    unlockSoon();
+    if(atEnd&&start&&!event.touches.length&&!(window.visualViewport?.scale>1)){
+      const end=event.changedTouches[0];
+      const dx=start.x-end.clientX,dy=start.y-end.clientY;
+      if(dy>55&&dy>Math.abs(dx)*1.4) switchTab('games');
+    }
+  };
+  content.ontouchcancel=()=>{
+    touching=false;
+    touchStart=null;
     unlockSoon();
   };
   function limitSwipe(){
@@ -327,6 +366,7 @@ function show(){
   restoreLegacyAddress();
   const [tab,slug,subpage]=location.hash.slice(1).split('/');
   const before=current;
+  const previousGroup=group;
   const previousSection=section;
   // 기존 전체 목록의 공유 주소도 각 작품의 분류로 연결
   const legacyGroup=tab==='all'?works.find(w=>w.id===slug)?.group:null;
@@ -342,12 +382,14 @@ function show(){
   syncMusic();
   const expanded=Boolean(current)||historyView;
   const switching=before&&current&&!previousSection&&!section;
+  const topLevel=!current&&!section;
+  if(topLevel&&previousGroup&&previousGroup!==group) movedAt=performance.now();
   followScroll=null;
   content.onscroll=content.ontouchstart=content.ontouchend=content.ontouchcancel=null;
   content.style.overflowY='';
   clearTimeout(waiting);
-  // 본문을 읽는 화면의 스크롤은 브라우저가 바로 처리하도록 이력에서만 연결
-  root[historyView?'addEventListener':'removeEventListener']('wheel',wheelEra,{passive:false});
+  // 작품 시연·본문 스크롤과 분리해 상위 탭(이력·게임·AI 도구) 화면에서만 탭·시기 휠 이동 연결
+  root[topLevel?'addEventListener':'removeEventListener']('wheel',wheelPage,{passive:false});
   hovered='';
   gallery.classList.remove('lit');
   pointer.angle=0;
@@ -491,6 +533,11 @@ window.addEventListener('keydown',e=>{
     if(!e.repeat) turnEra(['ArrowDown','ArrowRight'].includes(e.key)?1:-1);
     return;
   }
+  if(!current&&!section&&['ArrowDown','ArrowUp'].includes(e.key)){
+    e.preventDefault();
+    if(!e.repeat) stepTab(e.key==='ArrowDown'?1:-1);
+    return;
+  }
   if(e.key==='ArrowLeft') advance(-1);
   if(e.key==='ArrowRight') advance(1);
 });
@@ -537,7 +584,8 @@ root.addEventListener('wheel',event=>{
 
 let swipe;
 root.addEventListener('touchstart',event=>{
-  swipe=current&&!section&&event.touches.length===1&&!greet.contains(event.target)
+  const canSwipeTab=!current&&!section&&group!=='career';
+  swipe=(current||canSwipeTab)&&!section&&event.touches.length===1&&!greet.contains(event.target)
     ?event.touches[0]:null;
 },{passive:true});
 root.addEventListener('touchcancel',()=>{swipe=null},{passive:true});
@@ -547,6 +595,10 @@ root.addEventListener('touchend',event=>{
   if(!start||event.touches.length||window.visualViewport?.scale>1) return;
   const end=event.changedTouches[0];
   const dx=start.clientX-end.clientX, dy=start.clientY-end.clientY;
+  if(!current&&!section&&group!=='career'){
+    if(Math.abs(dy)>55&&Math.abs(dy)>Math.abs(dx)*1.4) stepTab(Math.sign(dy));
+    return;
+  }
   if(Math.abs(dy)>55&&Math.abs(dy)>Math.abs(dx)*1.4&&canScrollProjects(event.target)){
     advance(Math.sign(dy));
   }else if(panel.contains(event.target)&&Math.abs(dx)>55&&Math.abs(dy)<35){

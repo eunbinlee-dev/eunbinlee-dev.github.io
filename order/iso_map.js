@@ -1,5 +1,5 @@
 // 전체 구성 지도: 왼쪽 PC 운영 앱(Electron) ↔ 4개 순환 운영 구역(주문·발주 수신 · 매입 후보·AI 판독 · 원스톱 주문·출고 · 매출·정산 통계)
-import { toolIconsSvg } from "../detail/tool_icons.js?v=a0bf0b870c09142a";
+import { toolIconsSvg } from "../detail/tool_icons.js?v=fc6ca9051d225e95";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);
