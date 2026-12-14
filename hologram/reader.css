@@ -136,3 +136,86 @@
   .demo-gallery.tall .screen{aspect-ratio:1.1;max-height:54dvh}
   .stills button{width:min(19%,88px)}
 }
+
+/* 우리집 행복한 고양이 상세 */
+.page-body[data-work="happy-cat"]{
+  --section-gap:clamp(68px,8.5dvh,104px);
+  --reading-gap:clamp(28px,3.7vw,60px);
+}
+[data-work="happy-cat"]>section{padding-block:var(--section-gap)}
+[data-work="happy-cat"] .overview{
+  grid-template-areas:'media info' 'story credit';
+  grid-template-columns:minmax(0,1.57fr) minmax(0,1fr);
+  gap:var(--reading-gap) 6.2%;align-items:start
+}
+[data-work="happy-cat"] .spec{padding-top:1vw}
+[data-work="happy-cat"] .spec>p{margin-top:1.15em;line-height:1.75;text-wrap:balance}
+[data-work="happy-cat"] .spec dl{margin-top:2.6em;gap:1em 1.9em}
+[data-work="happy-cat"] .technologies{gap:.55em 1em;max-width:23em}
+[data-work="happy-cat"] .demo-gallery{gap:22px}
+[data-work="happy-cat"] .stills{
+  display:grid;grid-template-columns:repeat(3,minmax(0,132px));
+  gap:clamp(12px,2vw,22px);margin-inline:3px
+}
+[data-work="happy-cat"] .stills button{
+  display:grid;gap:10px;width:100%;aspect-ratio:auto;overflow:visible;
+  background:none;color:#bab8b8;opacity:1;
+  font-size:clamp(12px,.98vw,15px);font-weight:530
+}
+[data-work="happy-cat"] .stills img{
+  position:static;aspect-ratio:16/9;height:auto;border-radius:6px;
+  opacity:.78;transition:opacity .18s
+}
+[data-work="happy-cat"] .stills img[src$="cat-aseprite.webp"]{object-position:15% center}
+[data-work="happy-cat"] .stills button[aria-pressed=true]{outline:none;color:#ffe2b8}
+[data-work="happy-cat"] .stills button[aria-pressed=true] img{
+  outline:1.5px solid var(--accent);outline-offset:3px;opacity:1
+}
+[data-work="happy-cat"] .stills button:hover{color:white}
+[data-work="happy-cat"] .stills button:hover img{opacity:1}
+[data-work="happy-cat"] .stills button:focus-visible{outline:2px solid var(--accent)}
+[data-work="happy-cat"] .demo-copy{
+  margin-top:1.15em;font-size:.96em;line-height:1.7;text-wrap:balance
+}
+[data-work="happy-cat"] .credit{grid-area:credit;margin:0;padding:0;border:0}
+.cat-story{grid-area:story}
+[data-work="happy-cat"] :is(.cat-story,.credit){font-size:.96em;line-height:1.85}
+[data-work="happy-cat"] :is(.cat-story,.credit) h3{
+  font-size:1.12em;line-height:1.5;font-weight:580;letter-spacing:-.025em;margin:0 0 .65em
+}
+.cat-story .step-line{color:var(--accent);margin-top:1em;font-size:.95em}
+[data-work="happy-cat"] .structure-intro p,[data-work="happy-cat"] .node-note p{line-height:1.9}
+[data-work="happy-cat"] .chapters h4{font-size:1.3em;gap:.85em;padding-right:0}
+[data-work="happy-cat"] .chapters h4 span{font-size:.72em}
+[data-work="happy-cat"] .figure-wrap{margin:1.8em 0}
+[data-work="happy-cat"] p+.figure-wrap{margin-top:3.3em}
+[data-work="happy-cat"] .chapters p{max-width:46em;font-size:1em;line-height:1.95;letter-spacing:-.012em}
+[data-work="happy-cat"] .chapters p+p{margin-top:1.25em}
+[data-work="happy-cat"] .chapters section+section{margin-top:4.4em;padding-top:4.2em}
+@media(max-width:950px){
+  .page-body[data-work="happy-cat"]{--section-gap:54px}
+  [data-work="happy-cat"] .spec{padding:0}
+  [data-work="happy-cat"] .spec dl{gap:.7em 1.2em;margin-top:1.6em}
+  [data-work="happy-cat"] .overview{column-gap:4%}
+}
+@media(max-width:800px){
+  .page-body[data-work="happy-cat"]{--section-gap:46px}
+  [data-work="happy-cat"] .overview{
+    grid-template-columns:100%;grid-template-areas:'title' 'subtitle' 'media' 'details' 'credit' 'story';gap:0
+  }
+  [data-work="happy-cat"] .spec{display:contents}
+  [data-work="happy-cat"] #book-title{grid-area:title}
+  [data-work="happy-cat"] .spec>p{grid-area:subtitle;margin:.8em 0 2em;text-wrap:pretty}
+  [data-work="happy-cat"] .spec dl{grid-area:details;gap:.8em 1.6em}
+  [data-work="happy-cat"] :is(.spec dl,.credit,.cat-story){margin-top:2.4em}
+  [data-work="happy-cat"] .demo-gallery{gap:18px}
+  [data-work="happy-cat"] .diagram{cursor:pointer;touch-action:pan-x pan-y pinch-zoom}
+  [data-work="happy-cat"] .chapters h4{font-size:1.18em}
+  [data-work="happy-cat"] .chapters section+section{margin-top:3.25em;padding-top:3em}
+  [data-work="happy-cat"] .chapters p{line-height:1.9}
+  [data-work="happy-cat"] .figure-wrap{margin:1.55em 0}
+  [data-work="happy-cat"]>section[data-part=build]{row-gap:1.3em}
+}
+@media(max-width:420px){
+  [data-work="happy-cat"] .demo-copy{min-height:2lh}
+}

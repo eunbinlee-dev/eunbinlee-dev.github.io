@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=eedb29e473457160';
-import { loadArt } from './work_screens.js?v=eedb29e473457160';
-import { makeMedia, programStill } from './work_previews.js?v=eedb29e473457160';
-import { playPreview, resetPreview } from '../previews.js?v=eedb29e473457160';
+import { mountStructure, mountDrawing } from './structure.js?v=db1beeffc5518add';
+import { loadArt } from './work_screens.js?v=db1beeffc5518add';
+import { makeMedia, programStill } from './work_previews.js?v=db1beeffc5518add';
+import { playPreview, resetPreview } from '../previews.js?v=db1beeffc5518add';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=eedb29e473457160')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=db1beeffc5518add')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
@@ -107,14 +107,27 @@ function overview(work,data,area,play){
     area.querySelector('.spec').append(note);
   }
   demo(work,area.querySelector('.showreel'),play);
+  if(work.id==='happy-cat'){
+    const [story]=work.parts;
+    const info=area.querySelector('.overview');
+    const details=document.createElement('div');
+    details.className='cat-story';
+    details.innerHTML='<h3>'+story.title+'</h3><p>'+story.text+'</p><p class="step-line">'+story.steps.join(' → ')+'</p>';
+    info.append(details,info.querySelector('.credit'));
+  }
 }
 
 function demo(work,area,play){
-  const scenes=[...work.parts];
   const cat=work.id==='happy-cat';
+  const scenes=cat?[
+    {title:'플레이',thumbnail:'cat/cat-care.webp',image:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4',
+      alt:'고양이 돌보기',text:'고양이를 구조하고 치료해 새 가족을 찾아주는 과정'},
+    {...work.parts[1],title:'Aseprite',text:'눈, 코, 입, 몸을 레이어로 분리해 다양한 외형과 표정 제작'},
+    {title:'GarageBand',image:'cat/garageband.webp',alt:'GarageBand에서 여러 트랙으로 작업한 게임 음악',
+      text:'여러 악기 트랙을 조합해 게임 배경음악과 효과음 제작'}
+  ]:[...work.parts];
   const order=work.id==='order-options';
-  if(cat || order) scenes.unshift(cat?
-    {title:'고양이 돌보기',image:'cat/cat_play_poster.webp',video:'cat/cat_play_original.mp4',text:work.summary}:
+  if(order) scenes.unshift(
     {title:'쇼핑몰 발주 자동화와 출고 관리 시안',image:'automation/order_console.webp',video:'automation/order_console.mp4',text:work.summary+' 주문 관리와 송장 등록은 가상 데이터를 사용한 확장 시안입니다.'});
   if(work.id==='odie') scenes.splice(1,0,{
     title:'철로 미니게임',image:work.scene.play.image,alt:work.scene.play.caption,text:work.scene.play.caption
@@ -134,8 +147,9 @@ function demo(work,area,play){
   const stage=document.createElement('div');
   gallery.append(stage,controls);
   stage.className='screen';
-  const copy=document.createElement('div');
+  const copy=document.createElement(cat?'p':'div');
   copy.className='demo-copy';
+  if(cat)copy.setAttribute('aria-live','polite');
   area.append(copy);
   const show=i=>{
     const scene=scenes[i];
@@ -143,7 +157,8 @@ function demo(work,area,play){
     stage.querySelectorAll('.work-media').forEach(resetPreview);
     stage.replaceChildren();
     gallery.classList.toggle('tall',Boolean(scene.portrait||scene.video==='seoul/soccer-play.mp4'));
-    stage.style.setProperty('--art','url("'+file(scene.image)+'")');
+    const background=new URL(file(scene.image),document.baseURI).href;
+    stage.style.setProperty('--art','url("'+background+'")');
     if(scene.preview){
       const preview=makeMedia(work,true);
       preview.dataset.id=work.id;
@@ -162,7 +177,7 @@ function demo(work,area,play){
       art.loop=art.playsInline=art.controls=art.muted=true;
       art.src=file(scene.video);
       art.poster=file(scene.image);
-      art.setAttribute('aria-label',scene.title);
+      art.setAttribute('aria-label',cat?scene.alt:scene.title);
       stage.append(art);
       if (!reduced.matches) art.play().catch(()=>{});
     }else{
@@ -172,6 +187,10 @@ function demo(work,area,play){
       stage.append(art);
     }
     controls.querySelectorAll('button').forEach(button=>button.setAttribute('aria-pressed',+button.dataset.index===i));
+    if(cat){
+      copy.textContent=scene.text;
+      return;
+    }
     const parts=i===scenes.findLastIndex(s=>s.image)?[scene,...scenes.filter(s=>!s.image)]:[scene];
     copy.innerHTML=parts.map(part=>'<h3>'+part.title+'</h3><p>'+part.text+'</p>'+
       (part.steps?'<p class="step-line">'+part.steps.join(' → ')+'</p>':'')).join('');
@@ -181,8 +200,10 @@ function demo(work,area,play){
     const button=document.createElement('button');
     button.dataset.index=i;
     if(work.id==='shorts-pipeline'&&scene.portrait)button.className='short-frame';
-    button.ariaLabel=button.title=scene.title;
-    button.innerHTML='<img src="'+file(scene.image)+'" alt="">';
+    button.ariaLabel=scene.title;
+    button.innerHTML='<img src="'+file(scene.thumbnail||scene.image)+'" alt="">';
+    if(cat)button.append(scene.title);
+    else button.title=scene.title;
     button.onclick=()=>show(i);
     controls.append(button);
   });
@@ -206,6 +227,38 @@ function zoomControl(frame,label){
   zoom.onclick=()=>set(!frame.classList.contains('magnified'));
   frame.after(zoom);
   set(false);
+}
+
+// 작은 화면에서는 도식 자체를 눌러 읽던 위치를 확대
+function bindFigureZoom(frame,figure,signal){
+  const small=matchMedia('(max-width:800px)');
+  const set=(large,ratio=.5)=>{
+    frame.classList.toggle('magnified',large);
+    if(small.matches)frame.setAttribute('aria-pressed',large);
+    frame.scrollLeft=large?ratio*frame.scrollWidth-frame.clientWidth/2:0;
+  };
+  const sync=()=>{
+    if(small.matches){
+      frame.setAttribute('role','button');
+      frame.setAttribute('aria-label',figure.getAttribute('aria-label')||'도식');
+    }else{
+      for(const key of ['role','aria-label','aria-pressed'])frame.removeAttribute(key);
+    }
+    set(false);
+  };
+  sync();
+  small.addEventListener('change',sync,{signal});
+  frame.onclick=event=>{
+    if(!small.matches)return;
+    const ratio=event.detail?(event.clientX-frame.getBoundingClientRect().left)/frame.clientWidth:.5;
+    set(!frame.classList.contains('magnified'),ratio);
+  };
+  frame.onkeydown=event=>{
+    if(small.matches&&['Enter',' '].includes(event.key)){
+      event.preventDefault();
+      set(!frame.classList.contains('magnified'));
+    }
+  };
 }
 
 async function structure(work,data,area,signal){
@@ -280,7 +333,8 @@ function implementations(work,data,area,signal){
       wrap.className='figure-wrap';
       wrap.append(scroll);
       el.append(wrap);
-      zoomControl(scroll,'도식');
+      if(work.id==='happy-cat')bindFigureZoom(scroll,figure,signal);
+      else zoomControl(scroll,'도식');
       el.insertAdjacentHTML('beforeend',textBlock(text));
       await mountDrawing(drawing,directories[work.id],figure);
       if(signal.aborted)return;
@@ -354,6 +408,7 @@ export async function openReader(work,section,change,exit,close){
   host.querySelector('.return').onclick=exit;
   host.querySelector('.dismiss').onclick=close;
   const area=host.querySelector('.page-body');
+  area.dataset.work=work.id;
   host.focus({preventScroll:true});
   try{
     if(!cache.has(work.id)) cache.set(work.id,contentFor(work));

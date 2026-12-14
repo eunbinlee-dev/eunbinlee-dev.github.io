@@ -1,12 +1,12 @@
-import { playTheme } from './supernova_music.js?v=eedb29e473457160';
-import { projects } from '../projects.js?v=eedb29e473457160';
-import { createWheelGesture } from '../wheel_gesture.js?v=eedb29e473457160';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=eedb29e473457160';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=eedb29e473457160';
-import { makeMedia, preparePoster } from './work_previews.js?v=eedb29e473457160';
-import { gameCover, loadCovers } from './game_covers.js?v=eedb29e473457160';
-import { reviewAt, reviewCycle } from './work_screens.js?v=eedb29e473457160';
-import { openReader, hideReader, clearSelection } from './reader.js?v=eedb29e473457160';
+import { playTheme } from './supernova_music.js?v=db1beeffc5518add';
+import { projects } from '../projects.js?v=db1beeffc5518add';
+import { createWheelGesture } from '../wheel_gesture.js?v=db1beeffc5518add';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=db1beeffc5518add';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=db1beeffc5518add';
+import { makeMedia, preparePoster } from './work_previews.js?v=db1beeffc5518add';
+import { gameCover, loadCovers } from './game_covers.js?v=db1beeffc5518add';
+import { reviewAt, reviewCycle } from './work_screens.js?v=db1beeffc5518add';
+import { openReader, hideReader, clearSelection } from './reader.js?v=db1beeffc5518add';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
