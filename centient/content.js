@@ -7,7 +7,7 @@ export const overview = {
   coverAlt: "옥상 너머로 보이는 1980년대 골목 동네의 새벽",
   summary: [
     "1980년대 서울 골목을 Unity 본편과 설치 없는 웹 데모로 함께 만든 3D 게임입니다.",
-    "Blender MCP·GitHub 협업 환경부터 웹 씬 추출·실시간 방 서버·배포까지 구축했습니다."
+    "Blender MCP와 GitHub 협업 환경, 전용 웹 기획 도구부터 웹 씬 추출과 실시간 방 서버까지 구축했습니다."
   ],
   facts: [["기간", "2026.10 ～ 진행"], ["구분", "Unity 본편 · 웹 데모"], ["역할", "파이프라인 · 클라이언트 · 인프라"]],
   stack: ["Unity 6", "Three.js", "WebSocket", "Node.js", "Cloudflare", "Blender MCP"],
@@ -27,7 +27,7 @@ export const play = {
    위쪽 오른쪽(웹 빌드·추출: 장면 추출 → Python 메시 압축)으로 웹 데모(Three.js)에 단방향 배포.
    아래쪽 서버·호스팅(Node.js 방 서버 · Namecheap 원점 · Cloudflare Workers 레지스트리)과 양쪽 단말기(스토어 유입)로 완성 */
 export const roles = {
-  studio: "3D 제작 · 협업",
+  studio: "기획 · 3D 협업",
   build: "웹 빌드 · 추출",
   unity: "Unity 본편",
   web: "웹 데모",
@@ -39,7 +39,7 @@ const W = [18.8, 23.4, 28.0];
 const R = { top: -4.2, a: 2.2, b: 6.2, infra: 12.9 };
 
 export const sections = [
-  { id: "studio", x: 4.6, y: -6.3, w: 9.4, d: 4.2, labelPos: "top" },
+  { id: "studio", x: 0.0, y: -6.3, w: 14.0, d: 4.2, labelPos: "top" },
   { id: "build", x: 16.4, y: -6.3, w: 9.4, d: 4.2, labelPos: "top" },
   { id: "unity", x: 4.6, y: 0, w: 9.4, d: 8.6, labelPos: "left" },
   { id: "web", x: 16.4, y: 0, w: 9.4, d: 8.6, labelPos: "right" },
@@ -61,7 +61,10 @@ export const nodes = [
     "설치 없이 브라우저로 바로 여는 3D 웹 체험판입니다. 학교 앞 골목 산책과 12명 실시간 체험 뒤 본편 스토어로 이어집니다.",
     { w: 4.4, d: 3.0, h: .35 }),
 
-  // 3D 제작 · 협업 환경 (별도 작업 PC 구축 · 점선)
+  // 기획 · 3D 협업 환경 (전용 웹 기획 도구 + 별도 작업 PC 구축 · 점선)
+  node("planning", "studio", 2.4, R.top, "sheets", "studio", "웹 기획 도구", "분기 대본 · 인물 · UI 95장",
+    "시나리오 분기 선택지, 인물 21명 대사, 모바일과 태블릿 UI 시안 95장을 브라우저에서 바로 검색하고 편집하는 전용 기획 웹 앱을 구축했습니다.",
+    { editor: true, sub: "대본 · UI 통합" }),
   node("blender", "studio", U[0], R.top, "rack", "studio", "AI 3D 모델링", "원화 기반 · GPT · Blender MCP",
     "별도 작업 PC에서 원화를 보며 GPT와 Blender MCP를 연동해 3D 모델을 빠르게 제작·검수할 수 있도록 작업 환경을 구축했습니다.",
     { editor: true, icons: ["openai", "blender"], sub: "GPT · Blender MCP" }),
@@ -121,7 +124,8 @@ const N = Object.fromEntries(nodes.map(n => [n.id, n]));
 
 // 개요에서 항상 보이는 선 (editor: true는 제작·빌드 시점 점선)
 export const trunks = [
-  // 3D 제작 · 협업 → Unity 단일 원본 씬 (점선)
+  // 기획 · 3D 협업 → Unity 단일 원본 씬 (점선)
+  { id: "t-plan", points: [right(N.planning), left(N.blender)], editor: true },
   { id: "t-model", points: [right(N.blender), left(N.gitSync)], editor: true },
   { id: "t-sync", points: [bottom(N.gitSync), top(N.village)], label: "3D 자산", at: 0, editor: true },
 
@@ -162,6 +166,7 @@ const rel = (from, to, points, send, reply = null, extra = {}) => ({ id: `${from
 const T = Object.fromEntries(trunks.map(t => [t.id, t.points]));
 
 export const relations = [
+  rel("planning", "blender", T["t-plan"], "장면 설정 · 원화 기준", null, { editor: true }),
   rel("blender", "gitSync", T["t-model"], "3D 모델 · 텍스처 커밋", null, { editor: true }),
   rel("gitSync", "village", T["t-sync"], "최신 프리팹 · 자산 동기화", null, { editor: true }),
   rel("village", "extract", T["t-extract"], "실행 중인 Village 씬", null, { editor: true }),
@@ -190,6 +195,10 @@ export const relations = [
 
   rel("browser", "app", T["t-funnel"], "App Store · Google Play 유입")
 ];
+
+export const shots = {
+  planning: { src: "/assets/seoul/planning-tool.webp", alt: "CENT!ENT 전용 웹 기획 도구 화면" }
+};
 
 // 선택한 블록 기준으로 보내는 것과 받는 것
 export function connections(id) {

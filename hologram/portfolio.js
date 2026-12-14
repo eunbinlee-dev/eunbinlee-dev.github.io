@@ -1,12 +1,12 @@
-import { playTheme } from './supernova_music.js?v=fc6ca9051d225e95';
-import { projects } from '../projects.js?v=fc6ca9051d225e95';
-import { createWheelGesture } from '../wheel_gesture.js?v=fc6ca9051d225e95';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=fc6ca9051d225e95';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=fc6ca9051d225e95';
-import { makeMedia, preparePoster } from './work_previews.js?v=fc6ca9051d225e95';
-import { gameCover, loadCovers } from './game_covers.js?v=fc6ca9051d225e95';
-import { reviewAt, reviewCycle } from './work_screens.js?v=fc6ca9051d225e95';
-import { openReader, hideReader, clearSelection } from './reader.js?v=fc6ca9051d225e95';
+import { playTheme } from './supernova_music.js?v=87d3d95a8b8ea8bd';
+import { projects } from '../projects.js?v=87d3d95a8b8ea8bd';
+import { createWheelGesture } from '../wheel_gesture.js?v=87d3d95a8b8ea8bd';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=87d3d95a8b8ea8bd';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=87d3d95a8b8ea8bd';
+import { makeMedia, preparePoster } from './work_previews.js?v=87d3d95a8b8ea8bd';
+import { gameCover, loadCovers } from './game_covers.js?v=87d3d95a8b8ea8bd';
+import { reviewAt, reviewCycle } from './work_screens.js?v=87d3d95a8b8ea8bd';
+import { openReader, hideReader, clearSelection } from './reader.js?v=87d3d95a8b8ea8bd';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -147,7 +147,7 @@ function count(index, total) {
 }
 const notes={
   odie:'숲속 철로와 광산을 탐험하는 2D 픽셀 액션 어드벤처의 Unity 클라이언트를 전담 개발했습니다.',
-  centient:'1980년대 골목을 배경으로 Unity 본편과 설치 없는 웹 데모, 멀티플레이 서버를 함께 구축했습니다.',
+  centient:'1980년대 골목을 배경으로 Unity 본편과 웹 데모, 멀티플레이 서버, 전용 웹 기획 도구까지 구축했습니다.',
   'burn-my-nest':'터치 연출로 기억을 따라가는 세로형 인터랙티브 게임과 장면 제작용 에디터 도구를 개발했습니다.',
   'happy-cat':'아픈 고양이를 돌보고 새 가족을 찾아 주는 모바일 육성 게임을 기획부터 출시까지 1인 제작했습니다.',
   companion:'모바일 앱 안에서 즐기는 WebGL 미니게임과 3D AI 캐릭터 통화 런타임을 Unity로 연동했습니다.',
@@ -156,7 +156,7 @@ const notes={
   'order-options':'쇼핑몰별 매입가 비교와 AI 옵션 확인, 자동 장바구니부터 주문·정산까지 잇는 데스크톱 시스템입니다.'
 };
 const showcaseTags={
-  centient:['Unity 6','Blender MCP','Three.js','멀티플레이 서버'],
+  centient:['Unity 6','Blender MCP','Three.js','웹 기획 도구'],
   'happy-cat':['1인 출시','URP 2D Shader','자율 AI','오프라인 저장'],
   companion:['WebGL 미니게임','UaaL 3D 통화','React Native'],
   odie:['상태 우선순위','입력 버퍼','Addressables','FMOD'],

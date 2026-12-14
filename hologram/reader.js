@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=fc6ca9051d225e95';
-import { loadArt } from './work_screens.js?v=fc6ca9051d225e95';
-import { makeMedia, programStill } from './work_previews.js?v=fc6ca9051d225e95';
-import { playPreview, resetPreview } from '../previews.js?v=fc6ca9051d225e95';
+import { mountStructure, mountDrawing } from './structure.js?v=87d3d95a8b8ea8bd';
+import { loadArt } from './work_screens.js?v=87d3d95a8b8ea8bd';
+import { makeMedia, programStill } from './work_previews.js?v=87d3d95a8b8ea8bd';
+import { playPreview, resetPreview } from '../previews.js?v=87d3d95a8b8ea8bd';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=fc6ca9051d225e95')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=87d3d95a8b8ea8bd')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};
@@ -103,7 +103,7 @@ function overview(work,data,area,play){
     note.className='credit';
     note.innerHTML='<h3>'+(work.ai?'담당 작업과 AI 활용':'담당 작업')+'</h3>';
     if(extra)note.innerHTML+='<p>'+extra+'</p>';
-    if(work.ai)note.innerHTML+='<dl><dt>AI 활용</dt><dd>'+work.ai.tool.join(', ')+'</dd><dt>직접 담당</dt><dd>'+work.ai.self.join('. ')+'</dd></dl>';
+    if(work.ai)note.innerHTML+='<dl><dt>AI 활용</dt><dd>'+work.ai.tool.join(', ')+'</dd><dt>직접 담당</dt><dd>'+work.ai.self.join('. ')+'</dd>'+(work.ai.impact?'<dt>제작 효과</dt><dd>'+work.ai.impact+'</dd>':'')+'</dl>';
     area.querySelector('.spec').append(note);
   }
   demo(work,area.querySelector('.showreel'),play);

@@ -1,7 +1,7 @@
 // 전체 구성 지도: 아이소메트릭 블록·단말 아이콘·에디터 점선·선택 강조와 플로팅 글래스 판을 한 번에 그림
 // 고양이·오디 상세와 같은 플로팅 글래스 세라믹 언어를 유지하고, Unity 본편 앱(스마트폰)과 웹 데모 브라우저 창을 앞쪽 좌·우 진입점으로 배치
-import { overview } from "./content.js?v=fc6ca9051d225e95";
-import { toolIconsSvg } from "../detail/tool_icons.js?v=fc6ca9051d225e95";
+import { overview } from "./content.js?v=87d3d95a8b8ea8bd";
+import { toolIconsSvg } from "../detail/tool_icons.js?v=87d3d95a8b8ea8bd";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);
@@ -24,7 +24,7 @@ const ZONE_META = {
 
 // 간선은 3D 제작·동기화 → Unity 본편 → 빌드 추출 → 웹 데모 → 서버·호스팅 → 스토어 유입 순으로 그려짐
 const TRUNK_DELAY = {
-  "t-model": 240, "t-sync": 290,
+  "t-plan": 200, "t-model": 240, "t-sync": 290,
   "t-app": 330, "t-hub-world": 370, "t-hub-save": 390, "t-world-village": 410, "t-save-village": 430,
   "t-extract": 360, "t-pack": 400, "t-nav": 440, "t-mesh": 460,
   "t-br-ctl": 490, "t-br-out": 510, "t-ctl-run": 530, "t-ctl-out": 550, "t-run-sync": 570,

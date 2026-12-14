@@ -1,7 +1,7 @@
-import { Vector3 } from './vendor/three.js?v=fc6ca9051d225e95';
-import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, cardAnchor } from './miniatures.js?v=fc6ca9051d225e95';
-import { box, surface, reachLocal } from './devices.js?v=fc6ca9051d225e95';
-import { shadowMap, shadow } from './workstation.js?v=fc6ca9051d225e95';
+import { Vector3 } from './vendor/three.js?v=87d3d95a8b8ea8bd';
+import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, cardAnchor } from './miniatures.js?v=87d3d95a8b8ea8bd';
+import { box, surface, reachLocal } from './devices.js?v=87d3d95a8b8ea8bd';
+import { shadowMap, shadow } from './workstation.js?v=87d3d95a8b8ea8bd';
 
 const pi=Math.PI;
 const clamp=x=>Math.max(0,Math.min(x,1));
