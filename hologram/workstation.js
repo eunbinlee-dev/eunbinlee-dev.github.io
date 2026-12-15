@@ -1,10 +1,10 @@
 import {
   Group, Mesh, MeshBasicMaterial, PlaneGeometry, CylinderGeometry, TorusGeometry, Vector3,
   CanvasTexture
-} from './vendor/three.js?v=35cee75f4714c8e1';
-import { surface, box, phone, controls, monitorStand, reach } from './devices.js?v=35cee75f4714c8e1';
-import { secondsPerItem } from './order_screen.js?v=35cee75f4714c8e1';
-import { workScreens, reviewAt, reviewCycle } from './work_screens.js?v=35cee75f4714c8e1';
+} from './vendor/three.js?v=b995881ca3c65f91';
+import { surface, box, phone, controls, monitorStand, reach } from './devices.js?v=b995881ca3c65f91';
+import { secondsPerItem } from './order_screen.js?v=b995881ca3c65f91';
+import { workScreens, reviewAt, reviewCycle } from './work_screens.js?v=b995881ca3c65f91';
 
 const pi=Math.PI;
 const blend=(a,b,t)=>a+(b-a)*t;
@@ -225,7 +225,7 @@ function lounge(model,actor,joints,pose,eyes,smiles,still,clock,sit,look){
   pose('허리',lean,.08*yaw,0);
   pose('가슴',.054*focus+.012*breath,0,.036*stretch);
   pose('목',.072-.051*yawn,0,0);
-  pose('머리',.046+pitch+.11*focus+.23*doze-.16*yawn-.06*sip+.018*breath,.51*yaw*(1-.94*sip),.154*doze-.104*yawn);
+  pose('머리',.046+pitch+.09*nod+.11*focus+.23*doze-.16*yawn-.06*sip+.018*breath,.51*yaw*(1-.94*sip),.154*doze-.104*yawn);
   for(const side of [-1,1]){
     legs(pose,side,0,0,sit);
     const suffix=side===1?'.L':'.R';
@@ -269,9 +269,13 @@ export function createWorkstation(world,joints,pose,light){
   root.visible=false;
   world.add(root);
   let model, previous, gettingUp=false, lastRest=0;
-  let fromChair=false;
+  let fromChair=false,chairYaw=0,cupTilt=0;
+  const inHand=new Vector3(),tray=new Vector3();
   function update(key,t,actor,eyes,smiles,still,approach,look){
     if(model?.cup.parent===actor && !look){
+      chairYaw=model.seat.rotation.y;
+      cupTilt=model.cup.rotation.x;
+      inHand.copy(model.cup.position);
       model.desk.add(model.cup);
       model.cup.rotation.set(0,0,0);
       model.seat.rotation.y=0;
@@ -321,17 +325,18 @@ export function createWorkstation(world,joints,pose,light){
 
     // 발을 바닥에 둔 채 골반이 뒤로 내려가도록 의자와 카메라의 기준점 동기화
     root.position.z=-.302*(fromChair?ease(approach,0,.72):sit);
-    const drift=1-ease(approach,.02,.69);
-    desk.position.set(2.25*drift,0,1.32*drift);
-    desk.visible=approach>.02;
+    const distance=fromChair?1-ease(approach,0,.69):0;
+    desk.position.set(3.55*distance,0,.91*distance);
+    desk.visible=fromChair||approach>.02;
     seat.visible=fromChair||approach>.02;
     screens(key,clock);
     aux.pivot.visible=dock.visible=team;
-    cupShadow.visible=!order;
+    const setDown=ease(approach,.49,.86);
+    cupShadow.visible=!order&&(!fromChair||setDown>.92);
     cup.visible=!order||approach>.44;
-    cup.rotation.y=order?pi:0;
+    cup.rotation.y=pi;
     cup.scale.setScalar(order?.81*ease(approach,.44,.75):1);
-    if(!order)cup.position.set(-.382,top,.862);
+    if(!order)cup.position.set(-.436,top,team?.294:.413);
     files.visible=order;
     model.heelShadow.visible=shorts&&clock>1.62;
     model.heelShadow.scale.setScalar(ease(clock,1.62,2.01));
@@ -353,12 +358,17 @@ export function createWorkstation(world,joints,pose,light){
     seat.position.z=-(order?.088*sit:0)-(fromChair?0:.68)*(1-ease(approach,0,.66))-.28*slide+.10*(shorts?ease(clock,1.65,2.01):waking)*slide;
     back.rotation.x=-.061-recline;
     actor.position.set(0,-.219*sit,root.position.z+seat.position.z*ease(approach,.6,.91));
-    actor.rotation.y*=1-ease(approach,0,.45);
+    seat.rotation.y=fromChair?chairYaw*(1-ease(approach,0,.5)):0;
+    if(fromChair)actor.rotation.y=seat.rotation.y;
+    else actor.rotation.y*=1-ease(approach,0,.45);
     pose('골반',0,0,0);
     pose('허리',lean-recline*.76,0,.01*pulse);
     pose('가슴',-recline*.24+.009*pulse,0,0);
     pose('목',-.053*sleep,swivel*.22*sit,0);
-    pose('머리',.075+.21*inspect-.173*sleep+.018*pulse+nod,swivel*.78*sit,.13*sleep-.05*relief);
+    const watching=fromChair?1-ease(elapsed,.49,.81):0;
+    const glance=team?-.41:.42;
+    pose('머리',.075+.21*inspect-.173*sleep+.018*pulse+nod+(order?.22:.09)*watching,
+      blend(swivel*.78*sit,glance,watching),.13*sleep-.05*relief);
     for(const side of [1,-1]){
       const suffix=side===1?'.L':'.R';
       const lift=shorts?ease(clock,side===1?1.04:1.28,side===1?1.76:2.01):waking;
@@ -367,8 +377,22 @@ export function createWorkstation(world,joints,pose,light){
       pose('위팔'+suffix,-.07,0,0);
       pose('아래팔'+suffix,-.22,0,0);
       pose('손'+suffix,0,0,0);
-      hands(joints,side,seat.position.z,rest,elapsed,click,order&&side===-1?cup:null,root.position.z,ease(approach,.38,.87));
+      const typing=team&&fromChair?1-ease(approach,.37,.82):rest;
+      hands(joints,side,seat.position.z,typing,elapsed,click,order&&side===-1?cup:null,
+        root.position.z,fromChair?1:ease(approach,.38,.87));
     }
+    // 목록에서 들던 잔을 따라가며 발주 확인 중에는 손에, 나머지는 책상 위에 안착
+    if(fromChair&&approach<.98){
+      actor.localToWorld(tray.copy(inHand));
+      desk.worldToLocal(tray);
+      cup.visible=true;
+      cup.position.lerp(tray,1-setDown);
+      cup.position.y+=.09*Math.sin(pi*setDown);
+      cup.rotation.set(cupTilt*(1-setDown),blend(-pi/2,-pi,setDown),0);
+      cup.scale.setScalar(blend(.84,order?.81:1,setDown));
+      cup.localToWorld(wrist.set(0,.086,.154));
+      reach(joints,-1,wrist,palm.set(.4,.22,1).transformDirection(actor.matrixWorld),1-ease(approach,.84,.98));
+    }else cup.rotation.x=0;
     for(const eye of eyes){
       eye.morphTargetInfluences[0]=Math.max(eye.morphTargetInfluences[0],sleep,order?.13*(1-relief):0);
       eye.morphTargetInfluences[1]=(team?.32*notice:order?.37*relief:0)*(1-eye.morphTargetInfluences[0]);
@@ -386,6 +410,7 @@ export function createWorkstation(world,joints,pose,light){
     const angle=team?-1.94-.22*board:-1.57-.49*shop;
     const z=team?.431+.396*board:.41+.44*shop;
     return {
+      screen:main.screen,
       x:team?blend(-.036*board,-.413,inspect):.09*shop,
       y:shorts?.875:blend(.913+.151*focus,.837,inspect),
       z:root.position.z+(shorts?.339-.159*slide:blend(z,.542,inspect)),

@@ -1,19 +1,20 @@
-import { playTheme } from './supernova_music.js?v=35cee75f4714c8e1';
-import { projects } from '../projects.js?v=35cee75f4714c8e1';
-import { createWheelGesture } from '../wheel_gesture.js?v=35cee75f4714c8e1';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=35cee75f4714c8e1';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=35cee75f4714c8e1';
-import { makeMedia, preparePoster } from './work_previews.js?v=35cee75f4714c8e1';
-import { gameCover, loadCovers } from './game_covers.js?v=35cee75f4714c8e1';
-import { reviewAt, reviewCycle } from './work_screens.js?v=35cee75f4714c8e1';
-import { openReader, hideReader, clearSelection } from './reader.js?v=35cee75f4714c8e1';
+import { playTheme } from './supernova_music.js?v=b995881ca3c65f91';
+import { projects } from '../projects.js?v=b995881ca3c65f91';
+import { createWheelGesture } from '../wheel_gesture.js?v=b995881ca3c65f91';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=b995881ca3c65f91';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=b995881ca3c65f91';
+import { makeMedia, preparePoster } from './work_previews.js?v=b995881ca3c65f91';
+import { startEntrance } from './entrance.js?v=b995881ca3c65f91';
+import { gameCover, loadCovers } from './game_covers.js?v=b995881ca3c65f91';
+import { reviewAt, reviewCycle } from './work_screens.js?v=b995881ca3c65f91';
+import { openReader, hideReader, clearSelection } from './reader.js?v=b995881ca3c65f91';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
 const root = $('#room');
 const cards=new Map();
 const originalCovers=new URLSearchParams(location.search).get('covers')==='original';
-let featured='';
+let entrance,ambient='';
 const order=[...gameOrder,'polpoland','shorts-pipeline','order-options'];
 const works=order.map(id=>{
   const data=projects.find(p=>p.id===id);
@@ -51,11 +52,9 @@ function showCamera(){
   }
 }
 function syncPreviews(){
-  // 기존 표지 두 개는 휴대폰 시연으로 바뀌어 직접 선택할 때만 재생
-  const auto=originalCovers&&(featured==='companion'||featured==='burn-my-nest')?'':featured;
   const visible=!reduce.matches&&!document.hidden;
   for(const [id,{media}] of cards){
-    const active=visible&&(group==='tools'||id===(hovered||auto));
+    const active=visible&&id===(hovered||ambient);
     if(active!==media.classList.contains('is-previewing'))(active?playPreview:resetPreview)(media);
   }
 }
@@ -107,8 +106,13 @@ function exhibit(work,i) {
   button.style.setProperty('--i',i);
   button.style.setProperty('--tint',shots[work.id].color);
   button.innerHTML='<div class="frame"><div class="media"></div>'+
-    '<i class="pin" aria-hidden="true"></i><span class="caption">'+work.title+'</span></div>';
-  const card={button,pin:button.querySelector('.pin'),time:0};
+    '<span class="caption">'+work.title+'</span></div>';
+  const card={button,time:0};
+  if(work.group==='tools'){
+    card.pin=document.createElement('i');
+    card.pin.className='pin';
+    button.querySelector('.frame').append(card.pin);
+  }
   cards.set(work.id,card);
   const media=work.group==='games'&&!originalCovers?gameCover(work.id):makeMedia(work,false,card);
   card.media=media;
@@ -361,7 +365,7 @@ function restoreLegacyAddress(){
   else return;
   history.replaceState(null,'',url);
 }
-function show(){
+function show(origin=null){
   stopTurn();
   restoreLegacyAddress();
   const [tab,slug,subpage]=location.hash.slice(1).split('/');
@@ -395,20 +399,27 @@ function show(){
   pointer.angle=0;
   const presenting=Boolean(current&&!section&&!root.classList.contains('error'));
   playing=presenting&&group==='games';
+  entrance=origin&&presenting&&actor&&!reduce.matches?startEntrance(origin):null;
+  root.classList.toggle('arriving',!!entrance);
   root.classList.toggle('playing',playing);
   root.classList.toggle('showcase',presenting);
   root.classList.toggle('working',presenting&&group==='tools');
   root.classList.toggle('reading',!!section);
   root.classList.toggle('expanded',expanded);
   showCamera();
+  if(entrance){
+    entered+=entrance.lead;
+    root.style.setProperty('--lead',entrance.lead+'s');
+  }
   for (const a of document.querySelectorAll('nav a')){
     if(a.hash==='#'+group) a.setAttribute('aria-current','page');
     else a.removeAttribute('aria-current');
   }
   cards.clear();
-  featured='';
-  document.querySelectorAll('.work-media').forEach(resetPreview);
-  gallery.hidden=expanded;
+  ambient='';
+  document.querySelectorAll('.work-media.is-previewing').forEach(resetPreview);
+  gallery.hidden=expanded&&!entrance;
+  gallery.inert=expanded;
   gallery.setAttribute('aria-hidden',String(expanded));
   if(historyView) gallery.replaceChildren();
   if(!section) hideReader();
@@ -454,8 +465,10 @@ gallery.addEventListener('click',event=>{
   const entry=event.target.closest('a');
   if(!entry?.hash || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return;
   event.preventDefault();
+  const origin=cards.get(entry.dataset.id);
+  entry.classList.add('departing');
   history.pushState({fromGallery:'#'+group},'',entry.hash);
-  show();
+  show(origin);
   chime(true);
 });
 const character=$('#character');
@@ -613,23 +626,37 @@ function draw(ms){
   last=ms;
   const shift=turnFrame(ms);
   const key=selection();
-  const elapsed=ms/1000-entered;
+  const elapsed=Math.max(0,ms/1000-entered);
   if(section&&elapsed>1)return;
   const review=key==='polpoland'&&!section&&!reduce.matches&&elapsed%reviewCycle>=reviewAt;
   if(review&&!lastNotice) chime(true);
   lastNotice=review;
-  const active=actor.draw(ms/1000,{
-    still:reduce.matches,cards,shift,
+  if(entrance){
+    entrance.age=Math.max(0,ms/1000-entered+entrance.lead);
+    entrance.p=elapsed/1.16;
+  }
+  if(entrance&&(entrance.p>=1||reduce.matches)){
+    if(reduce.matches)entered=ms/1000;
+    entrance=null;
+    gallery.hidden=true;
+    root.classList.remove('arriving');
+  }
+  // 포인터가 없는 화면에서도 한 번에 한 작품만 재생
+  if((key==='games'||key==='tools')&&!reduce.matches){
+    const period=key==='games'?3.5:4.35;
+    const index=Math.floor(Math.max(0,elapsed)/period)%list.length;
+    const id=originalCovers&&key==='games'?'':list[index].id;
+    if(ambient!==id){
+      ambient=id;
+      syncPreviews();
+    }
+  }
+  actor.draw(ms/1000,{
+    still:reduce.matches,cards,shift,entrance,ambient:reduce.matches?'':ambient,
     key, section, era, playing, working:current?.group==='tools'&&!section, elapsed, hovered,
     x:pointer.x, y:pointer.y, angle:pointer.angle,
     mobile:vertical.matches, aspect:innerWidth/innerHeight
   });
-  if(active!==featured){
-    cards.get(featured)?.button.classList.remove('featured');
-    cards.get(active)?.button.classList.add('featured');
-    featured=active;
-    if(key==='games')syncPreviews();
-  }
 }
 show();
 createActor(character,$('.actor')).then(result=>{

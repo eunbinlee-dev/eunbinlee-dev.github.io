@@ -1,16 +1,19 @@
-import { paper, shortPreview } from './work_art.js?v=35cee75f4714c8e1';
-import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=35cee75f4714c8e1';
-import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=35cee75f4714c8e1';
-import { makePreview } from '../previews.js?v=35cee75f4714c8e1';
+import { paper, shortPreview } from './work_art.js?v=b995881ca3c65f91';
+import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=b995881ca3c65f91';
+import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=b995881ca3c65f91';
+import { toolCovers } from './tool_covers.js?v=b995881ca3c65f91';
+import { makePreview } from '../previews.js?v=b995881ca3c65f91';
 
 const descriptions={
-  polpoland:'작업 보드에서 리서치 AI가 트렌드를 조사하는 모습',
-  'shorts-pipeline':'지구를 주제로 만든 쇼츠의 예약 업로드',
+  polpoland:'AI 팀이 트렌드 조사와 쇼츠 편집, 릴스 발행을 분담하는 모습',
+  'shorts-pipeline':'지구와 달, 토성을 주제로 만든 쇼츠의 순차 업로드',
   'order-options':'발주표를 따라 여러 쇼핑몰에서 상품을 찾아 장바구니에 담는 모습'
 };
 const posterTime={polpoland:3.84,'shorts-pipeline':5.05,'order-options':7.82*secondsPerItem};
 
-// 작은 카드와 소개 표지는 핵심 작업만, 기기와 상세 시연은 전체 화면
+const coverTime={polpoland:1.6,'shorts-pipeline':1.3,'order-options':.77*secondsPerItem};
+
+// 상세 소개와 목록은 각 영역에 맞게 별도 구성
 function drawPoster(p,id,t){
   if(id==='polpoland')drawBoardPoster(p,t);
   else if(id==='order-options')drawOrderPoster(p,t);
@@ -22,7 +25,7 @@ const posters=new Map(),requests=new Map();
 export function preparePoster(id){
   if(!requests.has(id))requests.set(id,Promise.all([document.fonts.ready,loadArt(id)]).then(()=>{
     const p=paper(960,540);
-    drawPoster(p,id,posterTime[id]);
+    toolCovers[id](p,coverTime[id]);
     posters.set(id,p.canvas);
   }));
   return requests.get(id);
@@ -38,13 +41,14 @@ export function makeMedia(work,demo=false,card){
   media.append(p.canvas);
   const draw=t=>{
     if(card)card.time=t;
-    (demo?drawScreen:drawPoster)(p,work.id,t);
+    if(demo)drawScreen(p,work.id,t);
+    else toolCovers[work.id](p,t);
   };
   let start,request,last=0;
   const rest=()=>{
     const poster=!demo&&posters.get(work.id);
-    if(!poster)return draw(posterTime[work.id]);
-    if(card)card.time=posterTime[work.id];
+    if(!poster)return draw(coverTime[work.id]);
+    if(card)card.time=coverTime[work.id];
     p.ctx.drawImage(poster,0,0);
   };
   function frame(now){
@@ -53,8 +57,7 @@ export function makeMedia(work,demo=false,card){
       // 첫 프레임의 시각은 재생 요청보다 앞설 수 있음
       start??=now;
       const t=(now-start)/1000;
-      const offset=!demo&&work.id!=='shorts-pipeline'?posterTime[work.id]:0;
-      draw(work.id==='polpoland'?(t+offset)%9:t+offset);
+      draw(demo&&work.id==='polpoland'?t%9:t);
       last=now;
     }
     request=requestAnimationFrame(frame);

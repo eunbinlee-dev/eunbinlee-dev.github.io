@@ -2,7 +2,7 @@ import {
   Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, RoundedBoxGeometry, PlaneGeometry,
   Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, CanvasTexture,
   LinearFilter, SRGBColorSpace
-} from './vendor/three.js?v=35cee75f4714c8e1';
+} from './vendor/three.js?v=b995881ca3c65f91';
 
 const sources={
   odie:{type:'pc',still:'odie/odie_poster.webp',video:'odie/odie_play.mp4'},
@@ -123,7 +123,7 @@ function computer(){
   group.add(input);
   box(group,surface(0x684436),[1.9,.075,1.06],[0,.782,.612],.024);
   const frame=surface(0x282631);
-  box(group,frame,[1.02,.009,.43],[0,.826,.336],.004);
+  box(group,frame,[.789,.009,.411],[.022,.826,.324],.004);
   for(const x of [-.814,.814]){
     box(group,frame,[.085,.72,.1],[x,.39,.62],.019);
     box(group,frame,[.11,.064,.86],[x,.033,.62],.022);
@@ -231,7 +231,7 @@ export function createDevices(scene,joints){
     }
     started=null;
   }
-  function pose(t,progress){
+  function pose(t,progress,travel){
     if(!active) return;
     const {group,screen,mouse,wheel}=active;
     const pc=source.type==='pc',tall=source.type==='portrait';
@@ -239,10 +239,10 @@ export function createDevices(scene,joints){
       const s=Math.min(1,Math.max(0,(progress-start)/(end-start)));
       return s*s*(3-2*s);
     };
-    const weight=pc?ease(.17,.76):ease(.015,.39);
-    group.visible=pc||progress>.095;
-    group.scale.setScalar(pc?1:(tall?1:.91)*ease(.095,.275));
-    if(started===null){
+    const weight=pc?ease(.17,.76):ease(.008,.26);
+    group.visible=pc?travel>.27:progress>.132;
+    group.scale.setScalar(pc?1:(tall?1:.91)*ease(.132,.268));
+    if(started===null&&travel>=.71){
       started=t;
       player?.play().catch(()=>{});
     }
@@ -262,8 +262,8 @@ export function createDevices(scene,joints){
     glow.position.set(0,pc?1.26:1.14,pc?.60:.31);
     glow.intensity=(pc?.115:.036)*weight;
     if(pc){
-      const slide=1-ease(0,.59);
-      group.position.set(1.8*slide,0,1.45*slide);
+      const distance=1-ease(0,.7);
+      group.position.set(3.55*distance,0,1.03*distance);
       mouse.position.x=wheel.position.x=-.255+.016*Math.sin(t*2.1);
       mouse.position.z=.292+.021*Math.cos(t*1.6);
       wheel.position.z=mouse.position.z+.035;
@@ -298,9 +298,11 @@ export function createDevices(scene,joints){
           if(chosen==='companion')goal.y-=.024;
           to.set(sign*(tall?.28:.22+.19*tap),.95,.28-.2*tap);
         }
+        // 세로폰을 들어 올린 뒤에만 엄지를 화면 쪽으로 이동
+        if(tapping)goal.lerp(gripOffset.set(.132,-.128,.032),1-ease(.34,.79));
         group.localToWorld(goal);
         const palm=palmAxis.copy(to).applyQuaternion(group.quaternion);
-        reach(joints,sign,goal,palm,tapping?ease(.13,.53):weight);
+        reach(joints,sign,goal,palm,tapping?ease(.027,.29):weight);
         if(sign===1&&progress<.43){
           // 손이 허리에서 앞으로 나오는 동안 휴대폰 모서리를 왼손에 고정
           joints['손.L'].bone.getWorldPosition(gripOffset);
@@ -322,5 +324,5 @@ export function createDevices(scene,joints){
     map.colorSpace=SRGBColorSpace;
     yield new Mesh(new PlaneGeometry(1,1),new MeshBasicMaterial({map}));
   }
-  return {select,pose,stop,prepare,get type(){return source?.type;}};
+  return {select,pose,stop,prepare,get screen(){return active?.screen;},get type(){return source?.type;}};
 }

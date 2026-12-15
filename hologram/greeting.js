@@ -1,5 +1,5 @@
-import { Quaternion, Vector3 } from './vendor/three.js?v=35cee75f4714c8e1';
-import { oval } from './miniatures.js?v=35cee75f4714c8e1';
+import { Quaternion, Vector3 } from './vendor/three.js?v=b995881ca3c65f91';
+import { oval } from './miniatures.js?v=b995881ca3c65f91';
 
 const axisX=new Vector3(1,0,0),axisY=new Vector3(0,1,0),axisZ=new Vector3(0,0,1);
 const clamp=n=>Math.max(0,Math.min(1,n));

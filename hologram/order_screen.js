@@ -1,4 +1,4 @@
-import { clamp, ease, runner } from './work_art.js?v=35cee75f4714c8e1';
+import { clamp, ease, runner } from './work_art.js?v=b995881ca3c65f91';
 
 // 공개 시연 전용 상품과 금액. 발주표와 브라우저가 같은 행의 상태를 읽음
 const stores=[
@@ -16,7 +16,7 @@ const money=new Intl.NumberFormat('ko-KR');
 const ink='#1d1d1d',sub='#676767',green='#237749',red='#c93b36';
 const count=48;
 export const secondsPerItem=1.42;
-function item(n){
+export function item(n){
   const [store,accent]=stores[n%stores.length];
   const [model,color,base,trim]=models[n%models.length];
   const price=prices[n%prices.length];

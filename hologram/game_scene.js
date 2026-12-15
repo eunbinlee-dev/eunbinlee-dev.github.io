@@ -1,7 +1,7 @@
-import { Vector3 } from './vendor/three.js?v=35cee75f4714c8e1';
-import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, cardAnchor } from './miniatures.js?v=35cee75f4714c8e1';
-import { box, surface, reachLocal } from './devices.js?v=35cee75f4714c8e1';
-import { shadowMap, shadow } from './workstation.js?v=35cee75f4714c8e1';
+import { InstancedMesh, Object3D, RoundedBoxGeometry, Vector3 } from './vendor/three.js?v=b995881ca3c65f91';
+import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, atPixel, foreground } from './miniatures.js?v=b995881ca3c65f91';
+import { box, surface, reachLocal } from './devices.js?v=b995881ca3c65f91';
+import { shadowMap, shadow } from './workstation.js?v=b995881ca3c65f91';
 
 const pi=Math.PI;
 const clamp=x=>Math.max(0,Math.min(x,1));
@@ -15,23 +15,36 @@ function launch(object,from,p,x,y,z,height){
 
 function railway(root,shade){
   const wood=surface(0x864628),brass=surface(0xf6c372,.39,.38);
-  const track=Array.from({length:11},(_,i)=>{
-    const a=(i-5)*.135;
-    const tie=group(root,.78*Math.sin(a),0,.78*Math.cos(a)-.083);
-    tie.rotation.y=a;
-    box(tie,wood,[.062,.024,.28],[0,.012,0],.008);
-    for(const side of [-1,1]){
-      box(tie,brass,[.109+.013*side,.022,.018],[0,.035,side*.087],.005);
-    }
-    return tie;
+  // 같은 선로 조각을 재사용하고 조립 후에는 위치 갱신 중단
+  const count=46,pose=new Object3D();
+  const parts=[
+    [wood,.062,.024,.28,.012,0],
+    [brass,.096,.022,.018,.035,-.087],
+    [brass,.122,.022,.018,.035,.087]
+  ].map(([material,w,h,d,y,z])=>{
+    const shape=new RoundedBoxGeometry(w,h,d,1,.005);
+    shape.translate(0,y,z);
+    const mesh=new InstancedMesh(shape,material,count);
+    mesh.frustumCulled=false;
+    root.add(mesh);
+    return mesh;
   });
   shadow(root,shade,0,.001,.59,1.97,.74);
-  return t=>track.forEach((tie,i)=>{
-    const s=ease((t-.027*i)/.38);
-    tie.scale.setScalar(s);
-    tie.position.y=.115*Math.sin(s*pi);
-    tie.rotation.x=(1-s)*1.2;
-  });
+  let complete=false;
+  return (t,land)=>{
+    if(land===1&&complete)return;
+    complete=land===1;
+    for(let i=0;i<count;i++){
+      const a=(i-5)*2*pi/count;
+      const s=i<11?ease((t-.023*(10-i))/.34):ease((land-Math.min(i-11,count-1-i)*.036)/.37);
+      pose.position.set(.78*Math.sin(a),.115*Math.sin(s*pi),.78*Math.cos(a)-.083);
+      pose.rotation.set((1-s)*1.2,a,0,'YXZ');
+      pose.scale.setScalar(s);
+      pose.updateMatrix();
+      for(const part of parts)part.setMatrixAt(i,pose.matrix);
+    }
+    for(const part of parts)part.instanceMatrix.needsUpdate=true;
+  };
 }
 
 function locomotive(root,shade){
@@ -54,28 +67,35 @@ function locomotive(root,shade){
   for(const x of [-.191,-.011,.169]){
     const wheel=group(train,x,.078,.105);
     drum(wheel,black,0,0,-.1,.078,.215).rotation.x=pi/2;
-    ring(wheel,coral,0,0,.01,.055,.013);
-    for(const a of [0,pi/3,pi*2/3])box(wheel,coral,[.014,.11,.009],[0,0,.01]).rotation.z=a;
-    oval(wheel,gold,0,0,.022,.021);
+    ring(wheel,coral,0,0,-.21,.055,.013);
+    for(const a of [0,pi/3,pi*2/3])box(wheel,coral,[.014,.11,.009],[0,0,-.21]).rotation.z=a;
+    oval(wheel,gold,0,0,-.218,.021);
     wheels.push(wheel);
   }
   const smoke=[0,1,2].map(()=>oval(train,cream,0,0,0,.001));
-  return (t,from)=>{
-    assemble(t);
-    const air=clamp(t/.78);
-    const pos=1-(1-clamp((t-.78)/2.22))**2;
-    const a=-.354+pos*.61;
+  return ({age,p},from,screen,view)=>{
+    const land=ease((p-.085)/.65);
+    // 본문이 옆에 있는 화면에서는 선로를 책상 앞쪽에 배치
+    const size=view.mobile?.284:.259;
+    root.scale.setScalar(1-land+size*land);
+    root.position.set(-.635*land,.821*land+.296*Math.sin(pi*land),(view.mobile?.66:.472)*land);
+    root.rotation.y=view.frame.angle*.54*(1-land);
+    foreground(root,view,.27*Math.sin(pi*land));
+    assemble(age*1.45,land);
+    const air=clamp(age/.345);
+    const a=.53-Math.max(0,age-.21)*.96;
     const x=.78*Math.sin(a),z=.78*Math.cos(a)-.083;
-    launch(train,from,air,x,.047,z,.206);
-    train.position.y+=.036*Math.abs(Math.sin(pi*clamp((t-.78)/.19)));
-    train.rotation.set(0,a,-.241*Math.sin(pi*air),'YXZ');
-    train.scale.setScalar(.774*(.38+.62*ease(air)));
+    if(air<1)root.worldToLocal(from);
+    root.scale.multiplyScalar(view.grow);
+    launch(train,from,air,x,.046,z,.138);
+    train.rotation.set(0,pi+a,.13*Math.sin(pi*air),'YXZ');
+    train.scale.setScalar(.48+.6*ease(air));
     cast.position.set(x,.028,z);
-    cast.rotation.z=a;
+    cast.rotation.y=a;
     cast.scale.setScalar(air);
-    wheels.forEach(w=>w.rotation.z=-pos*7.89-air*6);
+    wheels.forEach(w=>w.rotation.z=a*10-air*4);
     smoke.forEach((s,i)=>{
-      const a=(t*1.04+i/3)%1;
+      const a=(age*1.25+i/3)%1;
       s.position.set(.195-.32*a,.401+.295*a,0);
       s.scale.setScalar(.053*Math.sin(pi*a)**.72*air);
     });
@@ -120,13 +140,20 @@ function city(root,shade){
     return house;
   });
   const local=new Vector3();
-  return (t,from)=>{
-    block.rotation.y=-.44+.2*Math.sin(t*1.45);
-    block.worldToLocal(local.copy(from));
+  return ({age,p},from,screen,view)=>{
+    const t=age*2.61,land=ease((p-.11)/.62);
+    block.position.set((view.mobile?.382:.536)*(1-land),0,.435*(1-land));
+    block.rotation.y=-.82+.55*ease(age/1.83);
+    root.rotation.y=view.frame.angle*.83;
+    root.scale.setScalar((view.mobile?1.26:1.47)*(1-land)+.576*land);
+    root.position.set(-.646*land,.826*land+.305*Math.sin(pi*land),.69*land);
+    foreground(root,view,.26*Math.sin(pi*land));
+    if(t<1)block.worldToLocal(local.copy(from));
+    root.scale.multiplyScalar(view.grow);
     street.scale.setScalar(ease(t/.46));
     tower.scale.y=ease((t-.54)/.77);
     top.scale.setScalar(.017+.011*Math.sin(t*6));
-    const ride=(t*.28)%1;
+    const ride=(Math.max(0,age-.35)*.37)%1;
     bus.position.x=.276-.552*ride;
     bus.scale.setScalar(ease(ride*9)*ease((1-ride)*9));
     buildings.forEach((b,i)=>{
@@ -168,30 +195,33 @@ function nightFlight(root){
     });
     return {bird,wings};
   });
-  return (t,from,hand)=>{
-    const rise=ease(t/1.04);
-    launch(moon,from,rise,-.557,1.57+.042*Math.sin(t),-.18,.086);
-    moon.scale.setScalar(rise);
-    stars.forEach((star,i)=>star.scale.setScalar(.62+.41*Math.sin(i+3*t)));
+  const perch=new Vector3();
+  return ({age,p},from,screen,view)=>{
+    const rise=ease(age/.44),land=ease((p-.09)/.69);
+    const right=view.mobile?.59:.846;
+    const {w,h,mobile,unit}=view;
+    const x=w*(mobile?.891:.532),y=h*(mobile?.34:.187);
+    const radius=Math.min(w*(mobile?.037:.024),h*.042);
+    launch(moon,from,rise,right,1.57,-.04,.18);
+    moon.position.lerp(atPixel(perch,x,y,view),land);
+    moon.position.y-=.098*Math.sin(pi*land);
+    moon.scale.setScalar(view.grow*rise*(1.1*(1-land)+unit*radius/.109*land));
+    moon.rotation.y=view.frame.angle;
+    foreground(moon,view,.24*land);
+    stars.forEach((star,i)=>star.scale.setScalar(.62+.41*Math.sin(i+age*4)));
     birds.forEach(({bird,wings},i)=>{
-      if(!i){
-        const arrive=ease(t/1.18),leave=ease((t-2.79)/1.24);
-        launch(bird,from,arrive,hand.x,hand.y,hand.z,.17);
-        bird.position.lerp(moon.position,leave);
-        bird.position.x-=.097*Math.sin(leave*pi);
-        bird.scale.setScalar(1.13*ease(t/.41)*(1-leave));
-        const rest=ease((t-.96)/.4)*(1-ease((t-2.57)/.33));
-        bird.rotation.z=.076*Math.sin(t*5);
-        wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*(.49-.32*rest+.54*(1-rest)*Math.sin(t*15)));
-      }else{
-        const p=Math.max(0,(t-i*.61)*.31)%1;
-        launch(bird,from,p,-.37+.076*i,1.93,.11,.018);
-        bird.position.x+=.147*Math.sin(2*pi*p+.38*i)*Math.sin(pi*p);
-        bird.position.z+=.31*Math.sin(2*pi*p);
-        bird.rotation.z=.36*Math.cos(2*pi*p);
-        bird.scale.setScalar(Math.sin(p*pi)**.55);
-        wings.forEach((w,j)=>w.rotation.z=(j?1:-1)*(.35+.57*Math.sin(9*t+i)));
-      }
+      const fly=clamp((age-i*.063)/.45);
+      const turn=ease(fly),dive=ease((p-.07-.04*i)/.71);
+      const a=age*1.18-i*.59;
+      launch(bird,from,turn,right-.087*i,.87+.057*i,.48,.07);
+      const dx=radius*(1.34*Math.sin(a)-.21*i);
+      const dy=radius*(1.47+.35*Math.cos(a)+.298*i);
+      bird.position.lerp(atPixel(perch,x+dx,y+dy,view),dive);
+      bird.position.y+=(1-dive)*turn*.175*Math.sin(age*3+i*.76)+.19*Math.sin(pi*dive);
+      bird.rotation.set(0,view.frame.angle-.22+pi*ease((.24-Math.cos(a))/.48)*dive,.18*Math.cos(a),'YXZ');
+      bird.scale.setScalar(view.grow*(i?.91:1.32)*turn*(1-dive+unit*radius*(i?2:3.8)*dive));
+      foreground(bird,view,.28*dive);
+      wings.forEach((wing,j)=>wing.rotation.z=(j?1:-1)*(.43+.68*Math.sin(14*age+i)));
     });
   };
 }
@@ -209,70 +239,82 @@ function rhythm(root){
     }
     return note;
   });
-  return (t,from)=>notes.forEach((n,i)=>{
-    const p=Math.max(0,(t-i*.46)*.41)%1;
-    const u=ease(p/.42);
+  return ({age,p},from,screen,view)=>notes.forEach((note,i)=>{
+    const t=Math.max(0,age-.163*i);
     const side=i%2?1:-1;
-    launch(n,from,u,side*(.492+.066*Math.sin(8*p)),.57,.62,.117);
-    n.position.y+=1.17*ease((p-.32)/.68);
-    n.position.z-=.54*ease((p-.4)/.6);
-    n.rotation.set(0,.46*Math.cos(7*p),.34*Math.cos(13*p));
-    n.scale.setScalar(.71*Math.sin(pi*p)**.52);
+    const end=ease((p-.22-.04*i)/.48);
+    const turn=ease(t/.53);
+    const x=side*(view.mobile?(side>0?.294:.515):.65)+.068*Math.sin(3*t);
+    launch(note,from,turn,x,1.03+.165*i+.12*Math.sin(4*t),.18,.12);
+    note.position.lerp(screen,end);
+    note.position.y+=.067*Math.sin(pi*end);
+    note.rotation.set(0,view.frame.angle+.27*Math.cos(4*t),.34*Math.cos(5*t));
+    note.scale.setScalar(.87*turn*(1-end));
+    foreground(note,view,.13*Math.sin(pi*end));
   });
 }
-function catWalk(root,shade){
-  const {cat,animate}=kitten(root);
+
+function catWalk(root,shade,joints){
+  const perch=new Vector3(),elbow=new Vector3();
+  const {cat,animate}=kitten(root,true);
   const cast=shadow(root,shade,0,.001,0,.624,.54);
   const heart=group(root);
   for(const side of [-1,1])oval(heart,coral,side*.028,0,0,.037,.062,.022).rotation.z=-side*.68;
-  return (t,from)=>{
-    const jump=clamp(t/.69);
-    const walk=1-ease((t-.69)/1.03);
-    const rub=ease((t-1.65)/.57)*(1-ease((t-3.02)/.6));
-    const x=.293+.148*walk-.065*rub;
-    launch(cat,from,jump,x,.008,.245-.149*walk,.232);
-    cat.rotation.set(-.165*Math.sin(jump*pi),-.35-.69*walk+.175*Math.sin(2*t),.19*rub,'YXZ');
-    cat.scale.setScalar(.59+.59*ease(jump));
-    cat.scale.y*=1-.178*Math.sin(pi*clamp((t-.69)/.214));
+  return ({age,p},from,screen,view)=>{
+    const jump=clamp(age/.3);
+    const walk=1-ease((age-.28)/.32);
+    const rub=ease((age-.52)/.23);
+    const x=.345+.248*walk-.127*rub;
+    const land=ease((p-.13)/.69);
+    // 팔의 움직임에 맞춰 손목과 팔꿈치 사이에 착지
+    joints['손.R'].bone.getWorldPosition(perch);
+    joints['아래팔.R'].bone.getWorldPosition(elbow);
+    perch.lerp(elbow,.975);
+    perch.y+=.042;
+    launch(cat,from,jump,x,.008,.234-.117*walk,.255);
     cast.position.set(x,.001,cat.position.z);
-    cast.scale.setScalar(jump);
-    animate(t,walk,rub);
-    const p=clamp((t-2.04)/1.47);
-    heart.position.set(.287+.079*p,.51+.29*p,.23);
-    heart.scale.setScalar(Math.sin(pi*p)**.54);
+    cast.scale.setScalar(jump*(1-land));
+    cat.position.lerp(perch,land);
+    cat.position.y+=.32*Math.sin(pi*land);
+    cat.rotation.set(-.17*Math.sin(jump*pi),-.38-.64*walk-.2*rub-.62*land,.17*rub*(1-land),'YXZ');
+    cat.scale.setScalar(view.grow*(.52+.87*ease(jump)-1.137*land));
+    cat.scale.y*=1-.17*Math.sin(pi*clamp((age-.3)/.172));
+    animate(age*1.3,walk,rub*(1-land));
+    const lift=clamp((age-.57)/.76);
+    heart.position.set(.385,.54+.255*lift,.205);
+    heart.rotation.y=view.frame.angle;
+    heart.scale.setScalar(1.26*Math.sin(pi*lift)**.63);
+    foreground(heart,view,.17*Math.sin(lift*pi));
   };
 }
 const models={odie:locomotive,centient:city,'burn-my-nest':nightFlight,'happy-cat':catWalk,companion:rhythm};
 export function createGameScene(world,joints){
   const shade=shadowMap(),cache={};
+  const feet=shadow(world,shade,0,.002,0,.92,.46);
+  feet.visible=false;
   let last='';
-  const from=new Vector3(),hand=new Vector3();
+  const from=new Vector3(),screen=new Vector3();
   function build(id){
     if(cache[id])return cache[id];
     const root=group(world);
     root.visible=false;
-    return cache[id]={root,animate:models[id](root,shade)};
+    return cache[id]={root,animate:models[id](root,shade,joints)};
   }
-  function update(actor,id,elapsed,age,entry,ponder,view,card,fade){
+  function update(actor,id,origin,view,age,thought){
+    if(id==='companion'&&origin.p>=.83)id='';
+    feet.visible=!!id&&origin.p<.56;
     if(last!==id){
       if(last)cache[last].root.visible=false;
       if(id)build(id).root.visible=true;
       last=id;
     }
-    if(id&&card){
-      const {root,animate}=cache[id];
-      cardAnchor(from,card,view);
-      root.scale.setScalar(fade);
-      if(id==='burn-my-nest'){
-        const open=ease(elapsed/.88)*(1-ease((elapsed-3.12)/.83));
-        reachLocal(joints,actor,-1,-.303,1.014+.019*Math.sin(elapsed*2),.227,-.69,.24,.7,open);
-        joints['손.R'].bone.localToWorld(hand.set(0,.063,0));
-        hand.y+=.047;
-      }
-      animate(elapsed,from,hand);
+    if(id){
+      const {animate}=cache[id];
+      atPixel(from,origin.x*view.w,origin.y*view.h,view);
+      view.screen.getWorldPosition(screen);
+      animate(origin,from,screen,view);
     }
     // 한 팔로 반대쪽 팔꿈치를 받치고 손끝은 턱 아래에 고정
-    const thought=entry*ponder;
     if(thought>.001){
       reachLocal(joints,actor,1,-.061,.911,.192,-1,.19,0,thought);
       reachLocal(joints,actor,-1,-.053,1.158+.012*Math.cos(age*4),.171,.16,1,.42,thought);

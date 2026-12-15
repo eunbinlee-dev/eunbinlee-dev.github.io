@@ -1,7 +1,7 @@
-import { Scene, PerspectiveCamera, HemisphereLight, DirectionalLight } from './vendor/three.js?v=35cee75f4714c8e1';
-import { box, surface } from './devices.js?v=35cee75f4714c8e1';
-import { group, drum, ring, oval, ink, black, cream, gold, warm, luminous } from './miniatures.js?v=35cee75f4714c8e1';
-import { shadow, shadowMap } from './workstation.js?v=35cee75f4714c8e1';
+import { Scene, PerspectiveCamera, HemisphereLight, DirectionalLight } from './vendor/three.js?v=b995881ca3c65f91';
+import { box, surface } from './devices.js?v=b995881ca3c65f91';
+import { group, drum, ring, oval, ink, black, cream, gold, warm, luminous } from './miniatures.js?v=b995881ca3c65f91';
+import { shadow, shadowMap } from './workstation.js?v=b995881ca3c65f91';
 
 const pi=Math.PI;
 const smooth=x=>{
@@ -141,7 +141,7 @@ function build(root,shade){
   };
 }
 
-// 목록의 책상과 기기 옆의 작은 공연에 같은 네 모델을 사용
+// 선택한 표지에서 출발해 기기 옆에 자리 잡는 작은 무대
 export function createStage(world){
   const overlay=new Scene(),camera=new PerspectiveCamera(20,1,.1,20);
   const rig=group(world);
@@ -154,14 +154,13 @@ export function createStage(world){
   camera.lookAt(0,.285,0);
   let animate,previous,started;
   const panel=document.getElementById('panel');
-  const gallery=document.getElementById('gallery');
   function perform(renderer){
     renderer.autoClear=false;
     renderer.clearDepth();
     renderer.render(overlay,camera);
     renderer.autoClear=true;
   }
-  function update(mode,time,still,mobile,w,h,frame){
+  function update(mode,time,still,mobile,w,h,origin){
     if(mode!==previous){
       previous=mode;
       started=time;
@@ -170,30 +169,27 @@ export function createStage(world){
     if(!mode)return;
     animate??=build(rig,shade);
     const elapsed=time-started;
-    const theater=mode==='show';
-    const scene=theater?overlay:world;
-    if(rig.parent!==scene)scene.add(rig);
+    if(rig.parent!==overlay)overlay.add(rig);
     animate(elapsed,still);
-    if(!theater){
-      // 카드가 확대되는 폭과 카메라의 시차를 제외한 가운데 공간
-      const left=gallery.lastElementChild;
-      const right=left.previousElementSibling;
-      const gap=right.offsetLeft-left.offsetLeft-left.offsetWidth*1.06-right.offsetWidth*.03;
-      const scale=mobile?.72:Math.min(.69,Math.max(.28,(gap-12)*frame.height/(2.19*h)));
-      rig.position.set(.517*Math.tan(frame.angle),.092*scale,.517);
-      rig.rotation.y=frame.angle;
-      rig.scale.setScalar(scale);
-      return;
-    }
-    rig.position.set(0,0,0);
-    rig.rotation.y=0;
-    rig.scale.setScalar(1);
+    const arrival=origin?smooth(origin.p/.85):1;
+    rig.rotation.y=origin?(-.39+.63*smooth(origin.age/1.93))*(1-arrival):0;
     const bounds=panel.getBoundingClientRect();
     const top=mobile?h*.405:Math.max(52,h*.122);
     const space=bounds.top-top;
-    const width=Math.min(bounds.width*.99,Math.max(space*2,140),440);
-    const cx=mobile?w/2:bounds.left+width/2;
-    const cy=bounds.top-width*.233-9;
+    let width=Math.min(bounds.width*.99,Math.max(space*2,140),440);
+    let cx=mobile?w/2:bounds.left+width/2;
+    let cy=bounds.top-width*.233-9;
+    if(origin){
+      const open=smooth(origin.age/.62);
+      const stageWidth=mobile?Math.min(w*.76,h*.44):Math.min(w*.45,h*.72);
+      const midX=w*(mobile?.42:.305),midY=h*(mobile?.607:.602);
+      const x=w*origin.x+(midX-w*origin.x)*open;
+      const y=h*origin.y+(midY-h*origin.y)*open;
+      cx=x+(cx-x)*arrival;
+      // 시선 아래로 무대를 넘긴 뒤 소개 옆에 안착
+      cy=y+(cy-y)*arrival+(mobile?0:h*.287)*Math.sin(pi*arrival);
+      width=stageWidth+(width-stageWidth)*arrival;
+    }
     if(mobile){
       const edge=Math.round(bounds.top-width*.016-6)+'px';
       const canvas=document.getElementById('character');

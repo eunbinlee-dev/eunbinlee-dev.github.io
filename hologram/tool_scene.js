@@ -1,8 +1,9 @@
-import { box, surface } from './devices.js?v=35cee75f4714c8e1';
-import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor } from './miniatures.js?v=35cee75f4714c8e1';
-import { ease } from './work_art.js?v=35cee75f4714c8e1';
-import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=35cee75f4714c8e1';
-import { orderFrame } from './order_screen.js?v=35cee75f4714c8e1';
+import { Vector3 } from './vendor/three.js?v=b995881ca3c65f91';
+import { box, surface } from './devices.js?v=b995881ca3c65f91';
+import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor, atPixel, foreground } from './miniatures.js?v=b995881ca3c65f91';
+import { ease } from './work_art.js?v=b995881ca3c65f91';
+import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=b995881ca3c65f91';
+import { orderFrame, secondsPerItem } from './order_screen.js?v=b995881ca3c65f91';
 
 const pi=Math.PI;
 const lime=luminous(0xc3f783),ruby=luminous(0xff453f);
@@ -38,12 +39,14 @@ function assistant(root){
   for(const y of [.13,.073])box(note,violet,[.219,.024,.012],[0,y,.026]);
   box(note,ink,[.112,.038,.016],[-.054,-.08,.026]).rotation.z=-.8;
   box(note,ink,[.197,.038,.016],[.039,-.047,.026]).rotation.z=.83;
-  return (time,t)=>{
-    const done=ease(time,reviewAt-.06,reviewAt+.29)*(1-ease(time,8.33,8.84));
+  return (time,t,p)=>{
+    const raised=ease(time,reviewAt-.06,reviewAt+.29)*(1-ease(time,8.33,8.84));
+    const done=Math.max(raised,ease(p,.19,.39));
     const tap=Math.sin(t*6);
     head.position.y=.384+.024*tap+.078*pulse(time,reviewAt-.07,reviewAt+.56);
     head.rotation.set(.08-.22*done,.2+.13*Math.sin(2*t),-.12*done+.04*tap);
     up.rotation.z=-.52+.87*done+.07*tap;
+    note.position.set(.318,.32,0);
     note.scale.setScalar(done);
     note.rotation.z=-.44-.09*tap;
     for(const eye of eyes)eye.scale.y=1-.91*Math.max(0,Math.sin(t*2.7))**54;
@@ -77,13 +80,14 @@ function filmCamera(root){
     return reel;
   });
   const lamp=oval(body,ruby,.263,.207,.191,.036);
-  return (time,t)=>{
+  return (time,t,p)=>{
     const phase=time%episodeDuration;
     const done=phase>=uploadDone;
-    for(const reel of reels)reel.rotation.z=-Math.min(phase,uploadDone)*pi*4/uploadDone;
-    lamp.material=done?lime:ruby;
+    for(const reel of reels)reel.rotation.z=-Math.min(phase,uploadDone)*pi*4/uploadDone-p*12;
+    lamp.material=p?(p<.53?ruby:lime):done?lime:ruby;
     lamp.scale.setScalar(done?.046:.034+.009*Math.sin(8*t));
-    body.rotation.set(0,-.4+.14*Math.sin(1.6*t),.144*pulse(phase,uploadDone,uploadDone+.67));
+    body.rotation.set(0,-.4+.14*Math.sin(1.6*t)+1.08*pulse(p,.1,.78),
+      p?.18*pulse(p,.36,.61):.144*pulse(phase,uploadDone,uploadDone+.67));
   };
 }
 
@@ -122,17 +126,6 @@ const machines=[
   ['polpoland',assistant,.278],['shorts-pipeline',filmCamera,.247],['order-options',conveyor,.261]
 ];
 
-// 미리보기와 같은 시각을 사용해 실제 카드에서 일어난 일에만 반응
-export function activity(cards){
-  const board=cards.get('polpoland').time-reviewAt;
-  const film=cards.get('shorts-pipeline').time%episodeDuration-uploadDone;
-  const {n,phase}=orderFrame(cards.get('order-options').time);
-  if(board>=-.64&&board<1.36)return {id:'polpoland',nod:pulse(board,.11,.69)};
-  if(film>=-.71&&film<1.21)return {id:'shorts-pipeline',nod:pulse(film,.05,.72)};
-  if(n%6===0)return {id:'order-options',nod:pulse(phase,.65,1)};
-  return {};
-}
-
 export function createToolScene(world){
   const stand=group(world),parts=[];
   function build(i){
@@ -140,18 +133,60 @@ export function createToolScene(world){
     const root=group(stand);
     return parts[i]={id,root,width,move:model(root)};
   }
-  function update(view,cards,t,age,still){
-    stand.visible=!!cards;
-    if(!cards)return;
-    machines.forEach((_,i)=>{
+  const center=new Vector3(),target=new Vector3();
+  function update(view,cards,t,listAge,still,selected,origin){
+    stand.visible=!!cards||!!selected;
+    if(!stand.visible)return;
+    machines.forEach(([name],i)=>{
+      if(selected&&name!==selected){
+        if(parts[i])parts[i].root.visible=false;
+        return;
+      }
       const {id,root,width,move}=parts[i]||build(i);
-      const card=cards.get(id);
-      const grow=still?1:ease(age,.32+i*.08,.87+i*.08);
-      const span=card.button.getBoundingClientRect().width;
-      cardAnchor(root.position,card,view);
-      root.scale.setScalar(span*view.unit*width*grow);
-      root.rotation.y=i===0?.22:-.19;
-      move(card.time,t);
+      root.visible=true;
+      const yaw=i===0?.22:-.19;
+      if(cards){
+        const card=cards.get(id);
+        const grow=still?1:ease(listAge,.32+i*.08,.87+i*.08);
+        cardAnchor(root.position,card,view);
+        root.scale.setScalar(card.button.offsetWidth*view.unit*width*grow);
+        root.rotation.set(0,yaw,0);
+        move(card.time,t,0);
+        return;
+      }
+
+      // 카드 위 소품이 앞으로 나오며 실제 작업 화면으로 이어지는 경로
+      const {p,x,y,time,age}=origin;
+      const hop=ease(age,0,.47),land=ease(p,.04,.77);
+      const {w,h,mobile}=view;
+      const size=Math.min(w*(mobile?(i===2?.295:.382):.224),h*(mobile?.202:.31));
+      const midX=mobile?[.217,.778,.725][i]:[.301,.713,.703][i];
+      const midY=mobile?[.516,.512,.581][i]:[.613,.596,.648][i];
+      const span=origin.width*w*width;
+      atPixel(root.position,x*w,y*h,view);
+      atPixel(center,w*midX,h*midY,view);
+      root.position.lerp(center,hop);
+      if(!mobile&&i===0)root.position.x-=view.unit*w*.05*Math.sin(pi*hop);
+      root.position.y+=size*view.unit*.19*Math.sin(pi*hop);
+      // 회전 중에는 화면 위로 들어 올리고 모니터가 자리 잡은 뒤 테두리에 안착
+      const cross=i===0?ease(p,.37,.78):land;
+      const lift=i===0?ease(p,0,.45):land;
+      const dockX=mobile?.59:i===0?.42:.51;
+      const dockY=mobile?.205:i===0?.175:.228;
+      atPixel(center,w*(midX+(dockX-midX)*cross),h*(midY+(dockY-midY)*lift),view);
+      if(p>0)root.position.copy(center);
+      const dock=ease(p,.54,.87);
+      if(dock&&view.screen){
+        view.screen.localToWorld(target.set(.235,.33,-.039));
+        root.position.lerp(target,dock);
+      }
+      const scale=view.unit*(span+(size-span)*hop);
+      const mounted=i===1?.237:.165;
+      root.scale.setScalar((scale*(1-land)+mounted*land)*view.grow);
+      root.rotation.set(.065*hop*(1-land),view.frame.angle*hop+yaw*(1-.74*hop),yaw*Math.sin(pi*hop),'YXZ');
+      foreground(root,view,.38*Math.sin(pi*p));
+      const action=.72*ease(age,0,.62)+.28*p;
+      move(time+age*(i===2?secondsPerItem*.97:1),t,action);
     });
   }
   return {update,*prepare(){

@@ -1,5 +1,5 @@
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry, CylinderGeometry, TorusGeometry } from './vendor/three.js?v=35cee75f4714c8e1';
-import { box, surface } from './devices.js?v=35cee75f4714c8e1';
+import { Group, Mesh, MeshBasicMaterial, SphereGeometry, CylinderGeometry, TorusGeometry } from './vendor/three.js?v=b995881ca3c65f91';
+import { box, surface } from './devices.js?v=b995881ca3c65f91';
 
 export function group(parent,x=0,y=0,z=0){
   const part=new Group();
@@ -11,9 +11,19 @@ export function group(parent,x=0,y=0,z=0){
 // 카메라 중심을 지나는 평면에 카드의 화면 좌표를 투영
 export function cardAnchor(out,card,{camera,frame,unit}){
   const pin=card.pin.getBoundingClientRect();
-  return out.set((pin.left-frame.cx)*unit,(frame.cy-pin.top)*unit,-Math.hypot(frame.distance,frame.lift))
+  return atPixel(out,pin.left,pin.top,{camera,frame,unit});
+}
+
+export function atPixel(out,x,y,{camera,frame,unit}){
+  return out.set((x-frame.cx)*unit,(frame.cy-y)*unit,-Math.hypot(frame.distance,frame.lift))
     .applyQuaternion(camera.quaternion).add(camera.position);
 }
+// 시선 방향으로 같은 비율만큼 당겨 소품이 카메라와 책상 사이를 지나도록 보정
+export function foreground(part,view,amount){
+  part.position.lerp(view.camera.position,amount);
+  part.scale.multiplyScalar(1-amount);
+}
+
 export function mesh(parent,material,geometry,x,y,z){
   const part=new Mesh(geometry,material);
   parent.add(part);
@@ -37,9 +47,10 @@ export const ink=surface(0x28283a), cream=surface(0xffefd2), gold=surface(0xffb5
 export const coral=surface(0xef6850),night=surface(0x424160),black=surface(0x1b171c);
 export const mint=surface(0x6cbfb8),warm=luminous(0xffdb88);
 
-// 꼬리와 발, 귀를 독립적으로 움직이는 작은 치즈 고양이
-export function kitten(parent){
-  const cat=group(parent),ginger=surface(0xfc9d42),stripe=surface(0xb85928),pink=surface(0xf58e83);
+// 꼬리와 발, 귀를 독립적으로 움직이는 작은 고양이
+export function kitten(parent,white=false){
+  const cat=group(parent),ginger=surface(white?0xfffaf5:0xfc9d42);
+  const stripe=surface(white?0xd9d6db:0xb85928),pink=surface(0xf58e83);
   const body=group(cat);
   oval(body,ginger,0,.114,-.028,.104,.118,.12);
   oval(body,cream,0,.112,.039,.078,.096,.076);

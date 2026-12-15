@@ -1,11 +1,11 @@
-import { CanvasTexture, SRGBColorSpace, LinearFilter } from './vendor/three.js?v=35cee75f4714c8e1';
-import { clamp, ease, paper, shortPreview } from './work_art.js?v=35cee75f4714c8e1';
-import { drawOrders } from './order_screen.js?v=35cee75f4714c8e1';
+import { CanvasTexture, SRGBColorSpace, LinearFilter } from './vendor/three.js?v=b995881ca3c65f91';
+import { clamp, ease, paper, shortPreview } from './work_art.js?v=b995881ca3c65f91';
+import { drawOrders } from './order_screen.js?v=b995881ca3c65f91';
 
 export const reviewAt=6.1;
 export const reviewCycle=12;
 const ink='#2b1650',purple='#7b4dff',muted='#736a81',line='#ece7f4',lime='#c6f24e';
-const art={};
+export const art={};
 let version=0;
 function icon(name,file){
   const image=art[name]=new Image();
