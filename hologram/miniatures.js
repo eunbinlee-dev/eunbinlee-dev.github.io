@@ -1,5 +1,5 @@
-import { Group, Mesh, MeshBasicMaterial, SphereGeometry, CylinderGeometry, TorusGeometry } from './vendor/three.js?v=b995881ca3c65f91';
-import { box, surface } from './devices.js?v=b995881ca3c65f91';
+import { Group, Mesh, MeshBasicMaterial, SphereGeometry, CylinderGeometry, TorusGeometry } from './vendor/three.js?v=87ea06206da05aa3';
+import { box, surface } from './devices.js?v=87ea06206da05aa3';
 
 export function group(parent,x=0,y=0,z=0){
   const part=new Group();

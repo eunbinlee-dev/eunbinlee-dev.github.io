@@ -50,7 +50,7 @@ function paddedCatTileSvg(filterId, x, { y = 34, frame, label, strong = false, f
    ─────────────────────────────────────────────────────────────────────────── */
 function deepPaletteFigureHtml() {
   const f = "swp-card";
-  return `<figure class="sw-fig" data-fig="palette" aria-label="회색 명암 원본 1장과 공유 2D 팔레트 LUT를 정점 색 행 인덱스로 치환해 검정·치즈 품종으로 분기하고 의상 레이어 동기화와 SpriteAtlas로 단일 머티리얼 배칭을 유지하는 파이프라인">
+  return `<figure class="sw-fig" data-fig="palette" aria-label="회색 명암 원본 1장과 공유 2D 팔레트 LUT를 정점 색 행 인덱스로 치환해 검정·치즈 품종으로 분기하고 의상 레이어를 동기화하며 품종 간 머티리얼을 공유하는 과정">
     <svg class="sw-svg" viewBox="0 0 680 340" aria-hidden="true" focusable="false">
       ${glassDefs("swp")}
 
@@ -123,7 +123,7 @@ function deepPaletteFigureHtml() {
         <text class="sw-mini" x="264" y="295" text-anchor="middle">Sit</text>
       </g>
 
-      <!-- 4단계: 검정·치즈 + 의상 동기화 → SpriteAtlas 단일 머티리얼 배칭 -->
+      <!-- 4단계: 검정·치즈 + 의상 동기화 → SpriteAtlas와 품종별 머티리얼 공유 -->
       <path class="sw-draw" data-draw="0.60,0.76" pathLength="1" d="M421,203 V240" fill="none" stroke="rgba(124, 142, 158, .50)" stroke-width="1.25" stroke-linecap="round"/>
       <path class="sw-draw" data-draw="0.62,0.78" pathLength="1" d="M559,203 V240" fill="none" stroke="rgba(184, 102, 55, .48)" stroke-width="1.35" stroke-linecap="round"/>
       <path class="sw-draw" data-draw="0.64,0.80" pathLength="1" d="M310,282 H360" fill="none" stroke="rgba(184, 102, 55, .48)" stroke-width="1.35" stroke-linecap="round"/>
@@ -134,7 +134,7 @@ function deepPaletteFigureHtml() {
       <g class="sw-reveal" data-reveal="0.68,0.92" data-dy="6">
         ${glassBox(f, 366, 246, 248, 72, { r: 11, fill: "#fdf6ef", stroke: "rgba(184, 102, 55, .24)", sw: .95 })}
         <text class="sw-slot-h" x="380" y="266">SpriteAtlas</text>
-        <text class="sw-slot-s is-accent" x="600" y="266" text-anchor="end">단일 머티리얼 배칭</text>
+        <text class="sw-slot-s is-accent" x="600" y="266" text-anchor="end">품종 간 머티리얼 공유</text>
         <rect x="378" y="274" width="224" height="34" rx="7" fill="#ffffff" stroke="rgba(184, 102, 55, .14)" stroke-width=".75"/>
         <path d="M452,279 V303 M512,279 V303 M554,279 V303" stroke="rgba(184, 102, 55, .20)" stroke-width=".9" stroke-dasharray="2.5 2.5"/>
         <svg x="386" y="276" width="28" height="30" viewBox="147 0 42 48" overflow="hidden">

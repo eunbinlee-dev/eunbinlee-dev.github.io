@@ -99,6 +99,10 @@
 .chapters h4{display:flex;align-items:baseline;gap:1em;color:#ffdaaa;font-size:1.16em;line-height:1.5;font-weight:600;margin:0}
 .chapters h4 span{font-size:.76em;color:#a4a1a2;font-variant-numeric:tabular-nums}
 .chapters p{margin-top:.72em;font-size:.95em}
+.chapters .cat-measure{display:grid;gap:.38em;line-height:1.75}
+.cat-measure strong{display:flex;flex-wrap:wrap;align-items:baseline;gap:.15em .85em;color:#f6eddf;font-weight:600}
+.cat-measure b{white-space:nowrap;font-weight:650;color:#8cddc7}
+.cat-measure>span{font-size:.94em;color:#c2bebe}
 .chapters code{color:#f3d7ad;font-size:.94em;overflow-wrap:anywhere}
 .figure-wrap{position:relative;margin:1em 0}
 .figure-wrap .zoom-map{display:none}

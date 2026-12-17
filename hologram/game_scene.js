@@ -1,7 +1,7 @@
-import { InstancedMesh, Object3D, RoundedBoxGeometry, Vector3 } from './vendor/three.js?v=b995881ca3c65f91';
-import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, atPixel, foreground } from './miniatures.js?v=b995881ca3c65f91';
-import { box, surface, reachLocal } from './devices.js?v=b995881ca3c65f91';
-import { shadowMap, shadow } from './workstation.js?v=b995881ca3c65f91';
+import { InstancedMesh, Object3D, RoundedBoxGeometry, Vector3 } from './vendor/three.js?v=87ea06206da05aa3';
+import { group, drum, ring, oval, ink, cream, black, coral, gold, mint, warm, luminous, kitten, atPixel, foreground } from './miniatures.js?v=87ea06206da05aa3';
+import { box, surface, reachLocal } from './devices.js?v=87ea06206da05aa3';
+import { shadowMap, shadow } from './workstation.js?v=87ea06206da05aa3';
 
 const pi=Math.PI;
 const clamp=x=>Math.max(0,Math.min(x,1));

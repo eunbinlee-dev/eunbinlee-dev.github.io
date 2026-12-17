@@ -1,10 +1,10 @@
 import {
   Group, Mesh, MeshBasicMaterial, PlaneGeometry, CylinderGeometry, TorusGeometry, Vector3,
   CanvasTexture
-} from './vendor/three.js?v=b995881ca3c65f91';
-import { surface, box, phone, controls, monitorStand, reach } from './devices.js?v=b995881ca3c65f91';
-import { secondsPerItem } from './order_screen.js?v=b995881ca3c65f91';
-import { workScreens, reviewAt, reviewCycle } from './work_screens.js?v=b995881ca3c65f91';
+} from './vendor/three.js?v=87ea06206da05aa3';
+import { surface, box, phone, controls, monitorStand, reach } from './devices.js?v=87ea06206da05aa3';
+import { secondsPerItem } from './order_screen.js?v=87ea06206da05aa3';
+import { workScreens, reviewAt, reviewCycle } from './work_screens.js?v=87ea06206da05aa3';
 
 const pi=Math.PI;
 const blend=(a,b,t)=>a+(b-a)*t;

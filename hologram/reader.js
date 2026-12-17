@@ -1,7 +1,7 @@
-import { mountStructure, mountDrawing } from './structure.js?v=b995881ca3c65f91';
-import { loadArt } from './work_screens.js?v=b995881ca3c65f91';
-import { makeMedia, programStill } from './work_previews.js?v=b995881ca3c65f91';
-import { playPreview, resetPreview } from '../previews.js?v=b995881ca3c65f91';
+import { mountStructure, mountDrawing } from './structure.js?v=87ea06206da05aa3';
+import { loadArt } from './work_screens.js?v=87ea06206da05aa3';
+import { makeMedia, programStill } from './work_previews.js?v=87ea06206da05aa3';
+import { playPreview, resetPreview } from '../previews.js?v=87ea06206da05aa3';
 // 기존 포트폴리오의 본문과 도식을 같은 장면에서 표시
 const host=document.querySelector('#reader');
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
@@ -26,7 +26,7 @@ const topics={
   odie:{state:'입력 순서와 행동 우선순위',hit:'공격 한 번에 한 번만 타격',monster:'몬스터의 탐지와 추격',travel:'Tiled 맵과 장면 전환',save:'체크포인트에서 이어하기'},
   centient:{export:'Unity 장면을 웹으로 옮기기',resume:'이야기 중단 지점 복구',borrow:'연출 중 캐릭터 제어',save:'저장 데이터와 복귀 위치',authority:'실시간 경기 판정과 복구',hosting:'서버 배치와 지연 시간 개선'},
   'burn-my-nest':{layout:'원화 레이어 자동 배치',boundary:'AI 원화 제작과 검수',tools:'장면 조립과 챕터 테스트',rotate:'손잡이 회전 보정'},
-  'happy-cat':{palette:'고양이 외형 조합',ai:'자율 행동과 가구 선택',save:'저장과 오프라인 시간 계산',reward:'광고 보상과 스토어 연동'},
+  'happy-cat':{palette:'회색 원본과 색상표로 품종별 털색 표현',ai:'가구 예약 대기 중 메모리 할당 제거',save:'저장과 오프라인 시간 계산',reward:'광고 보상과 스토어 연동'},
   companion:{contract:'앱과 게임 간 메시지 전달',roundtrip:'점수 중복 전송 방지',lifecycle:'Unity 통화 화면 재사용',version:'이전 통화의 이벤트 분리'},
   polpoland:{hub:'사람과 AI의 접근 권한',conflict:'같은 카드의 동시 수정',sync:'바뀐 보드만 실시간 동기화',failover:'작업 PC 장애 시 자동 인계',evidence:'AI 조사 결과의 근거 검증'},
   'shorts-pipeline':{ledger:'제작 단계별 상태 관리',comfy:'GPU 작업 배정과 복구',regen:'수정할 장면만 다시 생성',timing:'음성 길이와 장면 동기화',approve:'최종 검수와 원본 백업',publish:'중복 없는 예약 업로드'},
@@ -61,7 +61,7 @@ async function contentFor(work){
     }};
   }
   if(folder==='burn'){
-    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=b995881ca3c65f91')]);
+    const [page,kit]=await Promise.all([module('content'),import('../detail/figure_kit.js?v=87ea06206da05aa3')]);
     const data=page.burnContent();
     return {overview:data,map:data.map.content,chapters:data.chapters,
       draw:ch=>ch.blocks.map(b=>({text:b.text,figure:b.figure()})),paint:kit.applyFigureProgress};

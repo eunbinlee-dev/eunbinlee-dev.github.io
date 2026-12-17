@@ -2,7 +2,7 @@ import {
   Group, Mesh, MeshStandardMaterial, MeshBasicMaterial, RoundedBoxGeometry, PlaneGeometry,
   Vector3, Quaternion, InstancedMesh, Matrix4, PointLight, VideoTexture, CanvasTexture,
   LinearFilter, SRGBColorSpace
-} from './vendor/three.js?v=b995881ca3c65f91';
+} from './vendor/three.js?v=87ea06206da05aa3';
 
 const sources={
   odie:{type:'pc',still:'odie/odie_poster.webp',video:'odie/odie_play.mp4'},

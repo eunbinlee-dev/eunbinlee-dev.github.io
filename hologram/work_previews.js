@@ -1,8 +1,8 @@
-import { paper, shortPreview } from './work_art.js?v=b995881ca3c65f91';
-import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=b995881ca3c65f91';
-import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=b995881ca3c65f91';
-import { toolCovers } from './tool_covers.js?v=b995881ca3c65f91';
-import { makePreview } from '../previews.js?v=b995881ca3c65f91';
+import { paper, shortPreview } from './work_art.js?v=87ea06206da05aa3';
+import { loadArt, drawScreen, drawBoardPoster } from './work_screens.js?v=87ea06206da05aa3';
+import { secondsPerItem, drawOrderPoster } from './order_screen.js?v=87ea06206da05aa3';
+import { toolCovers } from './tool_covers.js?v=87ea06206da05aa3';
+import { makePreview } from '../previews.js?v=87ea06206da05aa3';
 
 const descriptions={
   polpoland:'AI 팀이 트렌드 조사와 쇼츠 편집, 릴스 발행을 분담하는 모습',

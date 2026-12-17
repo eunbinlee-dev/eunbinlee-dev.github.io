@@ -1,5 +1,5 @@
-import { mountIsoMap } from "./iso_map.js?v=b995881ca3c65f91";
-import { applyFigureProgress, figureHtml, mountFigures } from "./figures.js?v=b995881ca3c65f91";
+import { mountIsoMap } from "./iso_map.js?v=87ea06206da05aa3";
+import { applyFigureProgress, figureHtml, mountFigures } from "./figures.js?v=87ea06206da05aa3";
 
 // 상세: 1160px 반응형 웹 · 개요→영상 확장 전환 · 테두리 없는 전체 구성 · 스티키 2단 스크롤 연동 도판 시연
 
@@ -98,7 +98,7 @@ function detailView() {
             <p class="hc-kicker"><span class="hc-num">03</span>핵심 구현</p>
             <h3 id="hc-ch-palette">데이터 기반 2D 캐릭터·외형 파이프라인</h3>
             <p>품종과 의상 조합마다 스프라이트를 따로 그리면 리소스 작업량이 곱셈으로 늘어납니다. Aseprite 태그로 애니메이션 클립을 자동 생성하고, 회색 명암 원본 한 장에 <code class="hc-code">URP 2D Shader</code> 팔레트 룩업과 동기화 의상 레이어를 얹어 외형 조합을 분리했습니다.</p>
-            <p class="hc-after">UI와 캐릭터 시트는 <code class="hc-code">SpriteAtlas</code>로 묶어 여러 마리가 한 방에 모여 있어도 드로우콜이 늘어나지 않게 유지했습니다.</p>
+            <p class="hc-after">테스트 시트 16장 대신 회색 원본과 색상표를 공유해 텍스처 메모리를 줄이고, 두 색 공간에서 출력 색을 대조했습니다.</p>
             ${beatsHtml([
               [0, "회색 명암 원본 1장 기준화"],
               [0.30, "URP 2D Shader 팔레트 LUT 치환"],

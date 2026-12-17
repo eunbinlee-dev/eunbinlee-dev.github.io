@@ -1,8 +1,8 @@
-import { SphereGeometry, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshBasicMaterial, InstancedMesh, RoundedBoxGeometry, Matrix4 } from './vendor/three.js?v=b995881ca3c65f91';
-import { box, surface, reachLocal, controls } from './devices.js?v=b995881ca3c65f91';
-import { group, mesh, drum, ring, oval, ink, cream, night, black, coral, gold, mint, luminous, kitten } from './miniatures.js?v=b995881ca3c65f91';
-import { chair, legs, shadow, shadowMap } from './workstation.js?v=b995881ca3c65f91';
-import { paper, ease } from './work_art.js?v=b995881ca3c65f91';
+import { SphereGeometry, CanvasTexture, SRGBColorSpace, PlaneGeometry, MeshBasicMaterial, InstancedMesh, RoundedBoxGeometry, Matrix4 } from './vendor/three.js?v=87ea06206da05aa3';
+import { box, surface, reachLocal, controls } from './devices.js?v=87ea06206da05aa3';
+import { group, mesh, drum, ring, oval, ink, cream, night, black, coral, gold, mint, luminous, kitten } from './miniatures.js?v=87ea06206da05aa3';
+import { chair, legs, shadow, shadowMap } from './workstation.js?v=87ea06206da05aa3';
+import { paper, ease } from './work_art.js?v=87ea06206da05aa3';
 
 const hoodieGray=0xadaeb1;
 

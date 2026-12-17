@@ -1,9 +1,9 @@
-import { Vector3 } from './vendor/three.js?v=b995881ca3c65f91';
-import { box, surface } from './devices.js?v=b995881ca3c65f91';
-import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor, atPixel, foreground } from './miniatures.js?v=b995881ca3c65f91';
-import { ease } from './work_art.js?v=b995881ca3c65f91';
-import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=b995881ca3c65f91';
-import { orderFrame, secondsPerItem } from './order_screen.js?v=b995881ca3c65f91';
+import { Vector3 } from './vendor/three.js?v=87ea06206da05aa3';
+import { box, surface } from './devices.js?v=87ea06206da05aa3';
+import { group, drum, oval, ink, cream, gold, coral, black, mint, luminous, cardAnchor, atPixel, foreground } from './miniatures.js?v=87ea06206da05aa3';
+import { ease } from './work_art.js?v=87ea06206da05aa3';
+import { reviewAt, episodeDuration, uploadDone } from './work_screens.js?v=87ea06206da05aa3';
+import { orderFrame, secondsPerItem } from './order_screen.js?v=87ea06206da05aa3';
 
 const pi=Math.PI;
 const lime=luminous(0xc3f783),ruby=luminous(0xff453f);

@@ -1,20 +1,20 @@
-import { mountReelPlayback } from "../detail/reel_playback.js?v=b995881ca3c65f91";
-import { mountSoftCatch } from "../detail/soft_catch.js?v=b995881ca3c65f91";
-import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=b995881ca3c65f91";
-import { applyFigureProgress } from "./figures.js?v=b995881ca3c65f91";
-import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=b995881ca3c65f91";
-import { nodes } from "./map_content.js?v=b995881ca3c65f91";
-import { mountMapGlassStyle } from "./map_styles.js?v=b995881ca3c65f91";
+import { mountReelPlayback } from "../detail/reel_playback.js?v=87ea06206da05aa3";
+import { mountSoftCatch } from "../detail/soft_catch.js?v=87ea06206da05aa3";
+import { mountCatArchitecture, unmountCatArchitecture } from "./architecture.js?v=87ea06206da05aa3";
+import { applyFigureProgress } from "./figures.js?v=87ea06206da05aa3";
+import { applyDeepFigureExtras, createStoryFigures } from "./jacket_figures.js?v=87ea06206da05aa3";
+import { nodes } from "./map_content.js?v=87ea06206da05aa3";
+import { mountMapGlassStyle } from "./map_styles.js?v=87ea06206da05aa3";
 
 export function catChapterCopy() {
   return {
     palette: [
-      '품종·의상 조합마다 스프라이트를 따로 만들면 리소스가 곱셈으로 늘어나고, 품종별 머티리얼을 복제하면 배칭이 깨집니다. 회색 명암 원본 한 장에 모든 품종 색상을 행 단위로 담은 2D 팔레트 LUT 텍스처를 공유하고, <code class="hc-code">SpriteRenderer</code> 정점 색 채널로 행 인덱스만 넘겨 <code class="hc-code">URP 2D Shader</code>에서 단일 머티리얼로 품종 외형을 치환했습니다.',
-      '의상 레이어는 본체 <code class="hc-code">Animator</code>의 정규화 시간(<code class="hc-code">normalizedTime</code>)과 Aseprite 태그 클립을 공유해 동작 어긋남을 막았고, 캐릭터·의상·UI 시트를 <code class="hc-code">SpriteAtlas</code>로 묶어 여러 마리가 한 방에 모여도 드로우콜이 늘어나지 않게 유지했습니다.'
+      '회색 원본의 밝기로 색상표의 열을, <code class="hc-code">SpriteRenderer</code> 색의 R값으로 품종 행을 선택합니다. 털색이 달라도 같은 머티리얼을 쓰고, 의상은 본체의 애니메이션 진행률에 맞춥니다.',
+      '<span class="cat-measure"><strong>텍스처 메모리 <b>8.01 → 0.50 MiB</b></strong><span>Unity 6 에디터(Mac)에서 독립 예제로 비교했습니다. 품종별 테스트 시트 16장(256×256, RGBA32)을 회색 시트 한 장과 색상표로 대체해도 Gamma와 Linear 모두에서 출력 픽셀이 일치했습니다.</span></span>'
     ],
     ai: [
-      '상태 머신(<code class="hc-code">FSM</code>)은 치료·긴급 허기처럼 우선순위가 높은 상태를 일반 놀이보다 먼저 선점합니다. 여러 마리가 같은 가구에 몰리지 않도록 이동 전 예약 테이블에서 빈 자리를 선잠금하고, 이동 중 가구 재배치·방 이탈이 일어나면 취소 콜백으로 잠금을 즉시 회수해 점유 고착을 막았습니다.',
-      '모든 가구가 점유 중이면 대기 상태로 전환하고, 품종·가구·증상·입양 조건은 <code class="hc-code">ScriptableObject</code> 기준표로 분리해 새 콘텐츠를 추가해도 행동 코드를 고치지 않게 설계했습니다.'
+      '고양이는 놀이보다 치료와 식사를 우선합니다. 이동하기 전에 빈 그릇을 예약하고, 그릇을 옮기면 예약 버전을 바꿔 이전 해제 요청을 무시합니다. 다시 시도할 때는 고양이별로 저장한 취소 콜백을 재사용하고 같은 종류의 가구만 검색합니다.',
+      '<span class="cat-measure"><strong>예약 재시도 중 GC.Alloc <b>12,000건 → 0건</b></strong><span>Unity 6 에디터(Mac)에서 고양이 16마리 중 4마리가 그릇을 쓰는 상황을 독립 예제로 재현했습니다. 초기화 때 2,876 B를 더 할당했지만 나머지 12마리가 각각 1,000번 재시도하는 동안 추가 할당은 없었습니다.</span></span>'
     ],
     save: [
       '사료·물·호감도가 바뀔 때마다 디스크에 쓰면 저사양 기기에서 프레임 끊김이 생깁니다. 일반 변화는 더티 플래그(<code class="hc-code">isDirty</code>)로 모아 <code class="hc-code">1.0s</code> 주기로 한 번만 직렬화하되, 입양·보상 지급이나 앱 백그라운드 전환(<code class="hc-code">OnApplicationPause</code>) 시에는 남은 변경분을 즉시 기록해 마지막 1초 유실을 막았습니다.',
