@@ -1,4 +1,4 @@
-import { ease } from './work_art.js?v=87ea06206da05aa3';
+import { ease } from './work_art.js?v=ac6e0c7693ca02f6';
 
 // 소품이 움직이는 시간과 기기로 돌아서는 시간을 분리
 const scenes={

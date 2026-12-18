@@ -1,13 +1,13 @@
-import { playTheme } from './supernova_music.js?v=87ea06206da05aa3';
-import { projects } from '../projects.js?v=87ea06206da05aa3';
-import { createWheelGesture } from '../wheel_gesture.js?v=87ea06206da05aa3';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=87ea06206da05aa3';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=87ea06206da05aa3';
-import { makeMedia, preparePoster } from './work_previews.js?v=87ea06206da05aa3';
-import { startEntrance } from './entrance.js?v=87ea06206da05aa3';
-import { gameCover, loadCovers } from './game_covers.js?v=87ea06206da05aa3';
-import { reviewAt, reviewCycle } from './work_screens.js?v=87ea06206da05aa3';
-import { openReader, hideReader, clearSelection } from './reader.js?v=87ea06206da05aa3';
+import { playTheme } from './supernova_music.js?v=ac6e0c7693ca02f6';
+import { projects } from '../projects.js?v=ac6e0c7693ca02f6';
+import { createWheelGesture } from '../wheel_gesture.js?v=ac6e0c7693ca02f6';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=ac6e0c7693ca02f6';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=ac6e0c7693ca02f6';
+import { makeMedia, preparePoster } from './work_previews.js?v=ac6e0c7693ca02f6';
+import { startEntrance } from './entrance.js?v=ac6e0c7693ca02f6';
+import { gameCover, loadCovers } from './game_covers.js?v=ac6e0c7693ca02f6';
+import { reviewAt, reviewCycle } from './work_screens.js?v=ac6e0c7693ca02f6';
+import { openReader, hideReader, clearSelection } from './reader.js?v=ac6e0c7693ca02f6';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -96,6 +96,60 @@ snd.onclick=()=>{
   syncMusic();
   chime(true);
 };
+
+// 전화·메일 아이콘은 외부 앱을 띄우지 않고 번호와 메일 주소만 바로 표시·복사
+const contactPopover=$('#contact-popover');
+const contactButtons=[...document.querySelectorAll('.contact-btn')];
+if(contactPopover && contactButtons.length){
+  const valueEl=contactPopover.querySelector('.contact-value');
+  const copyBtn=contactPopover.querySelector('.contact-copy');
+  let activeContact=null,copyTimer=0;
+  const closeContact=()=>{
+    if(!activeContact) return;
+    activeContact.setAttribute('aria-expanded','false');
+    activeContact=null;
+    contactPopover.hidden=true;
+    clearTimeout(copyTimer);
+    copyBtn.textContent='복사';
+    copyBtn.classList.remove('copied');
+  };
+  for(const btn of contactButtons){
+    btn.onclick=event=>{
+      event.stopPropagation();
+      if(activeContact===btn) return closeContact();
+      activeContact?.setAttribute('aria-expanded','false');
+      activeContact=btn;
+      btn.setAttribute('aria-expanded','true');
+      valueEl.textContent=btn.dataset.contact;
+      clearTimeout(copyTimer);
+      copyBtn.textContent='복사';
+      copyBtn.classList.remove('copied');
+      contactPopover.hidden=false;
+    };
+  }
+  copyBtn.onclick=async event=>{
+    event.stopPropagation();
+    try{
+      await navigator.clipboard.writeText(valueEl.textContent);
+      copyBtn.textContent='복사됨';
+      copyBtn.classList.add('copied');
+      clearTimeout(copyTimer);
+      copyTimer=setTimeout(()=>{
+        copyBtn.textContent='복사';
+        copyBtn.classList.remove('copied');
+      },1500);
+    }catch{}
+  };
+  document.addEventListener('click',event=>{
+    if(activeContact && !event.target.closest('.actions')) closeContact();
+  });
+  window.addEventListener('keydown',event=>{
+    if(event.key==='Escape' && activeContact){
+      event.stopImmediatePropagation();
+      closeContact();
+    }
+  },true);
+}
 
 function exhibit(work,i) {
   const button=document.createElement('a');

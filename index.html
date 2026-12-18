@@ -11,12 +11,12 @@
   <link rel="preload" href="/assets/fonts/pretendard-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/hologram/studio.webp" as="image" media="(aspect-ratio > 5/4)">
   <link rel="preload" href="/assets/hologram/studio_portrait.webp" as="image" media="(max-aspect-ratio: 5/4)">
-  <link rel="stylesheet" href="previews.css?v=87ea06206da05aa3">
-  <link rel="stylesheet" href="cat/figures.css?v=87ea06206da05aa3">
-  <link rel="stylesheet" href="hologram/scene.css?v=87ea06206da05aa3">
-  <link rel="stylesheet" href="hologram/game_covers.css?v=87ea06206da05aa3">
-  <link rel="stylesheet" href="hologram/reader.css?v=87ea06206da05aa3">
-  <link rel="modulepreload" href="hologram/vendor/three.js?v=87ea06206da05aa3">
+  <link rel="stylesheet" href="previews.css?v=ac6e0c7693ca02f6">
+  <link rel="stylesheet" href="cat/figures.css?v=ac6e0c7693ca02f6">
+  <link rel="stylesheet" href="hologram/scene.css?v=ac6e0c7693ca02f6">
+  <link rel="stylesheet" href="hologram/game_covers.css?v=ac6e0c7693ca02f6">
+  <link rel="stylesheet" href="hologram/reader.css?v=ac6e0c7693ca02f6">
+  <link rel="modulepreload" href="hologram/vendor/three.js?v=ac6e0c7693ca02f6">
   <link rel="canonical" href="https://eunbinlee-dev.github.io/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="ko_KR">
@@ -39,6 +39,7 @@
   <svg aria-hidden="true" width="0" height="0" style="position:absolute">
     <defs>
       <symbol id="mail" viewBox="0 0 24 24"><rect x="2.5" y="4.7" width="19" height="14.6" rx="2.8"/><path d="m3.5 6 7.4 6a1.8 1.8 0 0 0 2.2 0l7.4-6"/></symbol>
+      <symbol id="phone" viewBox="0 0 24 24"><path d="M5.4 3.8h3.4l1.5 4.2-2 1.6a13 13 0 0 0 6.1 6.1l1.6-2 4.2 1.5v3.4a1.6 1.6 0 0 1-1.7 1.6C10.5 19.7 4.3 13.5 3.8 5.5a1.6 1.6 0 0 1 1.6-1.7Z"/></symbol>
       <symbol id="muted" viewBox="0 0 24 24"><path d="M11.5 4 6 8.5H3v7h3l5.5 4.5Zm5 6 5 5m-5 0 5-5"/></symbol>
       <symbol id="sound" viewBox="0 0 24 24"><path d="M11.5 4 6 8.5H3v7h3l5.5 4.5ZM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
       <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
@@ -64,7 +65,12 @@
       </nav>
       <div class="actions">
         <button id="audio" class="round" aria-label="소리 켜기" title="소리 켜기"><svg><use href="#muted"/></svg></button>
-        <a class="round" href="mailto:bin7342@gmail.com" title="bin7342@gmail.com" aria-label="이메일 보내기"><svg><use href="#mail"/></svg></a>
+        <button class="round contact-btn" type="button" data-contact="010-7221-7342" title="전화번호" aria-label="전화번호 보기" aria-expanded="false"><svg><use href="#phone"/></svg></button>
+        <button class="round contact-btn" type="button" data-contact="bin7342@gmail.com" title="이메일" aria-label="이메일 보기" aria-expanded="false"><svg><use href="#mail"/></svg></button>
+        <div id="contact-popover" class="contact-popover" role="status" aria-live="polite" hidden>
+          <span class="contact-value"></span>
+          <button type="button" class="contact-copy">복사</button>
+        </div>
       </div>
     </header>
     <main>
@@ -72,6 +78,7 @@
       <div class="sr-only">
         <p>1인 모바일 게임 출시부터 Unity 클라이언트 전담, 앱 연동(WebGL, UaaL), 멀티플레이 서버까지 직접 설계했습니다.</p>
         <p>플레이 완성도와 재진입, 저장, 지연 같은 예외를 구조로 풀고, 팀의 반복을 줄이는 에디터와 AI 도구까지 만듭니다.</p>
+        <p>연락처: 010-7221-7342, bin7342@gmail.com</p>
       </div>
       <canvas id="character" aria-hidden="true"></canvas>
       <div class="actor">
@@ -91,6 +98,6 @@
       <button id="nextPage" class="round" title="다음" aria-label="다음"><svg><use href="#next"/></svg></button>
     </footer>
   </div>
-  <script type="module" src="hologram/portfolio.js?v=87ea06206da05aa3"></script>
+  <script type="module" src="hologram/portfolio.js?v=ac6e0c7693ca02f6"></script>
 </body>
 </html>
