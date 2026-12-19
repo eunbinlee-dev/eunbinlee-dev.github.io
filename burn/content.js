@@ -1,7 +1,7 @@
 // Burn My Nest 상세 페이지 설정: 소개·플레이·전체 구성·핵심 구현 내용만 정의하고 동작은 공통 엔진(detail/page.js)이 담당
-import { mountDetailPage } from "../detail/page.js?v=ac6e0c7693ca02f6";
-import * as mapContent from "./map_content.js?v=ac6e0c7693ca02f6";
-import { figures } from "./figures.js?v=ac6e0c7693ca02f6";
+import { mountDetailPage } from "../detail/page.js?v=504cfd7166149279";
+import * as mapContent from "./map_content.js?v=504cfd7166149279";
+import { figures } from "./figures.js?v=504cfd7166149279";
 
 // 통합 플레이 영상: 무음 16:9 MP4와 첫 프레임 포스터 경로만 채우면 픽셀 전환·재생·처음으로 되감기가 그대로 동작
 const PLAY_MEDIA = {
@@ -127,7 +127,7 @@ const chapters = [
         figure: figures.boundary,
         duration: 1400,
         text: [
-          "AI가 생성한 그림을 그대로 게임에 넣으면 움직여야 할 파츠가 배경과 붙어 있거나 손동작 판정 위치와 어긋나 수정 비용이 커집니다. 그래서 AI에는 장면 원화 후보 생성만 맡기고, 컷 선별, 레이어 분리, 좌표 조정, 직접 플레이 검증은 수동으로 수행했습니다.",
+          "1막의 원화 후보를 만들고 코드를 작성할 때 AI를 활용했습니다. 게임에 쓸 원화는 직접 골랐습니다. 손목시계를 뽑는 장면에서는 회전 손잡이를 배경과 분리한 뒤, 직접 돌려 보며 손가락이 닿는 위치와 터치 판정 영역을 맞췄습니다.",
           "플레이 검증에서 위치만 어긋나면 좌표만 즉시 고치고, 구도 자체가 손동작과 맞지 않을 때만 후보를 다시 생성했습니다. 확정된 결과는 장면 빌더 데이터에만 반영하므로 원화를 바꿔도 입력과 연출 로직은 건드리지 않습니다."
         ]
       }

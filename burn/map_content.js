@@ -23,7 +23,7 @@ export const nodes = [
     text: "세로형 모바일 화면에서 드래그·회전·홀드·탭 등 모든 터치 입력을 받아 런타임 제스처 엔진에 전달하고 장면 연출을 출력합니다." },
 
   // 뒤 단: 에디터 · 빌드 파이프라인 (3개)
-  { id: "aiArt", plate: "ext", ...box(-6.2, TOOL_Y, 3.6, 2.6, .84), kind: "sheets", tone: "ext", editor: true, icons: ["higgsfield", "openai"], sub: "Higgsfield · GPT", label: "AI 원화", code: "원화 후보 생성 · 레이어 분리",
+  { id: "aiArt", plate: "ext", ...box(-6.2, TOOL_Y, 3.6, 2.6, .84), kind: "sheets", tone: "ext", editor: true, icons: ["higgsfield", "openai"], sub: "Higgsfield · GPT", label: "AI 원화", code: "장면별 원화 후보 생성",
     text: "Higgsfield와 GPT로 장면 원화 후보를 생성한 뒤, 실제 게임에 쓸 컷을 직접 선별하고 움직일 오브젝트를 레이어로 분리합니다." },
   { id: "builder", plate: "ext", ...box(0, TOOL_Y, 3.8, 2.6, .70), kind: "rack", tone: "ext", editor: true, icons: ["unity"], sub: "Unity Editor", label: "장면 자동 조립", code: "SceneBuilder · 원본 좌표 복원",
     text: "분리된 원화 레이어를 원본 좌표 그대로 Unity 씬에 배치하고 컨트롤러 참조와 빌드 목록 등록까지 한 번에 자동 조립합니다." },

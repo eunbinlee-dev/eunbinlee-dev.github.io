@@ -1,5 +1,5 @@
 // Burn My Nest 핵심 구현 도식 6개: 수식·세부 숫자 대신 설계 원리가 한눈에 보이는 시각 구조(비율 환산·역할 경계·자동화 도구·회전 필터·슬롯 판정·체크포인트)
-import { glassDefs, card, line, head, reveal, reject, pass, figure } from "../detail/figure_kit.js?v=ac6e0c7693ca02f6";
+import { glassDefs, card, line, head, reveal, reject, pass, figure } from "../detail/figure_kit.js?v=504cfd7166149279";
 
 const fmt = n => Number(n.toFixed(1));
 // 직각 경로를 둥근 모서리로 이음
@@ -86,7 +86,7 @@ function boundaryFigure() {
     { x: 486, t: "검증", s: "직접 플레이" }
   ];
   const at = [[.22, .38], [.36, .5], [.48, .62], [.6, .74]];
-  return figure("boundary", "AI에는 원화 후보 생성만 맡기고 선별·분리·좌표 조정·직접 플레이 검증을 수행하며, 위치가 어긋나면 좌표만 수정하고 구도가 안 맞을 때만 재생성을 요청해 장면 빌더에 반영하는 도식", "0 0 680 288", `
+  return figure("boundary", "AI로 만든 원화 후보를 직접 선별하고 레이어를 분리한 뒤 플레이로 검수합니다. 위치가 어긋나면 좌표를 고치고, 구도가 손동작과 맞지 않을 때만 원화를 다시 생성합니다.", "0 0 680 288", `
     ${glassDefs(f)}
     ${tag(36, 30, "AI에 맡긴 일")}
     ${reveal([0, .18], chip(f, 36, 40, 150, 56, { t: "원화 후보 생성", s: "장면별 여러 컷", tone: "soft", shadow: "card" }), 5)}

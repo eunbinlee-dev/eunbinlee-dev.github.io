@@ -1,5 +1,5 @@
-import { roles, sections, nodes, trunks, relations, connections, shots } from "./map_content.js?v=ac6e0c7693ca02f6";
-import { toolIconsSvg } from "../detail/tool_icons.js?v=ac6e0c7693ca02f6";
+import { roles, sections, nodes, trunks, relations, connections, shots } from "./map_content.js?v=504cfd7166149279";
+import { toolIconsSvg } from "../detail/tool_icons.js?v=504cfd7166149279";
 
 const U = 24;
 const C = Math.cos(Math.PI / 6);
