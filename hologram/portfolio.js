@@ -1,13 +1,13 @@
-import { playTheme } from './supernova_music.js?v=504cfd7166149279';
-import { projects } from '../projects.js?v=504cfd7166149279';
-import { createWheelGesture } from '../wheel_gesture.js?v=504cfd7166149279';
-import { createActor, shots, portraits, gameOrder } from './actor.js?v=504cfd7166149279';
-import { previewPoster, playPreview, resetPreview } from '../previews.js?v=504cfd7166149279';
-import { makeMedia, preparePoster } from './work_previews.js?v=504cfd7166149279';
-import { startEntrance } from './entrance.js?v=504cfd7166149279';
-import { gameCover, loadCovers } from './game_covers.js?v=504cfd7166149279';
-import { reviewAt, reviewCycle } from './work_screens.js?v=504cfd7166149279';
-import { openReader, hideReader, clearSelection } from './reader.js?v=504cfd7166149279';
+import { playTheme } from './supernova_music.js?v=084426028dbf9dce';
+import { projects } from '../projects.js?v=084426028dbf9dce';
+import { createWheelGesture } from '../wheel_gesture.js?v=084426028dbf9dce';
+import { createActor, shots, portraits, gameOrder } from './actor.js?v=084426028dbf9dce';
+import { previewPoster, playPreview, resetPreview } from '../previews.js?v=084426028dbf9dce';
+import { makeMedia, preparePoster } from './work_previews.js?v=084426028dbf9dce';
+import { startEntrance } from './entrance.js?v=084426028dbf9dce';
+import { gameCover, loadCovers } from './game_covers.js?v=084426028dbf9dce';
+import { reviewAt, reviewCycle } from './work_screens.js?v=084426028dbf9dce';
+import { openReader, hideReader, clearSelection } from './reader.js?v=084426028dbf9dce';
 
 const $ = selector => document.querySelector(selector);
 const gallery = $('#gallery'), panel = $('#panel'), content = $('#content'), footer = $('footer');
@@ -97,54 +97,50 @@ snd.onclick=()=>{
   chime(true);
 };
 
-// 전화·메일 아이콘은 외부 앱을 띄우지 않고 번호와 메일 주소만 바로 표시·복사
+// 프로필 아이콘으로 기본 정보와 연락처를 한 팝오버에서 표시·복사
 const contactPopover=$('#contact-popover');
-const contactButtons=[...document.querySelectorAll('.contact-btn')];
-if(contactPopover && contactButtons.length){
-  const valueEl=contactPopover.querySelector('.contact-value');
-  const copyBtn=contactPopover.querySelector('.contact-copy');
-  let activeContact=null,copyTimer=0;
-  const closeContact=()=>{
-    if(!activeContact) return;
-    activeContact.setAttribute('aria-expanded','false');
-    activeContact=null;
-    contactPopover.hidden=true;
-    clearTimeout(copyTimer);
-    copyBtn.textContent='복사';
-    copyBtn.classList.remove('copied');
+const profileBtn=$('#profile-btn');
+if(contactPopover && profileBtn){
+  const copyButtons=[...contactPopover.querySelectorAll('.contact-copy')];
+  const copyTimers=new Map();
+  let profileOpen=false;
+  const resetCopy=btn=>{
+    clearTimeout(copyTimers.get(btn));
+    copyTimers.delete(btn);
+    btn.textContent='복사';
+    btn.classList.remove('copied');
   };
-  for(const btn of contactButtons){
-    btn.onclick=event=>{
+  const closeContact=()=>{
+    if(!profileOpen) return;
+    profileOpen=false;
+    profileBtn.setAttribute('aria-expanded','false');
+    contactPopover.hidden=true;
+    copyButtons.forEach(resetCopy);
+  };
+  profileBtn.onclick=event=>{
+    event.stopPropagation();
+    if(profileOpen) return closeContact();
+    profileOpen=true;
+    profileBtn.setAttribute('aria-expanded','true');
+    contactPopover.hidden=false;
+  };
+  for(const btn of copyButtons){
+    btn.onclick=async event=>{
       event.stopPropagation();
-      if(activeContact===btn) return closeContact();
-      activeContact?.setAttribute('aria-expanded','false');
-      activeContact=btn;
-      btn.setAttribute('aria-expanded','true');
-      valueEl.textContent=btn.dataset.contact;
-      clearTimeout(copyTimer);
-      copyBtn.textContent='복사';
-      copyBtn.classList.remove('copied');
-      contactPopover.hidden=false;
+      try{
+        await navigator.clipboard.writeText(btn.dataset.copy||'');
+        btn.textContent='복사됨';
+        btn.classList.add('copied');
+        clearTimeout(copyTimers.get(btn));
+        copyTimers.set(btn,setTimeout(()=>resetCopy(btn),1500));
+      }catch{}
     };
   }
-  copyBtn.onclick=async event=>{
-    event.stopPropagation();
-    try{
-      await navigator.clipboard.writeText(valueEl.textContent);
-      copyBtn.textContent='복사됨';
-      copyBtn.classList.add('copied');
-      clearTimeout(copyTimer);
-      copyTimer=setTimeout(()=>{
-        copyBtn.textContent='복사';
-        copyBtn.classList.remove('copied');
-      },1500);
-    }catch{}
-  };
   document.addEventListener('click',event=>{
-    if(activeContact && !event.target.closest('.actions')) closeContact();
+    if(profileOpen && !event.target.closest('.actions')) closeContact();
   });
   window.addEventListener('keydown',event=>{
-    if(event.key==='Escape' && activeContact){
+    if(event.key==='Escape' && profileOpen){
       event.stopImmediatePropagation();
       closeContact();
     }
@@ -313,7 +309,7 @@ function wheelPage(event){
   if(event.ctrlKey||Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
   event.preventDefault();
   const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
-  const direction=gesture(event.deltaY*unit,event.timeStamp);
+  const direction=gesture(event.deltaY*unit,event.timeStamp,noteStall(performance.now()));
   if(!direction) return;
   if(group==='career') turnEra(direction);
   else stepTab(direction);
@@ -645,7 +641,7 @@ root.addEventListener('wheel',event=>{
      !canScrollProjects(event.target)) return;
   const unit=event.deltaMode===1?16:event.deltaMode===2?innerHeight:1;
   if(!event.deltaY||Math.abs(event.deltaX)>=Math.abs(event.deltaY)) return;
-  const direction=projectWheel(event.deltaY*unit,event.timeStamp);
+  const direction=projectWheel(event.deltaY*unit,event.timeStamp,noteStall(performance.now()));
   if(direction) advance(direction);
 },{passive:true});
 
@@ -674,9 +670,19 @@ root.addEventListener('touchend',event=>{
 },{passive:true});
 
 let last=0, lastNotice;
+// 새 장면 준비 등으로 화면이 멈춘 구간. 바로 이어진 멈춤은 하나로 합침
+const stall={from:0,to:0};
+function noteStall(now){
+  if(last&&now-last>=120){
+    if(last-stall.to>100) stall.from=last;
+    stall.to=now;
+  }
+  return stall;
+}
 function draw(ms){
   requestAnimationFrame(draw);
   if(ms-last<(reduce.matches?90:15)) return;
+  noteStall(ms);
   last=ms;
   const shift=turnFrame(ms);
   const key=selection();

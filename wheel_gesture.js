@@ -26,12 +26,14 @@ export function createWheelGesture() {
     possibleTail = false;
   }
 
-  return function advance(delta, now) {
+  // stall: 화면이 마지막으로 멈춘 구간. 멈춘 동안의 입력은 하나로 묶여 오므로 쉰 시간에서 제외
+  return function advance(delta, now, stall) {
     const sign = Math.sign(delta);
     if (!sign) return 0;
     const strength = Math.abs(delta);
     const gap = now - lastAt;
-    const quiet = gap >= 150;
+    const blocked = stall ? Math.max(0, Math.min(now, stall.to) - Math.max(lastAt, stall.from)) : 0;
+    const quiet = gap - blocked >= 150;
     lastAt = now;
     if (quiet || !direction) {
       const lateTail = consumed && sign === direction && gap < 320 && strength <= 8 && strength <= previous;
@@ -48,18 +50,21 @@ export function createWheelGesture() {
     } else {
       reverseDistance = reverseSamples = 0;
     }
+    // 묶여서 커진 입력도 같은 기준으로 비교하도록 16ms 분량으로 환산
+    const pace = strength * 16 / Math.max(8, quiet ? 16 : gap);
+    const samples = quiet ? 1 : Math.max(1, Math.round(gap / 16));
     if (consumed) {
       // 처음 힘이 붙는 구간과 이미 줄어든 관성 구분
-      if (strength <= Math.min(10, peak * .55)) {
+      if (pace <= Math.min(10, peak * .55)) {
         lowSamples++;
-        if (lowSamples >= 2) floor = Math.min(floor, strength);
+        if (lowSamples >= 2) floor = Math.min(floor, pace);
       } else {
         lowSamples = 0;
       }
       // 작은 값이 반복되는 두 손가락 입력도 단일 튐과 구분해 누적
-      if (strength >= Math.max(2, floor * 1.65) && strength >= previous * .84) {
-        renewedSamples++;
-        renewedDistance += strength - floor;
+      if (pace >= Math.max(2, floor * 1.65) && pace >= previous * .84) {
+        renewedSamples += samples;
+        renewedDistance += (pace - floor) * samples;
       } else {
         renewedSamples = 0;
         renewedDistance = 0;
@@ -70,9 +75,9 @@ export function createWheelGesture() {
         distance = impulse;
       }
     }
-    if (possibleTail && !quiet && strength > previous) possibleTail = false;
-    previous = strength;
-    peak = Math.max(peak, strength);
+    if (possibleTail && !quiet && pace > previous) possibleTail = false;
+    previous = pace;
+    peak = Math.max(peak, pace);
     if (consumed) return 0;
     distance += strength;
     if (distance < 8 || possibleTail) return 0;

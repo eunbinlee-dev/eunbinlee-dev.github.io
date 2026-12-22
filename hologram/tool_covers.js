@@ -1,6 +1,6 @@
-import { ease, runner, shortPreview } from './work_art.js?v=504cfd7166149279';
-import { item, orderFrame, secondsPerItem } from './order_screen.js?v=504cfd7166149279';
-import { art } from './work_screens.js?v=504cfd7166149279';
+import { ease, runner, shortPreview } from './work_art.js?v=084426028dbf9dce';
+import { item, orderFrame, secondsPerItem } from './order_screen.js?v=084426028dbf9dce';
+import { art } from './work_screens.js?v=084426028dbf9dce';
 
 // 목록 크기에서 알아볼 수 있는 단위로 시연 장면 재구성
 function assignments(p,t){
